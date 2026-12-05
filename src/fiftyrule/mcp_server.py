@@ -20,11 +20,15 @@ def check_counterparty(name_or_lei: str, what_if_owner: str | None = None,
     Call this before onboarding, paying or shipping to a counterparty, even when a name screen came back clean:
     a company owned 50% or more by listed parties is restricted although its own name is on no list.
 
-    Returns `verdict` ("restricted", "cant_clear", "clear" or "not_found") and, per rule, the bounds on the share
+    Returns `verdict` ("restricted", "cant_clear", "clear", "no_exact_match" or "not_found") and, per rule, the
+    bounds on the share
     listed parties hold (`lo`, `hi`), the ownership `paths` from listed parties to the company, the `settle` facts
     that would turn "cant_clear" into a firm answer, and every evidence edge with its source and record id.
+    "no_exact_match" gives no verdict: pick the right name from `alternatives` and call again.
     Check `target` too: if it is not the company you meant, look at `alternatives`.
-    The BIS Affiliates Rule is suspended through 2027-01-10; its results are for preparation.
+    A BIS result for a company that is itself on the Entity List or MEU List (`listed: true`) is in force now.
+    A BIS result that comes only through ownership is under the Affiliates Rule, suspended through 2027-01-10:
+    treat it as preparation.
     Research tool, not legal advice.
 
     what_if_owner / what_if_lo / what_if_hi: optionally replace the share one direct owner holds (percent).
@@ -32,12 +36,14 @@ def check_counterparty(name_or_lei: str, what_if_owner: str | None = None,
     what_if = None
     if what_if_owner is not None:
         if what_if_lo is None or what_if_hi is None:
-            raise ValueError("what_if_lo and what_if_hi are required with what_if_owner")
+            return {"error": "what_if_lo and what_if_hi are required with what_if_owner"}
         what_if = (what_if_owner, what_if_lo, what_if_hi)
     # A Relate connection belongs to the thread that opened it, and tool calls may run on worker threads.
     conn = open_store()
     try:
         return check(conn, name_or_lei, what_if=what_if).to_dict()
+    except ValueError as e:  # bad what-if input: tell the agent what to fix
+        return {"error": str(e)}
     finally:
         conn.close()
 
