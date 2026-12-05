@@ -32,6 +32,8 @@ class Case:
     query: str | None = None  # what the user types, when it differs from the target's name
     target_country: str = "XX"
     unlinked_listings: list[tuple[str, str, list[str]]] = field(default_factory=list)  # (name, list, countries)
+    extra_entities: list[tuple[str, str]] = field(default_factory=list)  # (id suffix, name): same-name companies
+    expect_kind: str | None = None  # "entity" or "listing": which record the answer is about
 
 
 CASES = [
@@ -97,6 +99,12 @@ CASES = [
     Case("Listed under BIS only, no ownership data", "No ownership data is not an OFAC clearance",
          "Ashgrove Metals", "cant_clear", [], {"Ashgrove Metals": ("EL", False)}, expect_bis="restricted",
          query="Ashgrove Metals"),
+    Case("Name-matched record shares a listed name", "Only a firm (LEI or company number) link lets a record answer "
+         "for a listing", "Tern Logistics", "restricted", [("Cobalt Holdings", "Tern Logistics", 10, 10)],
+         {"Tern Logistics": ("SDN", True)}, expect_kind="listing"),
+    Case("Two companies, one name", "Different companies sharing a name get no verdict until identified",
+         "Tern Logistics", "ambiguous", [("Cobalt Holdings", "Tern Logistics", 10, 10)],
+         extra_entities=[("second", "Tern Logistics")]),
     Case("Entity List owner, OFAC vs BIS", "15 CFR 744.11: EL ownership is a BIS matter, not OFAC",
          "Tern Logistics", "clear", [("Ashgrove Metals", "Tern Logistics", 60, 60)],
          {"Ashgrove Metals": ("EL", False)}, expect_bis="restricted"),
@@ -109,8 +117,10 @@ def _id(name: str) -> str:
 
 def _write_subset(case: Case, out: Path) -> None:
     names = {n for o in case.owns for n in o[:2]} | set(case.listed) | {n for p in case.same_as for n in p}
+    extra = [{"id": _id(n) + "-" + sfx, "name": n, "jurisdiction": "XX", "source": "Evaluation (fictional)",
+              "fictional": True} for sfx, n in case.extra_entities]
     rows = {
-        "entities": [{"id": _id(n), "name": n, "source": "Evaluation (fictional)", "fictional": True,
+        "entities": extra + [{"id": _id(n), "name": n, "source": "Evaluation (fictional)", "fictional": True,
                       "jurisdiction": case.target_country if n == case.target else "XX",
                       **({"uk_number": "SC000001"} if n == case.target and case.target_country == "GB" else {})}
                      for n in sorted(names)],
@@ -148,6 +158,8 @@ def run_case(case: Case, workdir: Path) -> dict:
     by_rule = {r.rule: r for r in rep.rules}
     ofac = by_rule["OFAC"]
     ok = rep.target is not None and rep.target.name == case.target and ofac.verdict == case.expect_ofac
+    if case.expect_kind is not None:
+        ok = ok and rep.target.kind == case.expect_kind
     if case.expect_range is not None:
         ok = ok and (ofac.lo, ofac.hi) == case.expect_range
     if case.expect_bis is not None:
