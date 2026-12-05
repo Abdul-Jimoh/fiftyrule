@@ -33,8 +33,8 @@ def render(rep: Report) -> str:
         lines[1:1] = [rep.what_if]
     for r in rep.rules:
         head = f"{RULE_NAMES[r.rule]}: {LABEL[r.verdict]}"
-        if r.verdict != "clear" or r.hi > 0:
-            head += f" (listed parties hold {_pct(r.lo, r.hi)})" if not r.note.startswith("Listed") else ""
+        if r.paths or r.settle or r.hi > 0:  # a share only means something when there is ownership evidence
+            head += f" (listed parties hold {_pct(r.lo, r.hi)})"
         lines.append(head)
         if r.note:
             lines.append(f"  {r.note}")

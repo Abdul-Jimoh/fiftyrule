@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .engine import Graph, Stake, Verdict
+from .normalize import entity_key
 
 MAX_HOPS = 8
 BIS_SUSPENDED_THROUGH = "2027-01-10"
@@ -82,9 +83,12 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
             "RETURN node.id AS id, node.name AS name, coalesce(node.jurisdiction, '') AS j, "
             "coalesce(node.fictional, false) AS f, score ORDER BY score DESC LIMIT $limit",
             {"q": _lucene(q), "limit": limit}).fetchall()
-        out += [Candidate(kind, r["id"], r["name"], r["score"], r["j"], bool(r["f"])) for r in rows]
-    exact = q.lower()
-    out.sort(key=lambda c: (c.name.lower() != exact, -c.score))
+        top = max((r["score"] for r in rows), default=1.0) or 1.0  # scores from two indexes aren't comparable
+        out += [Candidate(kind, r["id"], r["name"], r["score"] / top, r["j"], bool(r["f"])) for r in rows]
+    # An exact name (ignoring legal forms) wins; between equals, the company record beats the bare listing,
+    # because it also carries the ownership paths.
+    exact = entity_key(q)
+    out.sort(key=lambda c: (entity_key(c.name) != exact, -round(c.score, 1), c.kind != "entity"))
     return out[:limit]
 
 
@@ -117,8 +121,7 @@ def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tupl
         frontier = nxt
     rows = conn.execute("MATCH (e:Entity) WHERE e.id IN $ids RETURN e", {"ids": sorted(seen)}).fetchall()
     for r in rows:
-        node = r["e"]
-        props = dict(node.properties) if hasattr(node, "properties") else dict(node)
+        props = _node_props(r["e"])
         entities[props["id"]] = props
     return entities, edges, same
 
@@ -170,10 +173,13 @@ def _paths(graph: Graph, target: str, sources: set[str], limit: int = 20) -> lis
     return out
 
 
+def _node_props(node) -> dict:
+    return dict(node.properties) if hasattr(node, "properties") else dict(node)
+
+
 def _listing_report(conn, cand: Candidate, query: str) -> Report:
     row = conn.execute("MATCH (l:Listing {id: $id}) RETURN l", {"id": cand.id}).single()
-    node = row["l"]
-    props = dict(node.properties) if hasattr(node, "properties") else dict(node)
+    props = _node_props(row["l"])
     rules = []
     for rule in props.get("rules", []):
         rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0,
@@ -230,6 +236,16 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
         if rule == "BIS" and not f.listed and f.verdict is not Verdict.CLEAR:
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
+
+    # The name searched is itself a listed name: that settles the rule whatever the ownership record says.
+    exact_listings = [c for c in cands if c.kind == "listing" and entity_key(c.name) == entity_key(query)]
+    for c in exact_listings:
+        props = _node_props(conn.execute("MATCH (l:Listing {id: $id}) RETURN l", {"id": c.id}).single()["l"])
+        for rr in results:
+            if rr.rule in (props.get("rules") or []) and rr.verdict != Verdict.RESTRICTED.value:
+                rr.verdict = Verdict.RESTRICTED.value
+                rr.settle = []
+                rr.note = f"The name searched is on the {props['list']} list: {props['name']} (record {props['record_id']})."
 
     order = [Verdict.RESTRICTED.value, Verdict.CANT_CLEAR.value, Verdict.CLEAR.value]
     headline = min((r.verdict for r in results), key=order.index)
