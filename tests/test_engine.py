@@ -82,6 +82,13 @@ def test_what_if_changes_verdict():
     assert f.verdict is Verdict.CANT_CLEAR and (f.lo, f.hi) == (40, 75)
 
 
+def test_name_match_under_review_cannot_make_restricted():
+    graph = Graph([Stake("X", "T", 75, 100)], listed=set(), maybe_listed={"X"})
+    f = graph.check("T")
+    assert f.verdict is Verdict.CANT_CLEAR and (f.lo, f.hi) == (0, 100)
+    assert any("matched to by name" in s for s in f.settle)
+
+
 # --- properties ---------------------------------------------------------------
 
 NODES = list("ABCDEFG")
@@ -100,15 +107,20 @@ def banded_graphs(draw):
         stakes.append(Stake(o, t, lo, hi))
         exact.append(Stake(o, t, v, v))
     listed = set(draw(st.lists(st.sampled_from(NODES), max_size=3)))
-    return stakes, exact, listed
+    maybe = set(draw(st.lists(st.sampled_from(NODES), max_size=2))) - listed
+    return stakes, exact, listed, maybe
 
 
 @settings(max_examples=400)
 @given(banded_graphs())
 def test_bounds_contain_the_exact_answer(case):
-    stakes, exact, listed = case
-    banded, truth = Graph(stakes, listed), Graph(exact, listed)
-    assert banded.definite <= truth.definite <= banded.possible
+    stakes, exact, listed, maybe = case
+    banded = Graph(stakes, listed, maybe)
+    # the truth: whichever review matches turn out real, with exact shares inside the bands
+    for confirmed in (set(), maybe):
+        truth = Graph(exact, listed | confirmed)
+        assert banded.definite <= truth.definite <= banded.possible
+    truth = Graph(exact, listed)
     for t in NODES:
         f, e = banded.check(t), truth.check(t)
         if f.verdict is not Verdict.CANT_CLEAR:
@@ -119,16 +131,16 @@ def test_bounds_contain_the_exact_answer(case):
 @settings(max_examples=300)
 @given(banded_graphs(), st.randoms())
 def test_order_independent(case, rnd):
-    stakes, _, listed = case
+    stakes, _, listed, maybe = case
     shuffled = stakes[:]
     rnd.shuffle(shuffled)
-    assert Graph(stakes, listed).definite == Graph(shuffled, listed).definite
-    assert Graph(stakes, listed).possible == Graph(shuffled, listed).possible
+    assert Graph(stakes, listed, maybe).definite == Graph(shuffled, listed, maybe).definite
+    assert Graph(stakes, listed, maybe).possible == Graph(shuffled, listed, maybe).possible
 
 
 @settings(max_examples=300)
 @given(banded_graphs(), st.sampled_from(NODES))
 def test_monotone_adding_a_listed_party_never_clears_anything(case, extra):
-    stakes, _, listed = case
+    stakes, _, listed, _ = case
     before, after = Graph(stakes, listed), Graph(stakes, listed | {extra})
     assert before.definite <= after.definite and before.possible <= after.possible

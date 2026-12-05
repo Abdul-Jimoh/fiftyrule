@@ -9,6 +9,9 @@ Shares are often known only as a band, so every edge carries [lo, hi]. Two least
   possible: computed with every share at its hi  -> entities that could be restricted
 The propagation is monotone in both the set and the shares, so for any exact shares within the bands,
 definite <= truth <= possible.
+
+A listed-party match that still needs review (a name match, say) seeds only the possible set: it can make a verdict
+"can't clear", never "restricted".
 """
 
 from __future__ import annotations
@@ -96,14 +99,15 @@ def merge(stakes: Iterable[Stake]) -> tuple[list[Stake], dict[tuple[str, str], l
 
 
 class Graph:
-    def __init__(self, stakes: Iterable[Stake], listed: Iterable[str]):
+    def __init__(self, stakes: Iterable[Stake], listed: Iterable[str], maybe_listed: Iterable[str] = ()):
         self.listed = set(listed)
+        self.maybe_listed = set(maybe_listed) - self.listed
         merged, self.evidence = merge(stakes)
         self.into: dict[str, list[Stake]] = defaultdict(list)
         for s in merged:
             self.into[s.owned].append(s)
         self.definite = _fixpoint(self.listed, self.into, use_hi=False)
-        self.possible = _fixpoint(self.listed, self.into, use_hi=True)
+        self.possible = _fixpoint(self.listed | self.maybe_listed, self.into, use_hi=True)
 
     def check(self, target: str) -> Finding:
         listed = target in self.listed
@@ -111,7 +115,9 @@ class Graph:
         lo = min(100.0, sum(s.lo for s in stakes if s.owner in self.definite))
         hi = min(100.0, sum(s.hi for s in stakes if s.owner in self.possible))
         contributing = [s for s in stakes if s.owner in self.possible]
-        if listed or target in self.definite:
+        if target in self.maybe_listed and target not in self.definite:
+            verdict = Verdict.CANT_CLEAR
+        elif listed or target in self.definite:
             verdict = Verdict.RESTRICTED
         elif target in self.possible:
             verdict = Verdict.CANT_CLEAR
@@ -120,12 +126,16 @@ class Graph:
         f = Finding(target, verdict, lo, hi, listed, contributing)
         if verdict is Verdict.CANT_CLEAR:
             f.settle = self._settle(contributing)
+            if target in self.maybe_listed:
+                f.settle.insert(0, f"whether {target} is the listed party it was matched to by name")
         return f
 
     def _settle(self, contributing: list[Stake]) -> list[str]:
         facts = []
         for s in contributing:
-            if s.owner not in self.definite:
+            if s.owner in self.maybe_listed and s.owner not in self.definite:
+                facts.append(f"whether {s.owner} is the listed party it was matched to by name")
+            elif s.owner not in self.definite:
                 facts.append(f"whether {s.owner} is itself 50% or more owned by listed parties")
             if not s.exact:
                 facts.append(f"the exact share {s.owner} holds in {s.owned} (recorded as {s.lo:g}-{s.hi:g}%)")
@@ -139,4 +149,4 @@ class Graph:
                 if s.owner == owner and s.owned == owned:
                     s = Stake(owner, owned, lo, hi, "what-if", "")
                 stakes.append(s)
-        return Graph(stakes, self.listed)
+        return Graph(stakes, self.listed, self.maybe_listed)
