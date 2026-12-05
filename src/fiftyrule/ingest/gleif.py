@@ -1,9 +1,12 @@
 """GLEIF Level 1 (legal entities) and Level 2 (consolidation links), read from the golden-copy CSV files.
 
-A GLEIF parent link (IS_DIRECTLY_CONSOLIDATED_BY) means the parent consolidates the child in its accounts. About a third
-of the links also carry a percentage, reported under the measurement method ACCOUNTING_CONSOLIDATION; Fifty uses it
-as the stake when present. Without it the stake is 0-100%: consolidation reflects control, and OFAC FAQ 398 says
-control alone does not block, so such a link can make a verdict "can't clear", never "restricted" on its own.
+A GLEIF parent link (IS_DIRECTLY_CONSOLIDATED_BY) means the parent consolidates the child in its accounts. That
+reflects control, and OFAC FAQ 398 says control alone does not block, so every GLEIF link is a 0-100% stake: it can
+make a verdict "can't clear", never "restricted" or "clear" on its own.
+
+About 13% of active direct links also carry a QuantifierAmount in PERCENTAGE units under the measurement method
+ACCOUNTING_CONSOLIDATION. The RR-CDF schema defines it only as "the quantity measured", not as an equity share, and
+most values are exactly 100 (full consolidation). Fifty records it as evidence text and does not use it as a share.
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..normalize import entity_key
-from .csl import Listing
+from .csl import Listing, best_matches, name_index
 
 COMPANIES_HOUSE_RA = "RA000585"  # GLEIF's code for the Companies House register
 _NAME_COLS = ["Entity.LegalName"] + [f"Entity.OtherEntityNames.OtherEntityName.{i}" for i in range(1, 6)] + \
@@ -45,7 +48,7 @@ class Link:
     parent: str
     record_id: str
     valid_from: str
-    pct: float | None  # consolidation percentage reported to GLEIF, if any
+    reported: float | None  # QuantifierAmount reported with the link, if a valid percentage (evidence only)
 
 
 def _rows(zip_path: Path) -> Iterator[dict]:
@@ -61,20 +64,26 @@ def load_links(rr_zip: Path) -> dict[str, list[Link]]:
                 r["Relationship.RelationshipStatus"] != "ACTIVE":
             continue
         child, parent = r["Relationship.StartNode.NodeID"], r["Relationship.EndNode.NodeID"]
-        pct = None
-        for i in range(1, 4):
-            if r.get(f"Relationship.Quantifiers.{i}.QuantifierUnits") == "PERCENTAGE":
-                try:
-                    pct = max(0.0, min(100.0, float(r[f"Relationship.Quantifiers.{i}.QuantifierAmount"])))
-                except ValueError:
-                    pass
-                break
+        pct = reported_percentage(r)
         start = ""
         for i in range(1, 6):
             if r.get(f"Relationship.Period.{i}.periodType") == "RELATIONSHIP_PERIOD":
                 start = (r[f"Relationship.Period.{i}.startDate"] or "")[:10]
         by_parent[parent].append(Link(child, parent, f"{child}|IS_DIRECTLY_CONSOLIDATED_BY|{parent}", start, pct))
     return by_parent
+
+
+def reported_percentage(r: dict) -> float | None:
+    """The first quantifier in PERCENTAGE units, if it is a number between 0 and 100. Out-of-range values
+    (1000, 6304...) occur in the file and are rejected rather than clamped."""
+    for i in range(1, 6):
+        if r.get(f"Relationship.Quantifiers.{i}.QuantifierUnits") == "PERCENTAGE":
+            try:
+                v = float(r[f"Relationship.Quantifiers.{i}.QuantifierAmount"])
+            except (KeyError, ValueError):
+                return None
+            return v if 0.0 <= v <= 100.0 else None
+    return None
 
 
 def _record(r: dict) -> LeiRecord:
@@ -86,28 +95,20 @@ def _record(r: dict) -> LeiRecord:
 def match_names(l1_zip: Path, listings: list[Listing]) -> list[tuple[LeiRecord, Listing]]:
     """GLEIF entities whose name (legal, other or transliterated) equals a listed entity's name or alias, with the
     legal or headquarters country among the listing's countries. These are review matches, not proof."""
-    index: dict[str, list[Listing]] = defaultdict(list)
-    for l in listings:
-        if l.kind != "entity":
-            continue
-        for n in [l.name, *l.aliases]:
-            k = entity_key(n)
-            if len(k) >= 6 and " " in k:  # a single short word is too weak to be evidence
-                index[k].append(l)
+    index = name_index(listings)
     out = []
     for i, r in enumerate(_rows(l1_zip)):
         if r["Entity.EntityStatus"] != "ACTIVE":
             continue
         countries = {r["Entity.LegalAddress.Country"], r["Entity.HeadquartersAddress.Country"]}
-        seen = set()
+        hits = []
         for col in _NAME_COLS:
             name = r.get(col)
-            if not name:
-                continue
-            for l in index.get(entity_key(name), ()):
-                if l.record_id not in seen and countries & set(l.countries):
-                    seen.add(l.record_id)
-                    out.append((_record(r), l))
+            if name:
+                hits += [(l, p) for l, p in index.get(entity_key(name), ()) if countries & set(l.countries)]
+        if hits:
+            rec = _record(r)
+            out += [(rec, l) for l in best_matches(hits)]
         if i % 500_000 == 0:
             print(f"GLEIF L1: {i:,} rows scanned, {len(out)} name matches", file=sys.stderr)
     return out

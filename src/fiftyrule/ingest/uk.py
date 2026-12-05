@@ -26,7 +26,7 @@ import pycountry
 
 from ..normalize import entity_key
 from . import psc
-from .csl import Listing
+from .csl import Listing, best_matches, name_index
 
 _UK_NUM = re.compile(r"^(SC|NI|OC|SO|NC|R0|FC|IP|SP|NP|LP|SL|NL)?0*(\d{1,8})$")
 _UK_COUNTRY = re.compile(r"england|wales|scotland|northern ireland|united kingdom|\buk\b|great britain|cardiff|edinburgh|belfast", re.I)
@@ -96,13 +96,7 @@ class Match:
 
 def seed(holdings: list[dict], listings: list[Listing]) -> list[Match]:
     by_number = {n: l for l in listings for n in l.uk_company_numbers}
-    by_name: dict[str, list[Listing]] = defaultdict(list)
-    for l in listings:
-        if l.kind == "entity":
-            for n in [l.name, *l.aliases]:
-                k = entity_key(n)
-                if len(k) >= 6 and " " in k:  # one short word ("Alpha") matches too much to be evidence
-                    by_name[k].append(l)
+    by_name = name_index(listings)
 
     matches: dict[tuple[str, str], Match] = {}
 
@@ -116,9 +110,9 @@ def seed(holdings: list[dict], listings: list[Listing]) -> list[Match]:
     for h in holdings:
         node = owner_node(h)
         country = node_country(node, h)
-        for l in by_name.get(entity_key(h["owner_name"]), []):
-            if country and country in l.countries:
-                add(node, l, "name+country", True)
+        hits = [(l, p) for l, p in by_name.get(entity_key(h["owner_name"]), []) if country and country in l.countries]
+        for l in best_matches(hits):
+            add(node, l, "name+country", True)
     return list(matches.values())
 
 

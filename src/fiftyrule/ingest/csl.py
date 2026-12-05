@@ -76,3 +76,38 @@ def parse(path: Path) -> list[Listing]:
                 source_url=row["source_list_url"],
             ))
     return out
+
+
+# Words that, on their own, name no particular company. A key made only of these is too weak to match on.
+GENERIC = {
+    "new", "technologies", "technology", "tech", "trading", "trade", "international", "intl", "group", "holding",
+    "holdings", "services", "service", "global", "business", "finance", "financial", "investment", "investments",
+    "star", "northern", "southern", "eastern", "western", "general", "industrial", "industries", "energy", "capital",
+    "management", "consulting", "logistics", "shipping", "development", "systems", "solutions", "enterprises",
+    "enterprise", "partners", "import", "export", "and", "the", "of", "commercial", "bank", "company", "co",
+}
+
+
+def name_index(listings: list[Listing]) -> dict[str, list[tuple[Listing, bool]]]:
+    """Comparison key -> [(listing, matched on its primary name)], skipping keys too weak to be evidence."""
+    from ..normalize import entity_key
+
+    index: dict[str, list[tuple[Listing, bool]]] = {}
+    for l in listings:
+        if l.kind != "entity":
+            continue
+        for i, n in enumerate([l.name, *l.aliases]):
+            k = entity_key(n)
+            words = k.split()
+            if len(k) < 6 or len(words) < 2 or all(w in GENERIC for w in words):
+                continue
+            index.setdefault(k, []).append((l, i == 0))
+    return index
+
+
+def best_matches(hits: list[tuple[Listing, bool]]) -> list[Listing]:
+    """If any listing matched on its primary name, alias-only matches are dropped: "Melli Bank PLC" is the listed
+    Melli Bank PLC, not Bank Melli Iran, which merely carries the alias "Melli Bank"."""
+    primary = [l for l, p in hits if p]
+    chosen = primary or [l for l, _ in hits]
+    return list({l.record_id: l for l in chosen}.values())

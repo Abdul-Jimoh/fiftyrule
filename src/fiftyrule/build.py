@@ -100,11 +100,11 @@ def add_gleif(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
     for link in kept:
         if f"lei:{link.child}" not in s.entities or f"lei:{link.parent}" not in s.entities:
             continue  # lapsed or retired LEIs without a current record
-        lo, hi = (link.pct, link.pct) if link.pct is not None else (0.0, 100.0)
-        s.owns.append({"owner": f"lei:{link.parent}", "owned": f"lei:{link.child}", "min_pct": lo, "max_pct": hi,
-                       "source": "GLEIF",
-                       "basis": "consolidation percentage reported to GLEIF" if link.pct is not None
-                       else "accounting consolidation, share not reported",
+        basis = "accounting consolidation; ownership share not published"
+        if link.reported is not None:
+            basis += f" (consolidation quantity reported: {link.reported:g}%, not an ownership share)"
+        s.owns.append({"owner": f"lei:{link.parent}", "owned": f"lei:{link.child}", "min_pct": 0.0, "max_pct": 100.0,
+                       "source": "GLEIF", "basis": basis,
                        "record_id": link.record_id, "as_of": link.valid_from})
 
 
