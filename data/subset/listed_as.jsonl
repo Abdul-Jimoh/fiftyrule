@@ -182,7 +182,6 @@
 {"entity": "lei:2138008KTNTDICZU8L25", "listing": "sdn:4642", "method": "name+country", "review": true}
 {"entity": "lei:2138009CFZKTZYV4QV61", "listing": "el:418c406c480a5757f48bdd2d5c2940a279d41250149db1cf9681bf79", "method": "name+country", "review": true}
 {"entity": "lei:213800BC4TEGCCQH9V07", "listing": "sdn:25420", "method": "name+country", "review": true}
-{"entity": "lei:213800BC4TEGCCQH9V07", "listing": "sdn:25578", "method": "name+country", "review": true}
 {"entity": "lei:213800BOY1VGLF7KHZ95", "listing": "sdn:37218", "method": "name+country", "review": true}
 {"entity": "lei:213800DHNUILNIQRED05", "listing": "sdn:43100", "method": "name+country", "review": true}
 {"entity": "lei:213800DUQGMJ7FWYJ659", "listing": "el:201aff9c23500bf9dc581da3bf6e17770e5ef14c14e5cf2f76aea0c0", "method": "name+country", "review": true}
@@ -214,12 +213,9 @@
 {"entity": "lei:253400099D2WJ4GX0276", "listing": "sdn:47549", "method": "name+country", "review": true}
 {"entity": "lei:2534000R9X3PNNE57C55", "listing": "sdn:35163", "method": "name+country", "review": true}
 {"entity": "lei:2534000TJP6N98SLMQ87", "listing": "sdn:51469", "method": "name+country", "review": true}
-{"entity": "lei:2534001F8PX9BNAWJD53", "listing": "sdn:43125", "method": "name+country", "review": true}
 {"entity": "lei:2534002GCABZ5KDN2B87", "listing": "sdn:50126", "method": "name+country", "review": true}
 {"entity": "lei:2534002HVGKDWQSAYB53", "listing": "sdn:34507", "method": "name+country", "review": true}
 {"entity": "lei:253400397QM0B6AM0H48", "listing": "sdn:47380", "method": "name+country", "review": true}
-{"entity": "lei:2534003PWF6NCWC19372", "listing": "sdn:46054", "method": "name+country", "review": true}
-{"entity": "lei:2534003PWF6NCWC19372", "listing": "sdn:50996", "method": "name+country", "review": true}
 {"entity": "lei:2534003W6T4H124L2B40", "listing": "sdn:47418", "method": "name+country", "review": true}
 {"entity": "lei:2534004L951WTUL81746", "listing": "sdn:52002", "method": "name+country", "review": true}
 {"entity": "lei:2534004W6NBT2MRABZ86", "listing": "sdn:24026", "method": "name+country", "review": true}
@@ -244,14 +240,11 @@
 {"entity": "lei:253400H8TJK9KUXJKK08", "listing": "sdn:53670", "method": "name+country", "review": true}
 {"entity": "lei:253400HNQTU00D9XVP07", "listing": "sdn:40580", "method": "name+country", "review": true}
 {"entity": "lei:253400JKMNH6T2NPDN52", "listing": "sdn:18750", "method": "name+country", "review": true}
-{"entity": "lei:253400JKMNH6T2NPDN52", "listing": "sdn:34641", "method": "name+country", "review": true}
-{"entity": "lei:253400JT3MQWNDKMJE44", "listing": "el:190b85a2272ec2e1a7dc29669a5190e9f4cd1f8c0d49ae3752368a60", "method": "name+country", "review": true}
 {"entity": "lei:253400JT3MQWNDKMJE44", "listing": "sdn:17022", "method": "name+country", "review": true}
 {"entity": "lei:253400KXA9P2AN72P004", "listing": "el:a99cbb1ff7c15be77005c2a1b50983f72c79b84e20b5b0de50d0b8a6", "method": "name+country", "review": true}
 {"entity": "lei:253400KXA9P2AN72P004", "listing": "sdn:17143", "method": "name+country", "review": true}
 {"entity": "lei:253400M1J0WDXMK1K063", "listing": "sdn:22505", "method": "name+country", "review": true}
 {"entity": "lei:253400MUYC9P1D0HNK60", "listing": "sdn:34641", "method": "name+country", "review": true}
-{"entity": "lei:253400NUHHU2RJ8KWS36", "listing": "sdn:34995", "method": "name+country", "review": true}
 {"entity": "lei:253400QKS3G6F9V6QX81", "listing": "el:ad928e65a3745352c280d6f7ff45846fb536ed7f40814e26db88db06", "method": "name+country", "review": true}
 {"entity": "lei:253400QKS3G6F9V6QX81", "listing": "sdn:23577", "method": "name+country", "review": true}
 {"entity": "lei:253400QNUPKPRDBSAQ31", "listing": "sdn:18736", "method": "name+country", "review": true}
@@ -279,7 +272,6 @@
 {"entity": "lei:254900AIGL10HLGGQ545", "listing": "sdn:37450", "method": "name+country", "review": true}
 {"entity": "lei:254900AUSS1P802P3V63", "listing": "sdn:55005", "method": "name+country", "review": true}
 {"entity": "lei:254900E8298FG8XEV407", "listing": "sdn:51310", "method": "name+country", "review": true}
-{"entity": "lei:254900E8298FG8XEV407", "listing": "sdn:51311", "method": "name+country", "review": true}
 {"entity": "lei:254900HYJQ7S0XY30D06", "listing": "sdn:51881", "method": "name+country", "review": true}
 {"entity": "lei:254900JL5MDFX5HAQ294", "listing": "sdn:52743", "method": "name+country", "review": true}
 {"entity": "lei:254900F23AOTVJF93825", "listing": "sdn:18725", "method": "name+country", "review": true}
