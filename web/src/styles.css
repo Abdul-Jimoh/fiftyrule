@@ -34,6 +34,7 @@
 }
 
 html {
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -121,8 +122,8 @@ input {
   letter-spacing: -0.01em;
 }
 .headline {
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-weight: 660;
+  letter-spacing: -0.038em;
   line-height: 0.95;
 }
 .index {
@@ -342,7 +343,7 @@ input {
 .hero h1 {
   font-size: clamp(46px, 7.7vw, 150px);
   margin: 0;
-  max-width: 12ch;
+  max-width: 13.2ch;
 }
 
 /* the live specimen beside the headline */
@@ -413,12 +414,12 @@ input {
   padding-top: 14px;
 }
 .sp-verdict {
-  font-size: 56px;
+  font-size: clamp(36px, 12vw, 56px);
   margin-top: 6px;
   color: var(--red);
 }
 .specimen .readout {
-  font-size: 44px;
+  font-size: clamp(28px, 9vw, 44px);
 }
 .specimen .fl {
   padding-top: 22px;
@@ -435,8 +436,12 @@ input {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  /* room for descenders (y, p, g) inside the clip */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.w.risen {
+  overflow: visible;
 }
 .w > span {
   display: inline-block;
@@ -454,9 +459,37 @@ input {
   position: relative;
   white-space: nowrap;
 }
-.cycle-word {
+/* the cycling word rolls like a cube: one face leaves upward as the next comes up from below */
+.cycle {
+  perspective: 900px;
+}
+.roller {
   display: inline-block;
-  will-change: filter, opacity, transform;
+  position: relative;
+  vertical-align: top;
+  transform-style: preserve-3d;
+}
+.face {
+  display: inline-block;
+  white-space: nowrap;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.face.next {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.hero-lede {
+  margin: calc(clamp(32px, 6vh, 72px) * -0.45) 0 0;
+  max-width: 46ch;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.coverage {
+  margin-top: 18px;
+  max-width: 62ch;
 }
 
 /* ---------- search ---------- */
@@ -1253,11 +1286,16 @@ input {
   gap: 14px;
   position: relative;
   z-index: 1;
-  margin-top: clamp(-90px, -6vw, -28px);
+  margin-top: clamp(-130px, -8.5vw, -28px);
 }
 .card {
-  background: var(--paper-3);
-  border-radius: 4px;
+  /* frosted glass over the giant heading behind it */
+  background: linear-gradient(160deg, rgba(246, 245, 241, 0.62), rgba(226, 224, 217, 0.42));
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--line), 0 24px 48px -28px rgba(19, 19, 18, 0.28);
+  border-radius: 10px;
   padding: 20px 20px 22px;
   display: flex;
   flex-direction: column;
@@ -1267,7 +1305,7 @@ input {
   transition: background-color 0.4s var(--ease), transform 0.6s var(--ease);
 }
 .card:hover {
-  background: #cdc9bf;
+  background: linear-gradient(160deg, rgba(250, 249, 246, 0.78), rgba(232, 230, 224, 0.6));
   transform: translateY(-4px);
 }
 .card h3 {
@@ -1592,17 +1630,26 @@ pre.code {
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
   .cards {
-    grid-template-columns: repeat(5, minmax(260px, 1fr));
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 12px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    scrollbar-width: thin;
+    grid-template-columns: repeat(5, minmax(300px, 1fr));
+    width: max-content;
+    margin-top: clamp(-60px, -5vw, -20px);
   }
   .card {
-    scroll-snap-align: start;
     min-height: 420px;
+  }
+  #examples {
+    overflow: hidden;
+  }
+  /* without the pinned scroll (reduced motion), the track scrolls by touch */
+  .no-pin .cards-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 12px;
+  }
+  .no-pin .card {
+    scroll-snap-align: center;
   }
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1795,7 +1842,22 @@ pre.code {
     margin-bottom: 2px;
   }
   .cards {
-    grid-template-columns: repeat(5, minmax(78vw, 1fr));
+    grid-template-columns: repeat(5, 80vw);
+    gap: 12px;
+  }
+  .card {
+    min-height: 0;
+    padding: 18px 18px 20px;
+    gap: 14px;
+  }
+  .card h3 {
+    font-size: 28px;
+  }
+  .examples-count {
+    display: none;
+  }
+  .hero-lede {
+    margin-top: -12px;
   }
   .steps {
     grid-template-columns: 1fr;

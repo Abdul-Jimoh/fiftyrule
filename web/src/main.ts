@@ -28,17 +28,36 @@ riseLines(h1, 0.15);
 gsap.from(".hero-top, .search, .try, .specimen", { opacity: 0, y: reduced ? 0 : 16, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.55 });
 
 const WORDS = ["supplier", "customer", "shipper", "bank", "buyer", "lender"];
-const word = $(".cycle-word");
-if (!reduced) {
+// The word rolls like a cube: the face leaves upward while the next rises from below, and the width eases between the
+// two words so the question mark glides instead of jumping.
+const roller = $(".roller");
+if (reduced) $(".w.cycle-w").classList.add("risen");
+else {
   let i = 0;
   const swap = () => {
+    const cur = roller.querySelector<HTMLElement>(".face:not(.next)")!;
     i = (i + 1) % WORDS.length;
-    gsap.timeline()
-      .to(word, { opacity: 0, filter: "blur(16px)", yPercent: -12, duration: 0.3, ease: "power2.in" })
-      .add(() => { word.textContent = WORDS[i]; })
-      .fromTo(word, { opacity: 0, filter: "blur(16px)", yPercent: 12 }, { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.6, ease: "expo.out" });
+    const next = document.createElement("span");
+    next.className = "face next";
+    next.textContent = WORDS[i];
+    roller.appendChild(next);
+    const h = cur.offsetHeight;
+    const origin = `50% 50% ${-h / 2}px`;
+    gsap.set(roller, { width: cur.offsetWidth });
+    gsap.timeline({
+      defaults: { duration: 1.05, ease: "power4.inOut" },
+      onComplete: () => {
+        cur.remove();
+        next.classList.remove("next");
+        gsap.set(roller, { clearProps: "width" });
+        gsap.set(next, { clearProps: "transform,opacity" });
+      },
+    })
+      .to(roller, { width: next.offsetWidth }, 0)
+      .fromTo(cur, { rotationX: 0, opacity: 1, transformOrigin: origin }, { rotationX: 90, opacity: 0.1 }, 0)
+      .fromTo(next, { rotationX: -90, opacity: 0.1, transformOrigin: origin }, { rotationX: 0, opacity: 1 }, 0);
   };
-  setInterval(() => document.visibilityState === "visible" && swap(), 2800);
+  setInterval(() => document.visibilityState === "visible" && swap(), 3000);
 }
 
 // ---------- store status ----------
@@ -89,6 +108,7 @@ async function fillSpecimen() {
     $("#sp-read").textContent = `${r.lo}%`;
     $("#sp-line").innerHTML = fiftyLine(r.lo, r.hi, r.verdict).html;
     initLines($("#sp-line"), true);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   } catch {
     $("#specimen").hidden = true;
   }
@@ -121,6 +141,47 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   run(t.dataset.q!);
 });
+
+// ---------- examples: on narrower screens the section pins and the cards travel sideways as you scroll ----------
+{
+  const section = $("#examples");
+  const view = $(".cards-viewport", section);
+  const track = $("#cards");
+  if (reduced) section.classList.add("no-pin");
+  else {
+    const mm = gsap.matchMedia();
+    mm.add("(max-width: 1180px)", () => {
+      const distance = () => Math.max(0, track.scrollWidth - view.clientWidth);
+      const navH = () => $("#nav")?.offsetHeight ?? 64;
+      gsap.to(track, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: () => (section.offsetHeight + navH() < innerHeight ? `center ${(innerHeight + navH()) / 2}` : `top ${navH()}`),
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          // come to rest with a card centred
+          snap: {
+            snapTo: (v: number) => {
+              const d = distance();
+              const stops = [...track.children].map((c) => {
+                const el = c as HTMLElement;
+                return Math.min(1, Math.max(0, (el.offsetLeft - (view.clientWidth - el.offsetWidth) / 2) / d));
+              });
+              return stops.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+            },
+            duration: { min: 0.25, max: 0.6 },
+            delay: 0.08,
+            ease: "power2.inOut",
+          },
+        },
+      });
+    });
+  }
+}
 
 // ---------- the aggregation demo, driven by scroll ----------
 {

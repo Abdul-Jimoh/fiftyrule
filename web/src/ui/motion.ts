@@ -54,7 +54,11 @@ export function reveals(root: ParentNode = document) {
 export function riseLines(el: HTMLElement, delay = 0) {
   if (reduced) return;
   const inner = el.querySelectorAll<HTMLElement>(".w > span");
-  gsap.fromTo(inner, { yPercent: 110 }, { yPercent: 0, duration: 1.3, ease: "expo.out", stagger: 0.09, delay });
+  gsap.fromTo(inner, { yPercent: 110 }, {
+    yPercent: 0, duration: 1.3, ease: "expo.out", stagger: 0.09, delay,
+    // once in place, stop clipping so nothing (descenders, the rolling word) is cut
+    onComplete: () => el.querySelectorAll(".w").forEach((w) => w.classList.add("risen")),
+  });
 }
 
 /** Characters come in from a blur, the way a word comes into focus. */

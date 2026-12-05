@@ -180,12 +180,13 @@ export function candidates(report: Report): Raw {
   const msg = {
     no_exact_match: `Fifty has no exact match for “${report.query}”, so it gives no verdict. A near match is a different company until shown otherwise. Did you mean one of these?`,
     ambiguous: `Several different companies are called “${report.query}”. Pick the one you mean; each carries its own identifier.`,
-    not_found: `Fifty has no record of “${report.query}”. That isn't a clearance: Fifty holds a subset of the world's ownership data. Try an LEI or a UK company number.`,
+    not_found: `Fifty has no record of “${report.query}”, so it gives no verdict. That isn't a clearance either: it only means the company isn't in the data loaded here.`,
   }[report.verdict as "no_exact_match" | "ambiguous" | "not_found"];
   return html`<div class="result-head"><div><span class="label">Result for “${report.query}”</span>
       <h2 class="headline">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : "No exact match"}</h2></div></div>
     <div class="block"><header><span class="label">(01) No verdict</span></header><div>
       <p class="notice">${msg}</p>
+      ${report.verdict === "not_found" ? html`<p class="muted coverage">What's loaded: every party on the US Consolidated Screening List (the SDN, Entity and Military End-User lists), and the companies in their ownership chains from GLEIF and UK Companies House. Large companies with no listed owners, such as most US household names, aren't in it. An LEI or a UK company number finds a company most reliably.</p>` : ""}
       ${report.alternatives.length ? html`<div class="cands">${report.alternatives.map((c) => html`
         <button class="cand" data-q="${candidateQuery(c)}"><div><div class="cand-name">${c.name}</div><div class="meta">
           <span class="tag${c.kind === "listing" ? " listed" : ""}">${c.kind === "listing" ? "Listed party" : identifier(c.id) || "Company"}</span>
