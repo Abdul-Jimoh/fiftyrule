@@ -12,7 +12,9 @@ _LEGAL_FORMS = [
     "public limited company", "private limited company", "company limited", "co ltd",
     "limited", "ltd", "llc", "llp", "plc", "inc", "incorporated", "corporation", "corp", "company", "co",
     "pjsc", "ojsc", "cjsc", "jsc", "ooo", "oao", "zao", "pao", "ao", "gmbh", "ag", "sa", "s a", "srl", "bv", "nv",
-    "fze", "fzco", "fzc", "dmcc", "pte", "pty", "sarl", "spa", "as", "ab", "oy", "kft", "sro", "doo",
+    "fze", "fzco", "fzc", "fz llc", "fzllc", "dmcc", "pte", "pty", "sarl", "sas", "s a s", "spa", "as", "ab", "oy",
+    "kft", "sro", "doo", "eood", "ead", "ltda", "sl", "s l", "kg", "bhd", "sdn bhd", "tbk", "pt", "tov", "sti",
+    "ltd sti", "anonim sirketi", "limited sirketi", "sp z o o", "a s",
 ]
 _FORM_RE = re.compile(r"\b(?:" + "|".join(re.escape(f) for f in sorted(_LEGAL_FORMS, key=len, reverse=True)) + r")\b")
 _HONORIFICS = re.compile(r"^(?:mr|mrs|ms|miss|dr|sir|dame|lord|lady|prof)\s+")
