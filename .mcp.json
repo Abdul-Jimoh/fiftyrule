@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fifty": {
+      "command": "uv",
+      "args": ["run", "--quiet", "fifty-mcp"]
+    }
+  }
+}
