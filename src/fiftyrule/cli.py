@@ -1,7 +1,7 @@
 """fifty: check a counterparty against the OFAC 50% rule and the BIS Affiliates Rule.
 
   fifty check "Harbor Light Trading"
-  fifty check 253400JT3MQWNDKMJE44 --json
+  fifty check "Persia International Bank" --json
   fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45
 """
 
@@ -29,6 +29,7 @@ def render(rep: Report) -> str:
         lines = [f"No exact match for {rep.query!r}, so no verdict. Did you mean one of these?"]
         lines += [f"  {c.name}" + (f"  [{c.jurisdiction or ', '.join(c.countries)}]" if c.jurisdiction or c.countries
                                    else "") + ("  (listed party)" if c.kind == "listing" else "")
+                  + ("  (fictional)" if c.fictional else "")
                   for c in rep.alternatives]
         return "\n".join(lines)
     t = rep.target
