@@ -1,0 +1,90 @@
+"""fifty: check a counterparty against the OFAC 50% rule and the BIS Affiliates Rule.
+
+  fifty check "Harbor Light Trading"
+  fifty check 253400JT3MQWNDKMJE44 --json
+  fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .check import RULE_NAMES, Report, check, open_store
+
+LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "CLEAR", "not_found": "NOT FOUND"}
+
+
+def _pct(lo: float, hi: float) -> str:
+    return f"{lo:g}%" if lo == hi else f"{lo:g}-{hi:g}%"
+
+
+def render(rep: Report) -> str:
+    if rep.target is None:
+        return f"No company or listed party matches {rep.query!r}."
+    t = rep.target
+    names = {eid: e.get("name", eid) for eid, e in rep.entities.items()}
+    lines = [f"{t.name}" + (f"  [{t.jurisdiction}]" if t.jurisdiction else "") +
+             ("  (FICTIONAL demo entity)" if t.fictional else ""),
+             f"Verdict: {LABEL[rep.verdict]}", ""]
+    if rep.what_if:
+        lines[1:1] = [rep.what_if]
+    for r in rep.rules:
+        head = f"{RULE_NAMES[r.rule]}: {LABEL[r.verdict]}"
+        if r.verdict != "clear" or r.hi > 0:
+            head += f" (listed parties hold {_pct(r.lo, r.hi)})" if not r.note.startswith("Listed") else ""
+        lines.append(head)
+        if r.note:
+            lines.append(f"  {r.note}")
+        for path in r.paths:
+            lines.append("  path: " + _render_path(path, rep, names, r))
+        for fact in r.settle:
+            lines.append(f"  would settle it: {fact}")
+        lines.append("")
+    if rep.alternatives:
+        lines.append("Other matches: " + "; ".join(c.name for c in rep.alternatives[:4]))
+    lines.append(rep.disclaimer)
+    return "\n".join(lines)
+
+
+def _render_path(path: list[str], rep: Report, names: dict[str, str], r) -> str:
+    parts = []
+    for i, node in enumerate(path):
+        label = names.get(node, node)
+        if i == 0:
+            ls = r.listings.get(node) or []
+            tags = ", ".join(f"{l['list']}{' (name match, review)' if l.get('review') else ''}" for l in ls)
+            label += f" [{tags}]" if tags else ""
+        if i + 1 < len(path):
+            ev = [e for e in rep.edges if e.owner == node and e.owned == path[i + 1]]
+            share = " + ".join(f"{_pct(e.min_pct, e.max_pct)} {e.source}" for e in ev) or "SAME_AS"
+            parts.append(f"{label} --{share}-->")
+        else:
+            parts.append(label)
+    return " ".join(parts)
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="fifty", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check", help="check a company name or LEI")
+    c.add_argument("query")
+    c.add_argument("--json", action="store_true", help="machine-readable output")
+    c.add_argument("--store", type=Path, help="path to a .rl store (default: data/fifty.rl)")
+    c.add_argument("--what-if", nargs=3, metavar=("OWNER", "LO", "HI"),
+                   help="replace the share OWNER holds in the target with LO-HI percent")
+    a = ap.parse_args(argv)
+
+    conn = open_store(a.store)
+    what_if = None
+    if a.what_if:
+        what_if = (a.what_if[0], float(a.what_if[1]), float(a.what_if[2]))
+    rep = check(conn, a.query, what_if=what_if)
+    print(json.dumps(rep.to_dict(), indent=2, ensure_ascii=False, default=str) if a.json else render(rep))
+    sys.exit(0 if rep.target else 2)
+
+
+if __name__ == "__main__":
+    main()
