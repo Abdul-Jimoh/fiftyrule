@@ -29,6 +29,7 @@ class Case:
     same_as: list[tuple[str, str]] = field(default_factory=list)
     expect_range: tuple[float, float] | None = None
     expect_bis: str | None = None
+    query: str | None = None  # what the user types, when it differs from the target's name
 
 
 CASES = [
@@ -74,6 +75,14 @@ CASES = [
          {"Ashgrove Metals": ("SDN", False)}, same_as=[("Cobalt Holdings (GLEIF)", "Cobalt Holdings Ltd")]),
     Case("Name match under review", "A name-only list match can't make a firm verdict", "Tern Logistics",
          "cant_clear", [("Ashgrove Metals", "Tern Logistics", 75, 100)], {"Ashgrove Metals": ("SDN", True)}),
+    Case("Two records of one owner's stake", "Separate holdings add up; repeats don't: bounds cover both readings",
+         "Tern Logistics", "cant_clear",
+         [("Ashgrove Metals", "Tern Logistics", 20, 20, "Declaration"), ("Ashgrove Metals", "Tern Logistics", 35, 35,
+                                                                         "Declaration")],
+         {"Ashgrove Metals": ("SDN", False)}, expect_range=(35, 55)),
+    Case("Partial name gives no verdict", "A different company with a similar name is not the target",
+         "Tern Logistics", "no_exact_match", [("Ashgrove Metals", "Tern Logistics", 60, 60)],
+         {"Ashgrove Metals": ("SDN", False)}, query="Tern"),
     Case("Entity List owner, OFAC vs BIS", "15 CFR 744.11: EL ownership is a BIS matter, not OFAC",
          "Tern Logistics", "clear", [("Ashgrove Metals", "Tern Logistics", 60, 60)],
          {"Ashgrove Metals": ("EL", False)}, expect_bis="restricted"),
@@ -110,9 +119,13 @@ def run_case(case: Case, workdir: Path) -> dict:
     build_store(sub, store)
     conn = connect(store)
     try:
-        rep = check(conn, case.target)
+        rep = check(conn, case.query or case.target)
     finally:
         conn.close()
+    if rep.target is None:
+        ok = rep.verdict == case.expect_ofac
+        return {"case": case.name, "tests": case.rule_text, "expected": case.expect_ofac, "got": rep.verdict,
+                "range": "-", "bis": "-", "pass": ok}
     by_rule = {r.rule: r for r in rep.rules}
     ofac = by_rule["OFAC"]
     ok = rep.target is not None and rep.target.name == case.target and ofac.verdict == case.expect_ofac
