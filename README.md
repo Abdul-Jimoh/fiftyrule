@@ -78,15 +78,21 @@ bound for every share, so it never invents a precise number:
 | Source | What Fifty uses | Licence |
 |---|---|---|
 | [US Consolidated Screening List](https://www.trade.gov/consolidated-screening-list) (trade.gov) | The restricted parties: the OFAC SDN list, the BIS Entity List and the BIS Military End-User List | trade.gov states no licence. As a work of the US government it isn't protected by copyright in the US ([17 U.S.C. §105](https://www.law.cornell.edu/uscode/text/17/105)). Its notice: "the user must check the official publication of restricted parties in the Federal Register". |
-| [GLEIF LEI data](https://www.gleif.org/en/lei-data/gleif-golden-copy), Level 1 and Level 2 | Legal entities, and their direct and ultimate *accounting-consolidation* parents | CC0 ([LEI data terms of use](https://www.gleif.org/en/meta/lei-data-terms-of-use)) |
-| [Open Ownership BODS data, UK](https://bods-data.openownership.org/) | UK Persons with Significant Control (PSC) reference: the same records, mapped to the Beneficial Ownership Data Standard | "published under the Creative Commons CC0 1.0 Universal (CC0 1.0) Public Domain Dedication licence" |
+| [GLEIF LEI data](https://www.gleif.org/en/lei-data/gleif-golden-copy), Level 1 and Level 2 golden copy | Legal entities, their names in every script, and their direct *accounting-consolidation* parents | CC0 ([LEI data terms of use](https://www.gleif.org/en/meta/lei-data-terms-of-use)) |
 | [Companies House PSC snapshot](https://download.companieshouse.gov.uk/en_pscdata.html) and [basic company data](https://download.companieshouse.gov.uk/en_output.html) | Who holds shares in UK companies, in statutory bands: more than 25% up to 50%, more than 50% but less than 75%, and 75% or more. Also company names. | Companies House: "We impose no rules or requirements on how the information on the public register is used" ([data products](https://www.gov.uk/guidance/companies-house-data-products)) |
 | Declarations CSV | Ownership that a user supplies, such as supplier questionnaires, with exact percentages | The user's own data. The demo file is **fictional** and labelled as such. |
 
 **What GLEIF can and can't show.** A GLEIF parent link means the parent consolidates the child in its accounts. That
-reflects *control*, and OFAC FAQ 398 says control alone doesn't block. The relationship records Fifty reads carry no
-share percentage, so Fifty records a GLEIF link as a share between 0% and 100%. A company consolidated by a listed party therefore comes out
-**Can't clear**, never Restricted, and Fifty says which share it needs.
+reflects *control*, and OFAC FAQ 398 says control alone doesn't block. About 13% of links also report a percentage
+(`QuantifierAmount`, measurement method `ACCOUNTING_CONSOLIDATION`). GLEIF's relationship schema defines it only as
+"the quantity measured", not as an ownership share, and most values are exactly 100. Some, such as 1000, aren't
+percentages at all. Fifty therefore records every GLEIF link as a share between 0% and 100%, and shows any reported
+figure as evidence text only. A company consolidated by a listed party comes out **Can't clear**, never Restricted
+or Clear, and Fifty says which share it needs.
+
+**Where Open Ownership fits.** Open Ownership publishes the same UK PSC records in its Beneficial Ownership Data
+Standard (CC0). Fifty reads the Companies House files directly, because the Open Ownership query service didn't
+resolve from the build machine and the raw snapshot is the primary source.
 
 **Not used:** OpenSanctions bulk data. Its licence is Creative Commons Attribution-NonCommercial 4.0, which rules out
 use inside a compliance workflow without a paid licence.
@@ -94,18 +100,47 @@ use inside a compliance workflow without a paid licence.
 ## How Fifty uses Relate
 
 Fifty is built on [Relate](https://relatedb.ai) 1.5.0 (`relate-db` on PyPI, Apache-2.0) in **single-file mode**. The
-whole graph will be one `.rl` file committed to this repo. A clone carries the data with it, and the Python package
-opens the file in process, with no server to run.
+whole graph is one file, [`data/fifty.rl`](data/fifty.rl), committed to this repo. A clone carries the data with it,
+and the Python package opens the file in process, read-only, with no server to run.
 
-Planned uses (details are added as each part is built):
-- **Cypher variable-length paths** (`-[:OWNS*1..N]->`) find every ownership path from a listed party to the company
-  being checked. Each path is the evidence for a verdict.
-- **A full-text index** resolves the name a user types to a company in the graph.
-- **An MCP tool**, `check_counterparty`, gives agents the verdict. Relate's own MCP server
-  (`relate serve --mcp stdio --database data/fifty.rl --read-only`, from the separate `relate` CLI) can expose the same
-  store for raw Cypher.
-- **Relate WASM** (`@relate/relate-wasm`) powers the browser explorer. The browser build can't open a `.rl` file, so
-  the explorer loads an export of the same graph into an in-browser store.
+**Why single-file mode.** The answer has to be reproducible: anyone who clones the repo must get the same verdict from
+the same evidence. One committed file pins the data, needs no database service, and can be checked out at any
+commit. The store is rebuilt from the committed subset with `uv run python -m fiftyrule.build store`, offline.
+
+**The graph.**
+- `(:Entity {id, name, jurisdiction, lei, uk_number, source, record_id})`: a company from GLEIF, Companies House, a
+  PSC owner record or a declaration.
+- `(:Listing {list, rules, name, aliases, programs, countries, record_id, source_url})`: one entry on the SDN list,
+  the Entity List or the MEU List.
+- `(:Entity)-[:OWNS {min_pct, max_pct, source, basis, record_id, as_of}]->(:Entity)`: a stake, as a band.
+- `(:Entity)-[:LISTED_AS {method, review}]->(:Listing)`: matched by LEI or UK company number (firm), or by name and
+  country (`review: true`).
+- `(:Entity)-[:SAME_AS {method}]->(:Entity)`: the same company in two sources (GLEIF and Companies House, by company
+  number).
+
+**What Relate does in each check** ([src/fiftyrule/check.py](src/fiftyrule/check.py)):
+1. **Find the company.** An LEI or UK company number is looked up directly. Otherwise a full-text index
+   (`entity_names`, `listing_names`) finds names and aliases, and only an exact match (legal forms such as "Ltd" or
+   "PJSC" ignored) can lead to a verdict. If nothing matches exactly, a vector index (`entity_vectors`) over character-trigram name vectors
+   suggests near spellings ("Rosneft Deutchland" → Rosneft Deutschland GmbH). Suggestions never get a verdict.
+2. **Walk the ownership upward.** Cypher follows `OWNS` edges into the target, one level at a time, and crosses
+   `SAME_AS` links between sources. It collects every owner, each stake band, and the source record behind it.
+3. **Read the listings.** Cypher reads which owners are `LISTED_AS` on which list, and whether each match is firm or
+   still needs review.
+4. **Propagate.** The 50% rule runs over that subgraph as two fixed points, one at the low end of every band and one at
+   the high end ([engine.py](src/fiftyrule/engine.py)). The result is the verdict, the bounds, the ownership paths and
+   the facts that would settle it.
+
+The answer *is* the connected context: a set of paths from listed parties to the company, with an evidence record on
+every edge. A name screen can't produce it, and neither can a vector search on its own.
+
+**Agents.** The MCP tool `check_counterparty` ([mcp_server.py](src/fiftyrule/mcp_server.py)) gives agents the
+verdict, and [skills/check-counterparty/SKILL.md](skills/check-counterparty/SKILL.md) tells an agent when to call it
+and how to act on each verdict. Relate's own MCP server (`relate serve --mcp stdio --database data/fifty.rl
+--read-only`, from the separate `relate` CLI) can expose the same store for raw Cypher.
+
+**Browser.** Relate WASM (`@relate/relate-wasm`) will power the explorer. The browser build can't open a `.rl` file,
+so the explorer loads the committed subset into an in-memory Relate store in a Web Worker.
 
 ## Licence
 
