@@ -112,7 +112,8 @@ def seed(holdings: list[dict], listings: list[Listing]) -> list[Match]:
         country = node_country(node, h)
         hits = [(l, p) for l, p in by_name.get(entity_key(h["owner_name"]), []) if country and country in l.countries]
         for l in best_matches(hits):
-            add(node, l, "name+country", True)
+            if not l.leis and not l.uk_company_numbers:  # the list already identifies this company exactly
+                add(node, l, "name+country", True)
     return list(matches.values())
 
 

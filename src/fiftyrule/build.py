@@ -81,7 +81,10 @@ def add_gleif(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
     for l in listings:
         for lei in l.leis:
             by_lei.setdefault(lei, []).append(l)
-    name_matches = [(rec, l) for rec, l in gleif.match_names(l1, listings) if rec.lei not in by_lei]
+    # A listing that names its own LEI or company number identifies its company exactly; another company with the
+    # same name is almost certainly a different one.
+    name_matches = [(rec, l) for rec, l in gleif.match_names(l1, listings)
+                    if rec.lei not in by_lei and not l.leis and not l.uk_company_numbers]
     links = gleif.load_links(rr)
     seeds = set(by_lei) | {rec.lei for rec, _ in name_matches}
     reached, kept = gleif.walk(links, seeds, max_depth)
