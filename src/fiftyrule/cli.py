@@ -14,7 +14,8 @@ from pathlib import Path
 
 from .check import RULE_NAMES, Report, check, open_store
 
-LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "CLEAR", "not_found": "NOT FOUND"}
+LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "CLEAR", "not_found": "NOT FOUND",
+         "no_exact_match": "NO EXACT MATCH"}
 
 
 def _pct(lo: float, hi: float) -> str:
@@ -23,7 +24,13 @@ def _pct(lo: float, hi: float) -> str:
 
 def render(rep: Report) -> str:
     if rep.target is None:
-        return f"No company or listed party matches {rep.query!r}."
+        if not rep.alternatives:
+            return f"No company or listed party matches {rep.query!r}. That is not a clearance."
+        lines = [f"No exact match for {rep.query!r}, so no verdict. Did you mean one of these?"]
+        lines += [f"  {c.name}" + (f"  [{c.jurisdiction or ', '.join(c.countries)}]" if c.jurisdiction or c.countries
+                                   else "") + ("  (listed party)" if c.kind == "listing" else "")
+                  for c in rep.alternatives]
+        return "\n".join(lines)
     t = rep.target
     names = {eid: e.get("name", eid) for eid, e in rep.entities.items()}
     lines = [f"{t.name}" + (f"  [{t.jurisdiction}]" if t.jurisdiction else "") +
@@ -33,7 +40,7 @@ def render(rep: Report) -> str:
         lines[1:1] = [rep.what_if]
     for r in rep.rules:
         head = f"{RULE_NAMES[r.rule]}: {LABEL[r.verdict]}"
-        if r.paths or r.settle or r.hi > 0:  # a share only means something when there is ownership evidence
+        if not r.listed and (r.paths or r.settle or r.hi > 0):  # a share only means something with ownership evidence
             head += f" (listed parties hold {_pct(r.lo, r.hi)})"
         lines.append(head)
         if r.note:
@@ -57,6 +64,8 @@ def _render_path(path: list[str], rep: Report, names: dict[str, str], r) -> str:
             ls = r.listings.get(node) or []
             tags = ", ".join(f"{l['list']}{' (name match, review)' if l.get('review') else ''}" for l in ls)
             label += f" [{tags}]" if tags else ""
+        if rep.entities.get(node, {}).get("fictional"):
+            label += " (fictional)"
         if i + 1 < len(path):
             ev = [e for e in rep.edges if e.owner == node and e.owned == path[i + 1]]
             share = " + ".join(f"{_pct(e.min_pct, e.max_pct)} {e.source}" for e in ev) or "SAME_AS"
@@ -81,7 +90,11 @@ def main(argv: list[str] | None = None) -> None:
     what_if = None
     if a.what_if:
         what_if = (a.what_if[0], float(a.what_if[1]), float(a.what_if[2]))
-    rep = check(conn, a.query, what_if=what_if)
+    try:
+        rep = check(conn, a.query, what_if=what_if)
+    except ValueError as e:
+        print(f"fifty: {e}", file=sys.stderr)
+        sys.exit(2)
     print(json.dumps(rep.to_dict(), indent=2, ensure_ascii=False, default=str) if a.json else render(rep))
     sys.exit(0 if rep.target else 2)
 
