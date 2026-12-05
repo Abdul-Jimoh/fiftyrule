@@ -1,0 +1,7 @@
+owner,owner_country,owned,owned_country,min_pct,max_pct,as_of,supplied_by,fictional
+Corvane Industrial Group,XX,Harbor Light Trading,XX,30,30,2026-11-20,Demo supplier questionnaire,true
+Meridian Tide Shipping,XX,Pearl Holdings,XX,100,100,2026-11-20,Demo supplier questionnaire,true
+Pearl Holdings,XX,Harbor Light Trading,XX,25,25,2026-11-20,Demo supplier questionnaire,true
+Lantern Family Office,XX,Harbor Light Trading,XX,45,45,2026-11-20,Demo supplier questionnaire,true
+Sablestone Microsystems,XX,Quillfield Components,XX,50,75,2026-11-20,Demo supplier questionnaire,true
+Quillfield Components,XX,Ostra Precision,XX,75,100,2026-11-20,Demo supplier questionnaire,true

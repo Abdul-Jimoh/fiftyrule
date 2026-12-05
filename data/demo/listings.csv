@@ -1,0 +1,4 @@
+record_id,list,name,aliases,country,program,fictional
+DEMO-SDN-1,SDN,Corvane Industrial Group,Corvane Group,XX,DEMO,true
+DEMO-SDN-2,SDN,Meridian Tide Shipping,,XX,DEMO,true
+DEMO-EL-1,EL,Sablestone Microsystems,,XX,DEMO,true
