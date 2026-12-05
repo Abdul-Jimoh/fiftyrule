@@ -23,7 +23,7 @@ and the facts that would settle an undecided case. It's a research tool, not leg
 | `src/fiftyrule/ingest/` | Parsers: `csl.py` (screening list), `gleif.py` (GLEIF golden copy), `psc.py` and `uk.py` (Companies House PSC), `download.py` |
 | `src/fiftyrule/normalize.py` | Name keys (legal forms removed) and character-trigram name vectors |
 | `src/fiftyrule/evaluate.py` | Hand-built evaluation cases, each run end to end through its own temporary Relate store |
-| `data/fifty.rl` | The committed Relate store (single file, about 33.6 MB) |
+| `data/fifty.rl` | The committed Relate store (single file, about 33.5 MB) |
 | `data/subset/` | The committed graph as JSONL, the store's only input |
 | `data/demo/` | Fictional demo listings and declarations, each row marked `fictional=true` |
 | `skills/check-counterparty/SKILL.md` | Agent skill: when to call `check_counterparty` and how to act on each verdict |
@@ -44,8 +44,8 @@ No network, account or API key is needed: the store is in the repo.
 ## Tests
 
 ```sh
-uv run pytest -q                       # 42 passed
-uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "20 of 20 cases pass."
+uv run pytest -q                       # 44 passed
+uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "22 of 22 cases pass."
 ```
 
 ## Claims and how to check them
@@ -69,10 +69,10 @@ uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line 
 | Item | Count |
 |---|---|
 | Listings (SDN, Entity List, MEU List; all searchable) | 21,217 |
-| Companies (`Entity`) | 456 |
+| Companies (`Entity`) | 449 |
 | Ownership edges (`OWNS`) | 97: 82 GLEIF (each 0-100%), 9 Companies House PSC bands, 6 fictional declarations |
-| `LISTED_AS` matches | 398: 177 by LEI, 10 by UK company number, 208 by name and country (`review: true`), 3 fictional |
-| `SAME_AS` (GLEIF and Companies House records of one company) | 3 |
+| `LISTED_AS` matches | 389: 177 by LEI, 10 by UK company number, 199 by name and country (`review: true`), 3 fictional |
+| `SAME_AS` (GLEIF and Companies House records of one company) | 1 |
 
 Rebuilding `data/subset` from the raw sources (`uv run python -m fiftyrule.ingest.download`, then
 `uv run python -m fiftyrule.build subset`) downloads about 3.6 GB and takes several minutes. The repo doesn't need it.

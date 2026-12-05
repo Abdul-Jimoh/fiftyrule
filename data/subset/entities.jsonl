@@ -38,7 +38,6 @@
 {"id": "lei:213800FWJ3YKY5R1VV14", "jurisdiction": "AE", "lei": "213800FWJ3YKY5R1VV14", "name": "CRIOS SHIPPING L.L.C", "record_id": "213800FWJ3YKY5R1VV14", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800FXBZXOXNXKWP95", "jurisdiction": "CY", "lei": "213800FXBZXOXNXKWP95", "name": "LUKOIL SECURITIES LIMITED", "record_id": "213800FXBZXOXNXKWP95", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800GS3RTKDHXT2B94", "jurisdiction": "AE", "lei": "213800GS3RTKDHXT2B94", "name": "كوموس انترناشيونال ش م ح", "record_id": "213800GS3RTKDHXT2B94", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:213800HTIY6D1KMBG757", "jurisdiction": "GB", "lei": "213800HTIY6D1KMBG757", "name": "PERSIA INTERNATIONAL BANK PLC", "record_id": "213800HTIY6D1KMBG757", "source": "GLEIF", "status": "ACTIVE", "uk_number": "04218020"}
 {"id": "lei:213800HY3Z8VE6A5MX68", "jurisdiction": "RU", "lei": "213800HY3Z8VE6A5MX68", "name": "МЕЖДУНАРОДНАЯ КОМПАНИЯ С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «ХЛОДВИГ ЭНТЕРПРАЙЗЕС»", "record_id": "213800HY3Z8VE6A5MX68", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800IJGJFB3GND1T26", "jurisdiction": "GR", "lei": "213800IJGJFB3GND1T26", "name": "ΤΡΑΠΕΖΑ ΣΑΝΤΕΡΑΤ ΙΡΑΝ", "record_id": "213800IJGJFB3GND1T26", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800IMQFB4XIUD2580", "jurisdiction": "MT", "lei": "213800IMQFB4XIUD2580", "name": "VASSILIADES & CO. (MALTA) LIMITED", "record_id": "213800IMQFB4XIUD2580", "source": "GLEIF", "status": "ACTIVE"}
@@ -65,7 +64,6 @@
 {"id": "lei:213800XGY151JV5B1E88", "jurisdiction": "GG", "lei": "213800XGY151JV5B1E88", "name": "CEIBA INVESTMENTS LIMITED", "record_id": "213800XGY151JV5B1E88", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800XRJMTV2J8NP781", "jurisdiction": "HK", "lei": "213800XRJMTV2J8NP781", "name": "華為終端(香港)有限公司", "record_id": "213800XRJMTV2J8NP781", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800Y5N6OWXSHHG907", "jurisdiction": "CY", "lei": "213800Y5N6OWXSHHG907", "name": "CHRISTODOULOS G. VASSILIADES & CO. LLC", "record_id": "213800Y5N6OWXSHHG907", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:213800YMG7E1F48JC136", "jurisdiction": "GB", "lei": "213800YMG7E1F48JC136", "name": "HAVIN BANK LTD", "record_id": "213800YMG7E1F48JC136", "source": "GLEIF", "status": "ACTIVE", "uk_number": "01074897"}
 {"id": "lei:213800ZDSJBEJG7I5566", "jurisdiction": "ID", "lei": "213800ZDSJBEJG7I5566", "name": "PT. HUAWEI TECH INVESTMENT", "record_id": "213800ZDSJBEJG7I5566", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:213800ZRDU2ZVBYUVM54", "jurisdiction": "IN", "lei": "213800ZRDU2ZVBYUVM54", "name": "HUAWEI TECHNOLOGIES INDIA PRIVATE LIMITED", "record_id": "213800ZRDU2ZVBYUVM54", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:25340000QGMWTRG3X533", "jurisdiction": "RU", "lei": "25340000QGMWTRG3X533", "name": "Публичное акционерное общество \"БыстроБанк\"", "record_id": "25340000QGMWTRG3X533", "source": "GLEIF", "status": "ACTIVE"}
@@ -283,16 +281,12 @@
 {"id": "lei:3358005QYJXRYCJ6VD58", "jurisdiction": "IN", "lei": "3358005QYJXRYCJ6VD58", "name": "JUPITER DYE CHEM PRIVATE LIMITED", "record_id": "3358005QYJXRYCJ6VD58", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800637C8Q95WWO552", "jurisdiction": "IN", "lei": "335800637C8Q95WWO552", "name": "HARESH PETROCHEM PRIVATE LIMITED", "record_id": "335800637C8Q95WWO552", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:3358008I6IEH1VUCXE19", "jurisdiction": "IN", "lei": "3358008I6IEH1VUCXE19", "name": "SBL ENERGY LIMITED", "record_id": "3358008I6IEH1VUCXE19", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:3358008RGSP32H8CZ153", "jurisdiction": "IN", "lei": "3358008RGSP32H8CZ153", "name": "B K SALES CO", "record_id": "3358008RGSP32H8CZ153", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:335800BQCP38442B1T67", "jurisdiction": "IN", "lei": "335800BQCP38442B1T67", "name": "KANCHAN POLYMERS", "record_id": "335800BQCP38442B1T67", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800E8E3FMCOY7SJ51", "jurisdiction": "IN", "lei": "335800E8E3FMCOY7SJ51", "name": "B K SALES CORPORATION", "record_id": "335800E8E3FMCOY7SJ51", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800EW87JAPGXYYV59", "jurisdiction": "IN", "lei": "335800EW87JAPGXYYV59", "name": "TIBALAJI PETROCHEM PRIVATE LIMITED", "record_id": "335800EW87JAPGXYYV59", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800H85GCSWAFMKT86", "jurisdiction": "IN", "lei": "335800H85GCSWAFMKT86", "name": "SHREEJI GEMS", "record_id": "335800H85GCSWAFMKT86", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800L52L41TNSDZT55", "jurisdiction": "IN", "lei": "335800L52L41TNSDZT55", "name": "SHARPLINE AUTOMATION PRIVATE LIMITED", "record_id": "335800L52L41TNSDZT55", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800LEZVRNP8EZA910", "jurisdiction": "IN", "lei": "335800LEZVRNP8EZA910", "name": "PAARICHEM RESOURCES LLP", "record_id": "335800LEZVRNP8EZA910", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:335800LW6BBDNFASPG17", "jurisdiction": "IN", "lei": "335800LW6BBDNFASPG17", "name": "VTB BANK (PUBLIC JOINT-STOCK COMPANY)", "record_id": "335800LW6BBDNFASPG17", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800NO7Q4O3VZN4Y70", "jurisdiction": "IN", "lei": "335800NO7Q4O3VZN4Y70", "name": "A R SALES PRIVATE LIMITED", "record_id": "335800NO7Q4O3VZN4Y70", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:335800PAHJFFJ6WE6G37", "jurisdiction": "IN", "lei": "335800PAHJFFJ6WE6G37", "name": "B. K. SALES", "record_id": "335800PAHJFFJ6WE6G37", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800PDBJX6MG68EG15", "jurisdiction": "IN", "lei": "335800PDBJX6MG68EG15", "name": "RISHABH TRIEXIM LLP", "record_id": "335800PDBJX6MG68EG15", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800T6K8PEVPAU3765", "jurisdiction": "IN", "lei": "335800T6K8PEVPAU3765", "name": "RAMNIKLAL S GOSALIA & CO", "record_id": "335800T6K8PEVPAU3765", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:335800VANQ3ETAVNHT54", "jurisdiction": "IN", "lei": "335800VANQ3ETAVNHT54", "name": "C. J. SHAH & CO", "record_id": "335800VANQ3ETAVNHT54", "source": "GLEIF", "status": "ACTIVE"}
@@ -388,7 +382,6 @@
 {"id": "lei:789000KEAYZ1O92AS592", "jurisdiction": "TR", "lei": "789000KEAYZ1O92AS592", "name": "LAVİNYA PLAST KİMYEVİ MADDELER VE PETROL ÜRÜNLERİ NAKLİYE SANAYİ İÇ VE DIŞ TİCARET ANONİM ŞİRKETİ", "record_id": "789000KEAYZ1O92AS592", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:789000LV7F75LALJ3F52", "jurisdiction": "TR", "lei": "789000LV7F75LALJ3F52", "name": "GOLDEN GLOBAL YATIRIM BANKASI ANONİM ŞİRKETİ", "record_id": "789000LV7F75LALJ3F52", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:789000S50A0J8E8FKE55", "jurisdiction": "TR", "lei": "789000S50A0J8E8FKE55", "name": "GOLDEN GLOBAL VARLIK KİRALAMA ANONİM ŞİRKETİ", "record_id": "789000S50A0J8E8FKE55", "source": "GLEIF", "status": "ACTIVE"}
-{"id": "lei:8156003F584B25AD6C97", "jurisdiction": "IT", "lei": "8156003F584B25AD6C97", "name": "PERSIA INTERNATIONAL BANK PLC", "record_id": "8156003F584B25AD6C97", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:815600EFBF057879BD68", "jurisdiction": "IT", "lei": "815600EFBF057879BD68", "name": "IDRONAUT S.R.L.", "record_id": "815600EFBF057879BD68", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:8368003LAMDVF6NP0G67", "jurisdiction": "CN", "lei": "8368003LAMDVF6NP0G67", "name": "日照实华原油码头有限公司", "record_id": "8368003LAMDVF6NP0G67", "source": "GLEIF", "status": "ACTIVE"}
 {"id": "lei:836800F0JS2C5W7DP628", "jurisdiction": "CN", "lei": "836800F0JS2C5W7DP628", "name": "南海能源有限公司", "record_id": "836800F0JS2C5W7DP628", "source": "GLEIF", "status": "ACTIVE"}
