@@ -80,21 +80,34 @@ def _fixpoint(listed: set[str], into: Mapping[str, list[Stake]], use_hi: bool) -
     return restricted
 
 
+def _within_source(ss: list[Stake]) -> tuple[float, float]:
+    """Several stakes from one source for the same pair may be separate holdings (which add up) or the same
+    holding stated twice. Both readings stay inside [largest lo, sum of his]."""
+    unique = list({(s.record_id, s.lo, s.hi) if s.record_id else id(s): s for s in ss}.values())
+    return max(s.lo for s in unique), min(100.0, sum(s.hi for s in unique))
+
+
 def merge(stakes: Iterable[Stake]) -> tuple[list[Stake], dict[tuple[str, str], list[Stake]]]:
-    """One stake per (owner, owned) pair. Sources describing the same holding are intersected, not added:
-    a GLEIF 0-100% link and a PSC 50-75% band for the same pair give 50-75%. If the bands don't overlap the
-    sources disagree, and the union is kept so the verdict can't be firmer than the evidence."""
+    """One stake per (owner, owned) pair.
+
+    Within a source, see _within_source. Across sources, each source describes the same total holding, so the
+    bands are intersected: a GLEIF 0-100% link and a PSC 50-75% band give 50-75%. If they don't overlap the sources
+    disagree, and the union is kept so the verdict can't be firmer than the evidence."""
     by_pair: dict[tuple[str, str], list[Stake]] = defaultdict(list)
     for s in stakes:
         if s.owner != s.owned:
             by_pair[(s.owner, s.owned)].append(s)
     merged = []
     for (owner, owned), ss in by_pair.items():
-        lo, hi = max(s.lo for s in ss), min(s.hi for s in ss)
+        by_source: dict[str, list[Stake]] = defaultdict(list)
+        for s in ss:
+            by_source[s.source].append(s)
+        bands = [_within_source(group) for group in by_source.values()]
+        lo, hi = max(b[0] for b in bands), min(b[1] for b in bands)
         if lo > hi:
-            lo, hi = min(s.lo for s in ss), max(s.hi for s in ss)
-        merged.append(Stake(owner, owned, lo, hi, "; ".join(sorted({s.source for s in ss})),
-                            "; ".join(s.record_id for s in ss)))
+            lo, hi = min(b[0] for b in bands), max(b[1] for b in bands)
+        merged.append(Stake(owner, owned, lo, hi, "; ".join(sorted(by_source)),
+                            "; ".join(s.record_id for s in ss if s.record_id)))
     return merged, dict(by_pair)
 
 
@@ -139,6 +152,8 @@ class Graph:
                 facts.append(f"whether {s.owner} is itself 50% or more owned by listed parties")
             if not s.exact:
                 facts.append(f"the exact share {s.owner} holds in {s.owned} (recorded as {s.lo:g}-{s.hi:g}%)")
+                if len(self.evidence.get((s.owner, s.owned), ())) > 1:
+                    facts.append(f"whether the records of {s.owner}'s stake in {s.owned} are separate holdings")
         return facts
 
     def what_if(self, owner: str, owned: str, lo: float, hi: float) -> Graph:

@@ -75,6 +75,18 @@ def test_same_pair_from_two_sources_is_intersected_not_added():
     assert f.verdict is Verdict.RESTRICTED and (f.lo, f.hi) == (50, 75)
 
 
+def test_two_rows_same_source_may_be_separate_holdings():
+    # 20% and 35% from one source: separate holdings would total 55%, so this can't be cleared.
+    f = Graph([Stake("X", "T", 20, 20, "decl", "r1"), Stake("X", "T", 35, 35, "decl", "r2")], {"X"}).check("T")
+    assert f.verdict is Verdict.CANT_CLEAR and (f.lo, f.hi) == (35, 55)
+    assert any("separate holdings" in s for s in f.settle)
+
+
+def test_same_record_twice_is_one_holding():
+    f = Graph([Stake("X", "T", 30, 30, "decl", "r1"), Stake("X", "T", 30, 30, "decl", "r1")], {"X"}).check("T")
+    assert f.verdict is Verdict.CLEAR and (f.lo, f.hi) == (30, 30)
+
+
 def test_what_if_changes_verdict():
     graph = g([("X", "T", 30, 30), ("Y", "H", 100, 100), ("H", "T", 25, 25)], {"X", "Y"})
     assert graph.check("T").verdict is Verdict.RESTRICTED and graph.check("T").lo == 55
@@ -96,16 +108,31 @@ NODES = list("ABCDEFG")
 
 @st.composite
 def banded_graphs(draw):
-    pairs = draw(st.lists(st.tuples(st.sampled_from(NODES), st.sampled_from(NODES)), max_size=14, unique=True))
+    # Draw the true holdings first, then records whose bands contain them. A pair can have several records from
+    # one source: either separate holdings (true shares add up) or the same holding stated more than once.
+    pairs = draw(st.lists(st.tuples(st.sampled_from(NODES), st.sampled_from(NODES)), max_size=10, unique=True))
     stakes, exact = [], []
+    rid = 0
+
+    def band_around(v):
+        return draw(st.integers(0, v)), draw(st.integers(v, 100))
+
     for o, t in pairs:
         if o == t:
             continue
-        lo = draw(st.integers(0, 100))
-        hi = draw(st.integers(lo, 100))
-        v = draw(st.integers(lo, hi))
-        stakes.append(Stake(o, t, lo, hi))
-        exact.append(Stake(o, t, v, v))
+        n = draw(st.integers(1, 3))
+        if n > 1 and draw(st.booleans()):  # separate holdings
+            vals = [draw(st.integers(0, 100 // n)) for _ in range(n)]
+        else:  # one holding, stated n times
+            vals = [draw(st.integers(0, 100))]
+        for v in vals:
+            exact.append(Stake(o, t, v, v, "src", f"e{rid}"))
+            rid += 1
+        records = vals if len(vals) > 1 else vals * n
+        for v in records:
+            lo, hi = band_around(v)
+            stakes.append(Stake(o, t, lo, hi, "src", f"r{rid}"))
+            rid += 1
     listed = set(draw(st.lists(st.sampled_from(NODES), max_size=3)))
     maybe = set(draw(st.lists(st.sampled_from(NODES), max_size=2))) - listed
     return stakes, exact, listed, maybe
