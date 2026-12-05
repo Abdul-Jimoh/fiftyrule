@@ -80,6 +80,12 @@ def _fixpoint(listed: set[str], into: Mapping[str, list[Stake]], use_hi: bool) -
     return restricted
 
 
+def source_family(source: str) -> str:
+    """Declarations from different suppliers may each describe only part of a holding, so they form one family
+    (combined as possibly separate holdings). Registers such as GLEIF or Companies House each state the total."""
+    return source.split(":", 1)[0].strip()
+
+
 def _within_source(ss: list[Stake]) -> tuple[float, float]:
     """Several stakes from one source for the same pair may be separate holdings (which add up) or the same
     holding stated twice. Both readings stay inside [largest lo, sum of his]."""
@@ -101,7 +107,7 @@ def merge(stakes: Iterable[Stake]) -> tuple[list[Stake], dict[tuple[str, str], l
     for (owner, owned), ss in by_pair.items():
         by_source: dict[str, list[Stake]] = defaultdict(list)
         for s in ss:
-            by_source[s.source].append(s)
+            by_source[source_family(s.source)].append(s)
         bands = [_within_source(group) for group in by_source.values()]
         lo, hi = max(b[0] for b in bands), min(b[1] for b in bands)
         if lo > hi:
