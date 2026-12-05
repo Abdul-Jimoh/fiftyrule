@@ -57,6 +57,7 @@ class Report:
     rules: list[RuleResult]
     entities: dict[str, dict]
     edges: list[Edge]
+    what_if: str = ""
     disclaimer: str = "Research tool, not legal advice. Check the official lists before acting."
 
     def to_dict(self) -> dict:
@@ -180,7 +181,8 @@ def _listing_report(conn, cand: Candidate, query: str) -> Report:
     return Report(query, cand, [], Verdict.RESTRICTED.value, rules, {cand.id: props}, [])
 
 
-def check(conn, query: str) -> Report:
+def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> Report:
+    """`what_if` = (owner name or id, lo, hi): replace the share that owner holds directly in the target."""
     cands = resolve(conn, query)
     if not cands:
         return Report(query, None, [], "not_found", [], {}, [])
@@ -197,6 +199,18 @@ def check(conn, query: str) -> Report:
         uf.union(a, b)
     root = uf.find(target.id)
     stakes = [Stake(uf.find(e.owner), uf.find(e.owned), e.min_pct, e.max_pct, e.source, e.record_id) for e in raw_edges]
+    what_if_text = ""
+    if what_if:
+        who, lo, hi = what_if
+        owners = {uf.find(eid) for eid, e in entities.items()
+                  if eid == who or (e.get("name") or "").lower() == who.strip().lower()}
+        hit = [s for s in stakes if s.owner in owners and s.owned == root]
+        if not hit:
+            raise ValueError(f"{who!r} holds no direct stake in {target.name}")
+        stakes = [s for s in stakes if s not in hit] + [Stake(hit[0].owner, root, lo, hi, "what-if", "")]
+        raw_edges = [e for e in raw_edges if not (uf.find(e.owner) == hit[0].owner and uf.find(e.owned) == root)]
+        raw_edges.append(Edge(hit[0].owner, target.id, lo, hi, "what-if", "hypothetical", "", ""))
+        what_if_text = f"What if {entities.get(hit[0].owner, {}).get('name', who)} held {lo:g}-{hi:g}% of {target.name}?"
 
     results = []
     for rule in ("OFAC", "BIS"):
@@ -222,7 +236,7 @@ def check(conn, query: str) -> Report:
     names = {eid: e.get("name", eid) for eid, e in entities.items()}
     for r in results:  # paths and facts read better with names than ids
         r.settle = [_named(s, names) for s in r.settle]
-    return Report(query, target, cands[1:], headline, results, entities, raw_edges)
+    return Report(query, target, cands[1:], headline, results, entities, raw_edges, what_if_text)
 
 
 def _named(text: str, names: dict[str, str]) -> str:
