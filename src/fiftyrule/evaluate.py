@@ -30,6 +30,8 @@ class Case:
     expect_range: tuple[float, float] | None = None
     expect_bis: str | None = None
     query: str | None = None  # what the user types, when it differs from the target's name
+    target_country: str = "XX"
+    unlinked_listings: list[tuple[str, str, list[str]]] = field(default_factory=list)  # (name, list, countries)
 
 
 CASES = [
@@ -83,6 +85,18 @@ CASES = [
     Case("Partial name gives no verdict", "A different company with a similar name is not the target",
          "Tern Logistics", "no_exact_match", [("Ashgrove Metals", "Tern Logistics", 60, 60)],
          {"Ashgrove Metals": ("SDN", False)}, query="Tern"),
+    Case("Listed name, same country", "A company named exactly as a listed party in the same country",
+         "Tern Logistics Ltd", "restricted", [("Cobalt Holdings", "Tern Logistics Ltd", 10, 10)],
+         target_country="GB", unlinked_listings=[("TERN LOGISTICS LLC", "SDN", ["GB"])]),
+    Case("Listed name, other country", "Same name, different country: needs confirmation, not a verdict",
+         "Tern Logistics Ltd", "cant_clear", [("Cobalt Holdings", "Tern Logistics Ltd", 10, 10)],
+         target_country="GB", unlinked_listings=[("TERN LOGISTICS LLC", "SDN", ["AE"])]),
+    Case("Listed name, no country on the list", "A listing without an address can't confirm the match",
+         "Tern Logistics Ltd", "cant_clear", [("Cobalt Holdings", "Tern Logistics Ltd", 10, 10)],
+         target_country="GB", unlinked_listings=[("TERN LOGISTICS LLC", "SDN", [])]),
+    Case("Listed under BIS only, no ownership data", "No ownership data is not an OFAC clearance",
+         "Ashgrove Metals", "cant_clear", [], {"Ashgrove Metals": ("EL", False)}, expect_bis="restricted",
+         query="Ashgrove Metals"),
     Case("Entity List owner, OFAC vs BIS", "15 CFR 744.11: EL ownership is a BIS matter, not OFAC",
          "Tern Logistics", "clear", [("Ashgrove Metals", "Tern Logistics", 60, 60)],
          {"Ashgrove Metals": ("EL", False)}, expect_bis="restricted"),
@@ -96,10 +110,13 @@ def _id(name: str) -> str:
 def _write_subset(case: Case, out: Path) -> None:
     names = {n for o in case.owns for n in o[:2]} | set(case.listed) | {n for p in case.same_as for n in p}
     rows = {
-        "entities": [{"id": _id(n), "name": n, "jurisdiction": "XX", "source": "Evaluation (fictional)",
-                      "fictional": True} for n in sorted(names)],
+        "entities": [{"id": _id(n), "name": n, "source": "Evaluation (fictional)", "fictional": True,
+                      "jurisdiction": case.target_country if n == case.target else "XX"} for n in sorted(names)],
         "listings": [{"id": f"list:{_id(n)}", "list": l, "rules": ["OFAC"] if l == "SDN" else ["BIS"], "name": n,
-                      "aliases": [], "record_id": n, "fictional": True} for n, (l, _) in case.listed.items()],
+                      "aliases": [], "record_id": n, "fictional": True} for n, (l, _) in case.listed.items()]
+                    + [{"id": f"unlinked:{_id(n)}", "list": l, "rules": ["OFAC"] if l == "SDN" else ["BIS"],
+                        "name": n, "aliases": [], "countries": cs, "record_id": n, "fictional": True}
+                       for n, l, cs in case.unlinked_listings],
         "listed_as": [{"entity": _id(n), "listing": f"list:{_id(n)}", "method": "name+country" if r else "fixture",
                        "review": r} for n, (_, r) in case.listed.items()],
         "owns": [{"owner": _id(o[0]), "owned": _id(o[1]), "min_pct": float(o[2]), "max_pct": float(o[3]),
