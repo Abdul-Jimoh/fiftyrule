@@ -15,7 +15,23 @@ from pathlib import Path
 from .check import RULE_NAMES, Report, check, open_store
 
 LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "CLEAR", "not_found": "NOT FOUND",
-         "no_exact_match": "NO EXACT MATCH"}
+         "no_exact_match": "NO EXACT MATCH", "ambiguous": "AMBIGUOUS"}
+
+
+def _ident(c) -> str:
+    if c.kind == "listing":
+        return "listed party"
+    if c.id.startswith("lei:"):
+        return f"LEI {c.id[4:]}"
+    if c.id.startswith("gb:"):
+        return f"UK company {c.id[3:]}"
+    return ""
+
+
+def _cand(c) -> str:
+    where = c.jurisdiction or ", ".join(c.countries)
+    tags = [t for t in (where, _ident(c), "fictional" if c.fictional else "") if t]
+    return f"  {c.name}" + (f"  [{'; '.join(tags)}]" if tags else "")
 
 
 def _pct(lo: float, hi: float) -> str:
@@ -26,11 +42,12 @@ def render(rep: Report) -> str:
     if rep.target is None:
         if not rep.alternatives:
             return f"No company or listed party matches {rep.query!r}. That is not a clearance."
-        lines = [f"No exact match for {rep.query!r}, so no verdict. Did you mean one of these?"]
-        lines += [f"  {c.name}" + (f"  [{c.jurisdiction or ', '.join(c.countries)}]" if c.jurisdiction or c.countries
-                                   else "") + ("  (listed party)" if c.kind == "listing" else "")
-                  + ("  (fictional)" if c.fictional else "")
-                  for c in rep.alternatives]
+        if rep.verdict == "ambiguous":
+            lines = [f"Several different companies are named {rep.query!r}, so no verdict. "
+                     "Check the one you mean by its LEI or company number:"]
+        else:
+            lines = [f"No exact match for {rep.query!r}, so no verdict. Did you mean one of these?"]
+        lines += [_cand(c) for c in rep.alternatives]
         return "\n".join(lines)
     t = rep.target
     names = {eid: e.get("name", eid) for eid, e in rep.entities.items()}
@@ -51,7 +68,13 @@ def render(rep: Report) -> str:
         for fact in r.settle:
             lines.append(f"  would settle it: {fact}")
         lines.append("")
-    if rep.alternatives:
+    same_name = [c for c in rep.alternatives if c.exact and c.kind == "entity"]
+    if same_name and rep.target.kind == "listing":
+        lines.append("Other company records share this name. They may be different companies, so the verdict above "
+                     "is for the listed party only. Check yours by its identifier:")
+        lines += [_cand(c) for c in same_name]
+        lines.append("")
+    elif rep.alternatives:
         lines.append("Other matches: " + "; ".join(c.name for c in rep.alternatives[:4]))
     lines.append(rep.disclaimer)
     return "\n".join(lines)

@@ -58,7 +58,7 @@ class Report:
     query: str
     target: Candidate | None
     alternatives: list[Candidate]
-    verdict: str  # most severe across rules, or "no_exact_match" / "not_found" (then no verdict is given)
+    verdict: str  # most severe across rules; "no_exact_match", "ambiguous" or "not_found" give no verdict
     rules: list[RuleResult]
     entities: dict[str, dict]
     edges: list[Edge]
@@ -162,6 +162,20 @@ def _listings(conn, ids: list[str]) -> dict[str, list[dict]]:
     return out
 
 
+def _clusters(conn, ids: list[str]) -> list[set[str]]:
+    """Group entity ids that SAME_AS links say are one company."""
+    uf = _Union()
+    for i in ids:
+        uf.find(i)
+    for r in conn.execute("MATCH (a:Entity)-[:SAME_AS]-(b:Entity) WHERE a.id IN $ids AND b.id IN $ids "
+                          "RETURN a.id AS a, b.id AS b", {"ids": ids}):
+        uf.union(r["a"], r["b"])
+    groups: dict[str, set[str]] = {}
+    for i in ids:
+        groups.setdefault(uf.find(i), set()).add(i)
+    return list(groups.values())
+
+
 class _Union:
     def __init__(self) -> None:
         self.parent: dict[str, str] = {}
@@ -231,9 +245,24 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
         return Report(query, None, cands, "not_found" if not cands else "no_exact_match", [], {}, [])
     exact_entities = [c for c in exact if c.kind == "entity"]
     exact_listings = [c for c in exact if c.kind == "listing"]
-    if not exact_entities:
-        return _listing_report(conn, exact_listings, query, [c for c in cands if c not in exact_listings])
-    target = exact_entities[0]
+    others = lambda keep: [c for c in cands if c not in keep]  # noqa: E731
+    exact_listings.sort(key=lambda c: entity_key(c.name) != entity_key(query))  # primary-name matches before aliases
+    if exact_listings:
+        # The name typed is a listed name. A company record answers for it only when it is firmly linked to that
+        # listing (by LEI or company number). Any other record with the same name may be a different company:
+        # it is offered with its identifier, never given the listed party's verdict.
+        firm = {r["e"] for r in conn.execute(
+            "MATCH (e:Entity)-[r:LISTED_AS]->(l:Listing) WHERE e.id IN $e AND l.id IN $l AND r.review = false "
+            "RETURN DISTINCT e.id AS e", {"e": [c.id for c in exact_entities], "l": [c.id for c in exact_listings]})}
+        linked = [c for c in exact_entities if c.id in firm]
+        if not linked:
+            return _listing_report(conn, exact_listings, query, others(exact_listings))
+        target = linked[0]
+    else:
+        if len(_clusters(conn, [c.id for c in exact_entities])) > 1:
+            # Several different companies have this name: ask for an identifier rather than guess.
+            return Report(query, None, exact_entities + others(exact_entities), "ambiguous", [], {}, [])
+        target = exact_entities[0]
 
     entities, raw_edges, same = _upstream(conn, target.id)
     listed_by = _listings(conn, sorted(entities))
@@ -281,24 +310,6 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
         if rule == "BIS" and not f.listed and f.verdict is not Verdict.CLEAR:
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
-
-    # The name searched is also a listed name. It settles the rule only when the countries agree, as at ingest;
-    # otherwise it is one more fact to check.
-    jurisdiction = entities.get(target.id, {}).get("jurisdiction") or target.jurisdiction
-    for c in exact_listings:
-        props = _listing_props(conn, c.id)
-        for rr in results:
-            if rr.rule not in (props.get("rules") or []) or rr.listed:
-                continue
-            label = f"{props['list']} {props['name']} (record {props['record_id']})"
-            if jurisdiction and jurisdiction in (props.get("countries") or []):
-                rr.verdict, rr.listed, rr.settle = Verdict.RESTRICTED.value, True, []
-                rr.note = f"Same name and country as a listed party: {label}."
-            elif rr.verdict == Verdict.CLEAR.value:
-                rr.verdict = Verdict.CANT_CLEAR.value
-                rr.settle.insert(0, f"whether {target.name} is the listed {label}; the countries "
-                                    f"({jurisdiction or 'unknown'} vs {', '.join(props.get('countries') or []) or 'none'}) "
-                                    "don't confirm it")
 
     order = [Verdict.RESTRICTED.value, Verdict.CANT_CLEAR.value, Verdict.CLEAR.value]
     headline = min((r.verdict for r in results), key=order.index)
