@@ -70,7 +70,8 @@ class Report:
 
 
 def _lucene(text: str) -> str:
-    words = re.findall(r"\w+", text)
+    """All significant words must appear. Legal forms are left out, so "X Ltd" also finds "X LLC"."""
+    words = re.findall(r"\w+", entity_key(text)) or re.findall(r"\w+", text)
     return " AND ".join(words) if words else '""'
 
 
@@ -199,9 +200,10 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
             note = "On the list itself: " + "; ".join(f"{p['list']} {p['name']} (record {p['record_id']})" for p in hits)
             rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0, note=note, listed=True,
                                     listings={p["id"]: [p] for p in hits}))
-        else:
-            rules.append(RuleResult(rule, Verdict.CLEAR.value, 0.0, 0.0,
-                                    note="No ownership records for this name in Fifty's data."))
+        else:  # no ownership data is not a clearance
+            rules.append(RuleResult(rule, Verdict.CANT_CLEAR.value, 0.0, 100.0,
+                                    note="Fifty has no ownership records for this name.",
+                                    settle=[f"who owns {listings[0].name}, and with what shares"]))
     return Report(query, listings[0], alternatives, Verdict.RESTRICTED.value, rules, {p["id"]: p for p in props}, [])
 
 
@@ -256,6 +258,11 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
         if f.listed:
             rr.listed = True
             rr.note = "Listed itself."
+        if not graph.into.get(root) and rr.verdict == Verdict.CLEAR.value:
+            # Nothing known about the owners is not a clearance.
+            rr.verdict, rr.hi = Verdict.CANT_CLEAR.value, 100.0
+            rr.note = "Fifty has no ownership records for this company."
+            rr.settle = [f"who owns {target.name}, and with what shares"]
         if rule == "BIS" and not f.listed and f.verdict is not Verdict.CLEAR:
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
