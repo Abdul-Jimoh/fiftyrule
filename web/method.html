@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Method · Fifty</title>
+    <meta name="description" content="The rules Fifty implements, how it bounds shares it can't see exactly, the data it uses and how well it does." />
+    <meta name="theme-color" content="#ecebe6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c8371f'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="main">
+      <header class="page-hero wrap">
+        <span class="label">How Fifty decides</span>
+        <h1 class="display" id="page-title">Method</h1>
+        <p class="lede" data-reveal>Fifty applies two US ownership rules to public records, keeps track of what those records don't say, and never rounds an unknown into a verdict.</p>
+      </header>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+            <li><a href="#rules">(01) The rules</a></li>
+            <li><a href="#bounds">(02) The fifty line</a></li>
+            <li><a href="#matching">(03) Finding the company</a></li>
+            <li><a href="#data">(04) Data and licences</a></li>
+            <li><a href="#relate">(05) Built on Relate</a></li>
+            <li><a href="#evaluation">(06) Evaluation</a></li>
+            <li><a href="#limits">(07) Limits</a></li>
+          </ol>
+        </nav>
+
+        <article class="prose">
+          <section id="rules">
+            <span class="label">(01) The rules</span>
+            <h2 class="headline">Owned 50% or more, in total, by listed parties.</h2>
+            <h3>OFAC 50 Percent Rule · in force</h3>
+            <p>An entity owned 50% or more, in total, by people or companies on the OFAC SDN list is blocked too, even if its own name is on no list.</p>
+            <blockquote><p>“OFAC's 50 Percent Rule applies to entities owned 50 percent or more in the aggregate by one or more blocked persons.”</p><cite class="label">OFAC FAQ 399</cite></blockquote>
+            <ul>
+              <li><strong>Shares add up</strong> across every blocked owner, and across different sanctions programmes (FAQ 399).</li>
+              <li><strong>A blocked company's stake counts in full.</strong> If a listed party owns 50% of A and A owns 50% of B, the listed party “owns, indirectly, 50% of Entity B”. Shares aren't multiplied down the chain (FAQ 401, example 1).</li>
+              <li><strong>A stake held through an unblocked company doesn't count</strong> (FAQ 401, example 4).</li>
+              <li><strong>Control alone doesn't block:</strong> “OFAC's 50 Percent Rule speaks only to ownership and not to control” (FAQ 398).</li>
+            </ul>
+            <h3>BIS Affiliates Rule · suspended through 10 January 2027</h3>
+            <p>Export restrictions on Entity List and Military End-User List parties also cover foreign companies those parties own 50% or more, directly or indirectly. BIS published the rule on 30 September 2025 (90 FR 47201) and suspended it (90 FR 50857); the suspension now runs “through January 10, 2027” (91 FR 70789).</p>
+            <blockquote><p>“Similar to OFAC, BIS in this IFR is applying the 50 percent rule under the EAR.”</p><cite class="label">90 FR 47201, preamble</cite></blockquote>
+            <p>Fifty starts the BIS check from Entity List and MEU List parties, plus SDNs under the programmes named in 15 CFR 744.8(a)(1). Every ownership-based BIS result is labelled as suspended, so you can prepare without mistaking it for a rule in force.</p>
+          </section>
+
+          <section id="bounds">
+            <span class="label">(02) The fifty line</span>
+            <h2 class="headline">Registers give bands, not numbers.</h2>
+            <p>The UK register records shareholdings as “more than 25% up to 50%”, “more than 50% but less than 75%” or “75% or more”. GLEIF records who consolidates whom, with no share at all. So every link in Fifty carries a lowest and a highest share, and the rule runs twice: once with every lowest figure, once with every highest. The real answer always sits between the two runs.</p>
+            <div class="trio" id="trio"></div>
+            <p>A blocked company's own stakes count in full toward the companies it owns, so the rule is applied repeatedly until nothing changes: a <em>fixed point</em>. Fifty's property tests check that the two runs always bracket the exact answer for randomly generated ownership graphs.</p>
+          </section>
+
+          <section id="matching">
+            <span class="label">(03) Finding the company</span>
+            <h2 class="headline">Exact, or no verdict.</h2>
+            <ul>
+              <li><strong>Identifiers first.</strong> An LEI or UK company number goes straight to the record.</li>
+              <li><strong>Names must match exactly</strong>, ignoring legal forms such as “Ltd”, “GmbH” or “PJSC”. A partial match gets a list of suggestions with their identifiers, never a verdict.</li>
+              <li><strong>Spelling slips</strong> (“Rosneft Deutchland”) are caught by a vector index over character trigrams, which suggests the likely company.</li>
+              <li><strong>Several companies with one name</strong> give “Which one?” rather than a guess.</li>
+              <li><strong>List matches are graded.</strong> A match by LEI or company number is firm. A match by name and country is flagged for review: it can make a result “Can't clear”, but never “Restricted”.</li>
+              <li><strong>People are not matched.</strong> A name and birth month in the UK register can't safely identify a private person, so individual owners are left out rather than risk a false match.</li>
+            </ul>
+          </section>
+
+          <section id="data">
+            <span class="label">(04) Data and licences</span>
+            <h2 class="headline">Public records, each link traceable.</h2>
+            <div class="stat-row" id="stats"></div>
+            <div class="scroll-x"><table class="table stack">
+              <thead><tr><th>Source</th><th>What Fifty uses</th><th>Licence</th></tr></thead>
+              <tbody>
+                <tr><td class="wide" data-k="Source"><a href="https://www.trade.gov/consolidated-screening-list" rel="noopener">US Consolidated Screening List</a></td><td class="wide" data-k="What Fifty uses">The OFAC SDN list, the BIS Entity List and the Military End-User List</td><td class="wide sm" data-k="Licence">US government work, not protected by copyright in the US (17 U.S.C. §105)</td></tr>
+                <tr><td class="wide" data-k="Source"><a href="https://www.gleif.org/en/lei-data/gleif-golden-copy" rel="noopener">GLEIF golden copy</a> (Level 1 and 2)</td><td class="wide" data-k="What Fifty uses">Legal entities, their names in every script, and their accounting-consolidation parents</td><td class="wide sm" data-k="Licence">CC0</td></tr>
+                <tr><td class="wide" data-k="Source"><a href="https://download.companieshouse.gov.uk/en_pscdata.html" rel="noopener">Companies House PSC snapshot</a></td><td class="wide" data-k="What Fifty uses">Who holds shares in UK companies, in statutory bands, and company names</td><td class="wide sm" data-k="Licence">No restrictions on use of the public register</td></tr>
+                <tr><td class="wide" data-k="Source">Declarations</td><td class="wide" data-k="What Fifty uses">Ownership a user supplies, such as supplier questionnaires. The demo file is fictional and labelled.</td><td class="wide sm" data-k="Licence">The user's own data</td></tr>
+              </tbody></table></div>
+            <p><strong>What GLEIF can't show.</strong> A GLEIF parent link means the parent consolidates the child in its accounts. That reflects control, and control alone doesn't block. So every GLEIF link is a 0–100% share: a company consolidated by a listed party comes out “Can't clear”, and Fifty names the share it needs.</p>
+          </section>
+
+          <section id="relate">
+            <span class="label">(05) Built on Relate</span>
+            <h2 class="headline">One graph, in a file and in your browser.</h2>
+            <p>Fifty stores the graph in <a href="https://relatedb.ai" rel="noopener">Relate</a>: companies and listings as nodes, <code>OWNS</code>, <code>LISTED_AS</code> and <code>SAME_AS</code> as relationships. The command line and the MCP tool read one committed single-file store, <code>data/fifty.rl</code>. This site loads the same records into Relate WASM, inside a Web Worker in your tab, and runs the same Cypher.</p>
+            <p>The browser engine is a TypeScript port of the Python one. A test runs both on 512 queries (every company, a sample of listings, typos, identifiers and what-ifs) and requires the same verdict, bounds, paths and facts from each.</p>
+          </section>
+
+          <section id="evaluation">
+            <span class="label">(06) Evaluation</span>
+            <h2 class="headline" id="eval-title">Hand-built cases, one rule each.</h2>
+            <p>Each case is a small fictional graph built into its own Relate store and checked end to end. Every row names the rule text it tests.</p>
+            <div class="scroll-x"><table class="table stack" id="eval"></table></div>
+          </section>
+
+          <section id="limits">
+            <span class="label">(07) Limits</span>
+            <h2 class="headline">What Fifty can't see.</h2>
+            <ul>
+              <li>The UK register shows only holders above 25%. Several smaller listed holders could add up to 50% without appearing.</li>
+              <li>Fifty holds a subset of the world's ownership data: GLEIF parents of listed companies, UK PSC records around listed owners, and the demo declarations. “Not found” never means clear.</li>
+              <li>Name-and-country matches need a human to confirm them.</li>
+              <li>Individual owners are not matched, by design.</li>
+              <li>It's a research tool, not legal advice. Check the official lists before acting.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <script type="module" src="/src/method.ts"></script>
+  </body>
+</html>

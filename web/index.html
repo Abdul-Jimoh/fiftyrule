@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fifty: who really owns your supplier?</title>
+    <meta name="description" content="Fifty checks whether a company is restricted because of who owns it, under the OFAC 50 Percent Rule and the BIS Affiliates Rule. It runs in your browser on Relate." />
+    <meta name="theme-color" content="#ecebe6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c8371f'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-top label">
+          <span>OFAC 50 Percent Rule · BIS Affiliates Rule</span>
+          <span>Runs in your browser on Relate</span>
+        </div>
+
+        <div class="hero-main">
+        <div class="hero-copy">
+        <h1 id="hero-title" class="headline" aria-label="Who really owns your supplier?">
+          <span class="w"><span>Who</span></span> <span class="w"><span>really</span></span>
+          <span class="w"><span>owns</span></span> <span class="w"><span>your</span></span>
+          <span class="w"><span class="cycle"><span class="cycle-word">supplier</span>?</span></span>
+        </h1>
+
+        <div>
+          <form class="search" id="search" role="search" autocomplete="off">
+            <label class="search-box" for="q">
+              <span class="sr-only">Company name, LEI or UK company number</span>
+              <input id="q" name="q" type="search" placeholder="Company name, LEI or UK company number" enterkeyhint="search" spellcheck="false" />
+              <button class="pill search-go" type="submit" aria-label="Check"><span class="t">Check</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            </label>
+            <div class="status label" id="status" role="status" aria-live="polite">
+              <span class="status-bar"><i></i></span><span class="status-text">Loading the lists into Relate…</span>
+            </div>
+          </form>
+          <div class="try" id="try" aria-label="Examples to try"></div>
+        </div>
+        </div>
+        <aside class="specimen" id="specimen" aria-label="A live check of a fictional company">
+          <div class="sp-head"><span class="label">Checked live, in this tab</span><span class="tag fictional">Fictional example</span></div>
+          <div class="sp-graph" id="sp-graph"><p class="sp-wait label">Building the graph in Relate…</p></div>
+          <div class="sp-foot">
+            <div><span class="label">OFAC 50 Percent Rule</span><div class="sp-verdict display" id="sp-verdict">&nbsp;</div></div>
+            <div class="readout" id="sp-read"></div>
+          </div>
+          <div id="sp-line"></div>
+          <button class="link sp-open" type="button" data-q="Harbor Light Trading">Open the full check</button>
+        </aside>
+        </div>
+      </section>
+
+      <section class="results wrap" id="results" hidden aria-live="polite"></section>
+
+      <div class="wrap">
+        <div class="cols" data-reveal>
+          <span class="label">(01) The problem</span>
+          <span class="label">Name searches miss owners</span>
+          <div>
+            <p>A company can appear on no sanctions list and still be off limits. If listed parties own 50% or more of it, together, US rules treat it as if it were listed too.</p>
+            <p class="muted">A name search can't see that: the company's own name is clean. Fifty follows the ownership chain, adds up what the listed owners hold, and shows the evidence for every link.</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="section explain" aria-labelledby="explain-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div><div class="kicker label"><span class="marker" aria-hidden="true"></span>(02) The fifty line · fictional example</div>
+              <h2 id="explain-title" class="headline" data-reveal>No owner reaches 50% alone. Together, they do.</h2></div>
+          </div>
+          <div class="fl demo-line" id="demo-line" aria-hidden="true">
+            <div class="fl-track"><div class="seg a"></div><div class="seg b"></div><div class="fl-fifty"></div></div>
+            <div class="fl-scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+          <div class="demo-legend">
+            <div><span class="label">Corvane Industrial Group · SDN</span><span class="readout" id="demo-a">0%</span>
+              <p>Owns 30% of Harbor Light Trading directly.</p></div>
+            <div><span class="label">Meridian Tide Shipping · SDN</span><span class="readout" id="demo-b">0%</span>
+              <p>Owns all of Pearl Holdings, which owns 25%. A listed owner's company counts in full, not scaled down.</p></div>
+            <div><span class="label">Total held by listed parties</span><span class="readout demo-state" id="demo-t">0%</span>
+              <p id="demo-v">Below the line: not restricted by ownership.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="examples" aria-labelledby="examples-title">
+        <div class="section-head examples-head">
+          <h2 id="examples-title" class="display">Examples</h2>
+          <span class="index">(1–5)</span>
+        </div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="how-title">
+        <div class="section-head">
+          <div><div class="kicker label">(03) How a check runs</div>
+            <h2 id="how-title" class="headline" data-reveal>Four steps, all inside a Relate graph.</h2></div>
+          <a class="link" href="./method.html">Read the method</a>
+        </div>
+        <ol class="steps">
+          <li data-reveal><span class="index">(1–4)</span><h3>Find the company</h3>
+            <p>An LEI or UK company number is looked up directly. A name has to match exactly, legal forms like “Ltd” aside. Near misses get suggestions, never a verdict.</p></li>
+          <li data-reveal="0.08"><span class="index">(2–4)</span><h3>Walk up the owners</h3>
+            <p>Cypher follows <code>OWNS</code> links upward, up to eight levels, and crosses <code>SAME_AS</code> where two registers describe one company.</p></li>
+          <li data-reveal="0.16"><span class="index">(3–4)</span><h3>Read the lists</h3>
+            <p>Which owners are on the SDN, Entity or Military End-User lists, and whether each match is firm (LEI, company number) or needs review (name and country).</p></li>
+          <li data-reveal="0.24"><span class="index">(4–4)</span><h3>Draw the fifty line</h3>
+            <p>The 50% rule runs twice: with the lowest figure in every share band, then the highest. The truth sits between the two.</p></li>
+        </ol>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

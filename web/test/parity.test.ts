@@ -9,7 +9,7 @@ import { entityKey, nameVector } from "../src/core/normalize";
 import { adapt, buildStore, parseJsonl, TABLES, type Subset } from "../src/core/store";
 
 const root = join(__dirname, "..", "..");
-const fx = JSON.parse(readFileSync(join(__dirname, "fixtures", "parity.json"), "utf8"));
+const fx: { keys: any[]; cases: any[] } = JSON.parse(readFileSync(join(__dirname, "fixtures", "parity.json"), "utf8"));
 let db: Db;
 
 beforeAll(() => {
@@ -32,15 +32,15 @@ const brief = (r: Report) => ({
 });
 
 describe("name keys and vectors match Python", () => {
-  it.each(fx.keys.map((k: any) => [k.name, k]))("%s", (_n, k: any) => {
+  it.each(fx.keys.map((k) => [k.name, k] as [string, any]))("%s", (_n: string, k: any) => {
     expect(entityKey(k.name)).toBe(k.key);
     nameVector(k.name).forEach((x, i) => expect(x).toBeCloseTo(k.vec[i], 4));
   });
 });
 
 describe("check() matches Python", () => {
-  it.each(fx.cases.map((c: any) => [c.query + (c.what_if ? ` / what-if ${c.what_if.join(" ")}` : ""), c]))(
-    "%s", (_n, c: any) => {
+  it.each(fx.cases.map((c) => [c.query + (c.what_if ? ` / what-if ${c.what_if.join(" ")}` : ""), c] as [string, any]))(
+    "%s", (_n: string, c: any) => {
       const wi = c.what_if && { owner: c.what_if[0], lo: c.what_if[1], hi: c.what_if[2] };
       const want = { ...c.report, rules: c.report.rules.map((r: any) => ({ ...r, paths: sorted(r.paths) })) };
       expect(brief(check(db, c.query, wi))).toEqual(want);

@@ -1,0 +1,197 @@
+// Renders a Report (the same JSON as `fifty check --json`) into the result sections.
+import type { Candidate, Report, RuleResult } from "../core/check";
+import { ARROW, html, raw, type Raw } from "./dom";
+import { LEGEND, fmt, identifier, listingsFor, pct, sourceName } from "./graph";
+import { gsap, reduced } from "./motion";
+
+export const VERDICT_WORD: Record<string, string> = {
+  restricted: "Restricted",
+  cant_clear: "Can't clear",
+  clear: "Clear",
+};
+export const RULE_TITLE = { OFAC: "OFAC 50 Percent Rule", BIS: "BIS Affiliates Rule" } as const;
+export const RULE_STATUS = { OFAC: "In force", BIS: "Suspended through 10 Jan 2027" } as const;
+
+/** The fifty line: a 0–100 track, a fixed mark at 50, and the band of shares listed parties could hold. */
+export function fiftyLine(lo: number, hi: number, verdict: string): Raw {
+  return html`<div class="fl" data-verdict="${verdict}" data-lo="${lo}" data-hi="${hi}">
+    <div class="fl-track"><div class="fl-solid"></div><div class="fl-band"></div><div class="fl-fifty"></div></div>
+    <div class="fl-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  </div>`;
+}
+
+/** Solid from 0 to the lowest share listed parties hold; hatched from there to the highest they could hold. */
+export function setLine(el: HTMLElement, lo: number, hi: number, verdict: string, animate: boolean) {
+  el.dataset.verdict = verdict;
+  const solid = el.querySelector<HTMLElement>(".fl-solid")!;
+  const band = el.querySelector<HTMLElement>(".fl-band")!;
+  const s = { width: `${lo}%` }, b = { left: `${lo}%`, width: `${hi - lo}%` };
+  if (!animate || reduced) {
+    gsap.set(solid, s);
+    gsap.set(band, b);
+  } else {
+    gsap.to(solid, { ...s, duration: 1.4, ease: "expo.out" });
+    gsap.to(band, { ...b, duration: 1.4, ease: "expo.out" });
+  }
+}
+
+export function initLines(root: ParentNode, animate: boolean, from0 = true) {
+  root.querySelectorAll<HTMLElement>(".fl").forEach((el) => {
+    if (from0 && animate && !reduced) {
+      gsap.set(el.querySelector(".fl-solid"), { width: "0%" });
+      gsap.set(el.querySelector(".fl-band"), { left: "0%", width: "0%" });
+    }
+    setLine(el, Number(el.dataset.lo), Number(el.dataset.hi), el.dataset.verdict!, animate);
+  });
+}
+
+export function summary(r: RuleResult, name: string): string {
+  if (r.listed) return `${name} is on the list itself.`;
+  if (r.note.startsWith("Fifty has no ownership records"))
+    return "Fifty has no ownership records for it, and no records is not a clearance.";
+  if (r.verdict === "restricted")
+    return r.lo === r.hi
+      ? `Listed parties own ${fmt(r.lo)}% of it. At 50% or more, it counts as listed.`
+      : `Listed parties own at least ${fmt(r.lo)}% of it, even taking the lowest figure in every band.`;
+  if (r.verdict === "cant_clear")
+    return `Listed parties could own anywhere from ${fmt(r.lo)}% to ${fmt(r.hi)}% of it. The records can't say which side of 50% that falls.`;
+  return r.paths.length
+    ? `Listed parties own at most ${fmt(r.hi)}% of it, even taking the highest figure in every band.`
+    : "None of its recorded owners leads to a listed party.";
+}
+
+function readout(r: RuleResult) {
+  if (r.listed) return "On the list";
+  if (r.note.startsWith("Fifty has no ownership records")) return "No records";
+  return pct(r.lo, r.hi);
+}
+
+function listedAs(r: RuleResult, id: string): Raw {
+  const own = r.listings[id] ?? Object.values(r.listings).flat();
+  return html`<div class="listed-as">${own.map((l) => html`<div><strong>${l.list} · ${l.name}</strong>
+    <div class="label">${[l.programs && `Programmes ${l.programs}`, l.record_id && `Record ${l.record_id}`, l.review && "Matched by name and country: needs review"].filter(Boolean).join(" · ")}</div></div>`)}</div>`;
+}
+
+export function verdictBlocks(report: Report): Raw {
+  const name = report.target!.name;
+  return html`<div class="verdicts">${report.rules.map((r) => html`
+    <section class="verdict" data-rule="${r.rule}" aria-label="${`${RULE_TITLE[r.rule]}: ${VERDICT_WORD[r.verdict]}`}">
+      <div class="verdict-top"><span class="label">${RULE_TITLE[r.rule]}</span>
+        <span class="tag${r.rule === "BIS" && !r.listed ? " warn" : ""}">${r.listed ? "In force" : RULE_STATUS[r.rule]}</span></div>
+      <h3 class="verdict-word display" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</h3>
+      <p class="verdict-sum">${summary(r, name)}</p>
+      <div><div class="readout">${readout(r)}</div>
+        <span class="label">${r.listed ? "Listed under its own name" : "Share held by listed parties"}</span></div>
+      ${r.listed ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
+      ${r.rule === "BIS" && r.note.includes("suspended") ? html`<p class="verdict-note">The Affiliates Rule is suspended until 10 January 2027. This result shows how the company would stand once it applies.</p>` : ""}
+      ${r.listed && r.note && r.note !== "Listed itself." ? html`<p class="verdict-note">${r.note}</p>` : ""}
+    </section>`)}</div>`;
+}
+
+export function updateVerdicts(root: HTMLElement, report: Report) {
+  const name = report.target!.name;
+  for (const r of report.rules) {
+    const sec = root.querySelector<HTMLElement>(`.verdict[data-rule="${r.rule}"]`);
+    if (!sec) continue;
+    const word = sec.querySelector<HTMLElement>(".verdict-word")!;
+    if (word.dataset.verdict !== r.verdict) {
+      word.dataset.verdict = r.verdict;
+      word.textContent = VERDICT_WORD[r.verdict];
+      if (!reduced) gsap.fromTo(word, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, clearProps: "filter" });
+    }
+    sec.querySelector(".verdict-sum")!.textContent = summary(r, name);
+    sec.querySelector(".readout")!.textContent = readout(r);
+    const line = sec.querySelector<HTMLElement>(".fl");
+    if (line) setLine(line, r.lo, r.hi, r.verdict, true);
+  }
+}
+
+export function settleBlock(report: Report): Raw {
+  const facts = new Map<string, string[]>();
+  for (const r of report.rules) for (const s of r.settle) (facts.get(s) ?? facts.set(s, []).get(s)!).push(r.rule);
+  if (!facts.size) {
+    const restricted = report.rules.some((r) => r.verdict === "restricted");
+    return html`<p class="notice">${restricted
+      ? "Nothing more is needed: even the lowest figures in the records put it at or over the line."
+      : "Nothing in Fifty's records leads to a listed owner at or over the line. That isn't proof: Fifty knows only the owners its sources publish."}</p>`;
+  }
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+  return html`<ol class="settle">${[...facts].map(([f, rules]) => html`<li><div>${cap(f)}.<span class="settle-rule label">${rules.join(" · ")}</span></div></li>`)}</ol>`;
+}
+
+function recordLink(e: Report["edges"][0]) {
+  if (e.source.startsWith("GLEIF")) {
+    const child = e.record_id.split("|")[0];
+    return html`<a href="${`https://search.gleif.org/#/record/${child}`}" rel="noopener">GLEIF record</a>`;
+  }
+  if (e.source.startsWith("Companies House") && e.record_id.startsWith("/company/"))
+    return html`<a href="${`https://find-and-update.company-information.service.gov.uk${e.record_id}`}" rel="noopener">Companies House record</a>`;
+  if (e.source === "what-if") return "Your what-if";
+  return e.record_id;
+}
+
+export function evidenceBlock(report: Report): Raw {
+  const name = (id: string) => report.entities[id]?.name ?? id;
+  const listings = listingsFor(report);
+  const rows = Object.entries(listings).flatMap(([eid, ls]) => ls.map((l) => ({ eid, l })));
+  const method = (m?: string) => (m === "lei" ? "LEI" : m === "uk-company-number" ? "UK company number" : m === "name+country" ? "Name and country" : m === "demo" ? "Demo data" : (m ?? ""));
+  return html`
+    ${report.edges.length ? html`<h4 class="label">Ownership links (${report.edges.length})</h4>
+    <div class="scroll-x"><table class="table stack">
+      <thead><tr><th>Owner</th><th>Owns</th><th>Share</th><th>Source</th><th>Basis</th><th>Record</th><th>As of</th></tr></thead>
+      <tbody>${report.edges.map((e) => html`<tr>
+        <td class="wide" data-k="Owner">${name(e.owner)}</td><td class="wide" data-k="Owns">${name(e.owned)}</td>
+        <td class="num" data-k="Share">${pct(e.min_pct, e.max_pct)}</td><td data-k="Source">${sourceName(e.source)}</td>
+        <td class="wide sm" data-k="Basis">${e.basis}</td><td class="wide sm" data-k="Record">${recordLink(e)}</td>
+        <td class="num sm" data-k="As of">${e.as_of || "–"}</td></tr>`)}</tbody></table></div>` : ""}
+    ${rows.length ? html`<h4 class="label">List matches (${rows.length})</h4>
+    <div class="scroll-x"><table class="table stack">
+      <thead><tr><th>Company</th><th>List</th><th>Listed as</th><th>Programmes</th><th>Matched by</th><th>Official source</th></tr></thead>
+      <tbody>${rows.map(({ eid, l }) => html`<tr>
+        <td class="wide" data-k="Company">${name(eid)}</td><td class="num" data-k="List">${l.list}</td>
+        <td class="wide" data-k="Listed as">${l.name}</td><td class="sm" data-k="Programmes">${l.programs || "–"}</td>
+        <td data-k="Matched by">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
+        <td class="wide sm" data-k="Official source">${(l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}`;
+}
+
+export function targetHead(report: Report, ms: number): Raw {
+  const t = report.target!;
+  const e = report.entities[t.id] ?? {};
+  const where = t.jurisdiction && t.jurisdiction !== "XX" ? t.jurisdiction : t.countries.join(", ");
+  return html`<div class="result-head">
+    <div><span class="label">Result for “${report.query}”</span>
+      <h2 class="headline">${t.name}</h2>
+      <div class="meta">
+        ${t.kind === "listing" ? html`<span class="tag listed">Listed party</span>` : t.fictional ? "" : html`<span class="tag">${identifier(t.id, e) || "Company"}</span>`}
+        ${where ? html`<span class="tag">${where}</span>` : ""}
+        ${t.fictional ? html`<span class="tag fictional">Fictional demo data</span>` : ""}
+        <span class="tag">Checked in ${ms} ms</span>
+      </div></div>
+  </div>`;
+}
+
+export function candidateQuery(c: Candidate) {
+  if (c.id.startsWith("lei:")) return c.id.slice(4);
+  if (c.id.startsWith("gb:")) return c.id.slice(3);
+  return c.name;
+}
+
+export function candidates(report: Report): Raw {
+  const msg = {
+    no_exact_match: `Fifty has no exact match for “${report.query}”, so it gives no verdict. A near match is a different company until shown otherwise. Did you mean one of these?`,
+    ambiguous: `Several different companies are called “${report.query}”. Pick the one you mean; each carries its own identifier.`,
+    not_found: `Fifty has no record of “${report.query}”. That isn't a clearance: Fifty holds a subset of the world's ownership data. Try an LEI or a UK company number.`,
+  }[report.verdict as "no_exact_match" | "ambiguous" | "not_found"];
+  return html`<div class="result-head"><div><span class="label">Result for “${report.query}”</span>
+      <h2 class="headline">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : "No exact match"}</h2></div></div>
+    <div class="block"><header><span class="label">(01) No verdict</span></header><div>
+      <p class="notice">${msg}</p>
+      ${report.alternatives.length ? html`<div class="cands">${report.alternatives.map((c) => html`
+        <button class="cand" data-q="${candidateQuery(c)}"><div><div class="cand-name">${c.name}</div><div class="meta">
+          <span class="tag${c.kind === "listing" ? " listed" : ""}">${c.kind === "listing" ? "Listed party" : identifier(c.id) || "Company"}</span>
+          ${(c.jurisdiction && c.jurisdiction !== "XX") || c.countries.length ? html`<span class="tag">${c.jurisdiction && c.jurisdiction !== "XX" ? c.jurisdiction : c.countries.join(", ")}</span>` : ""}
+          ${c.fictional ? html`<span class="tag fictional">Fictional</span>` : ""}</div></div>${raw(ARROW)}</button>`)}</div>` : ""}
+    </div></div>`;
+}
+
+export { LEGEND };

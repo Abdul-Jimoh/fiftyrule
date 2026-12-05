@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Agents · Fifty</title>
+    <meta name="description" content="Use Fifty from the command line or give it to an AI agent as an MCP tool, with a skill that says when to call it." />
+    <meta name="theme-color" content="#ecebe6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c8371f'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="main">
+      <header class="page-hero wrap">
+        <span class="label">Command line · MCP · Skill</span>
+        <h1 class="display" id="page-title">Agents</h1>
+        <p class="lede" data-reveal>Agents pay invoices, onboard suppliers and send quotes. Fifty gives them one tool to call first, and a skill that says what to do with each answer.</p>
+      </header>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+            <li><a href="#cli">(01) Command line</a></li>
+            <li><a href="#mcp">(02) MCP tool</a></li>
+            <li><a href="#skill">(03) The skill</a></li>
+            <li><a href="#output">(04) What it returns</a></li>
+            <li><a href="#cypher">(05) Raw Cypher</a></li>
+          </ol>
+        </nav>
+
+        <article class="prose">
+          <section id="cli">
+            <span class="label">(01) Command line</span>
+            <h2 class="headline">One clone, no keys, no network.</h2>
+            <p>The Relate store is committed to the repository, so a check needs no account, API key or download. You need Python 3.12 and <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>.</p>
+            <div class="copy-wrap"><pre class="code">git clone https://github.com/Abdul-Jimoh/fiftyrule
+cd fiftyrule
+uv sync
+uv run fifty check "Harbor Light Trading"
+uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45
+uv run fifty check "Polyus Finance" --json</pre></div>
+          </section>
+
+          <section id="mcp">
+            <span class="label">(02) MCP tool</span>
+            <h2 class="headline">check_counterparty</h2>
+            <p>The repository ships an MCP server over stdio. Open the folder in Claude Code and it is picked up from <code>.mcp.json</code>; any other MCP client can run the same command.</p>
+            <div class="copy-wrap"><pre class="code">{
+  "mcpServers": {
+    "fifty": { "command": "uv", "args": ["run", "--quiet", "fifty-mcp"] }
+  }
+}</pre></div>
+            <h3>Parameters</h3>
+            <div class="scroll-x"><table class="table stack">
+              <thead><tr><th>Name</th><th>What it is</th></tr></thead>
+              <tbody>
+                <tr><td class="num" data-k="Name">name_or_lei</td><td class="wide" data-k="What it is">The company's exact name, its LEI, or its UK company number</td></tr>
+                <tr><td class="num" data-k="Name">what_if_owner</td><td class="wide" data-k="What it is">Optional: an owner whose direct stake you want to replace</td></tr>
+                <tr><td class="num" data-k="Name">what_if_lo, what_if_hi</td><td class="wide" data-k="What it is">Optional: the replacement share, from lowest to highest, in percent</td></tr>
+              </tbody></table></div>
+          </section>
+
+          <section id="skill">
+            <span class="label">(03) The skill</span>
+            <h2 class="headline">When to call it, and what to do next.</h2>
+            <p><code>skills/check-counterparty/SKILL.md</code> tells an agent to call the tool before onboarding, paying, contracting or shipping, even when a name screen came back clean. Then:</p>
+            <div class="scroll-x"><table class="table stack">
+              <thead><tr><th>Verdict</th><th>The agent</th></tr></thead>
+              <tbody>
+                <tr><td data-k="Verdict"><strong>restricted</strong></td><td class="wide" data-k="The agent">Stops, and reports each path with its shares and records to a compliance person.</td></tr>
+                <tr><td data-k="Verdict"><strong>cant_clear</strong></td><td class="wide" data-k="The agent">Pauses, asks for the facts in <code>settle</code>, and re-runs the check with a what-if once it has them.</td></tr>
+                <tr><td data-k="Verdict"><strong>clear</strong></td><td class="wide" data-k="The agent">May go ahead on ownership grounds, and says which sources the check covered.</td></tr>
+                <tr><td data-k="Verdict"><strong>no_exact_match</strong></td><td class="wide" data-k="The agent">Gets no verdict; picks the right company from <code>alternatives</code> or asks the user.</td></tr>
+                <tr><td data-k="Verdict"><strong>not_found</strong></td><td class="wide" data-k="The agent">Treats it as unknown, never as clear, and asks for an ownership declaration.</td></tr>
+              </tbody></table></div>
+          </section>
+
+          <section id="output">
+            <span class="label">(04) What it returns</span>
+            <h2 class="headline">The same report everywhere.</h2>
+            <p>The command line, the MCP tool and this website return one report shape. Shortened, for the fictional Harbor Light Trading:</p>
+            <div class="copy-wrap"><pre class="code" id="sample"></pre></div>
+            <p>Try the live version: <a class="link" href="./?q=Harbor%20Light%20Trading">check Harbor Light Trading</a>.</p>
+          </section>
+
+          <section id="cypher">
+            <span class="label">(05) Raw Cypher</span>
+            <h2 class="headline">The graph is yours to query.</h2>
+            <p>Relate's own MCP server can expose the same store, read-only, for raw Cypher (the <code>relate</code> command-line tool is installed separately):</p>
+            <div class="copy-wrap"><pre class="code">relate serve --mcp stdio --database data/fifty.rl --read-only</pre></div>
+            <p>For example, every listed party that owns, directly or through others, a company in the store:</p>
+            <div class="copy-wrap"><pre class="code">MATCH p = (l:Listing)&lt;-[:LISTED_AS]-(:Entity)-[:OWNS*1..4]-&gt;(c:Entity)
+RETURN l.name, l.list, [n IN nodes(p)[1..] | n.name] AS chain
+LIMIT 25</pre></div>
+          </section>
+        </article>
+      </div>
+    </main>
+    <script type="module" src="/src/agents.ts"></script>
+  </body>
+</html>
