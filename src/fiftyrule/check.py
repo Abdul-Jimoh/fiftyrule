@@ -13,6 +13,7 @@ MAX_HOPS = 8
 BIS_SUSPENDED_THROUGH = "2027-01-10"
 RULE_NAMES = {"OFAC": "OFAC 50 Percent Rule", "BIS": "BIS Affiliates Rule (15 CFR 744.8, 744.11, 744.21)"}
 _LEI = re.compile(r"^[A-Z0-9]{18}[0-9]{2}$")
+_UK_NO = re.compile(r"^(?:[A-Z]{2}\d{6}|\d{8})$")
 
 
 @dataclass
@@ -23,6 +24,8 @@ class Candidate:
     score: float
     jurisdiction: str = ""
     fictional: bool = False
+    exact: bool = False  # the query is this record's name or alias (legal forms ignored), LEI or UK company number
+    countries: list[str] = field(default_factory=list)  # a listing's address countries
 
 
 @dataclass
@@ -44,6 +47,7 @@ class RuleResult:
     lo: float
     hi: float
     note: str = ""
+    listed: bool = False  # the target is itself on a list for this rule; lo/hi then describe only its owners
     settle: list[str] = field(default_factory=list)
     paths: list[list[str]] = field(default_factory=list)  # entity ids from a listed party down to the target
     listings: dict[str, list[dict]] = field(default_factory=dict)  # entity id -> listings behind it
@@ -54,7 +58,7 @@ class Report:
     query: str
     target: Candidate | None
     alternatives: list[Candidate]
-    verdict: str  # the most severe across rules
+    verdict: str  # most severe across rules, or "no_exact_match" / "not_found" (then no verdict is given)
     rules: list[RuleResult]
     entities: dict[str, dict]
     edges: list[Edge]
@@ -71,25 +75,29 @@ def _lucene(text: str) -> str:
 
 
 def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
+    """Candidates for a query, exact matches first. Only an exact match is allowed to produce a verdict."""
     q = query.strip()
-    if _LEI.match(q.upper()):
-        rows = conn.execute("MATCH (e:Entity {lei: $lei}) RETURN e.id AS id, e.name AS name, e.jurisdiction AS j, "
-                            "e.fictional AS f", {"lei": q.upper()}).fetchall()
-        return [Candidate("entity", r["id"], r["name"], 100.0, r["j"] or "", bool(r["f"])) for r in rows]
+    if _LEI.match(q.upper()) or _UK_NO.match(q.upper()):
+        rows = conn.execute("MATCH (e:Entity) WHERE e.lei = $q OR e.uk_number = $q RETURN e.id AS id, e.name AS name, "
+                            "coalesce(e.jurisdiction, '') AS j, coalesce(e.fictional, false) AS f", {"q": q.upper()}).fetchall()
+        if rows:
+            return [Candidate("entity", r["id"], r["name"], 1.0, r["j"], bool(r["f"]), exact=True) for r in rows]
+    key = entity_key(q)
     out: list[Candidate] = []
     for index, kind in (("entity_names", "entity"), ("listing_names", "listing")):
         rows = conn.execute(
             f"CALL db.index.fulltext.queryNodes('{index}', $q) YIELD node, score "
             "RETURN node.id AS id, node.name AS name, coalesce(node.jurisdiction, '') AS j, "
-            "coalesce(node.fictional, false) AS f, score ORDER BY score DESC LIMIT $limit",
-            {"q": _lucene(q), "limit": limit}).fetchall()
-        top = max((r["score"] for r in rows), default=1.0) or 1.0  # scores from two indexes aren't comparable
-        out += [Candidate(kind, r["id"], r["name"], r["score"] / top, r["j"], bool(r["f"])) for r in rows]
-    # An exact name (ignoring legal forms) wins; between equals, the company record beats the bare listing,
-    # because it also carries the ownership paths.
-    exact = entity_key(q)
-    out.sort(key=lambda c: (entity_key(c.name) != exact, -round(c.score, 1), c.kind != "entity"))
-    return out[:limit]
+            "coalesce(node.fictional, false) AS f, coalesce(node.aliases, []) AS aliases, "
+            "coalesce(node.countries, []) AS countries, score ORDER BY score DESC LIMIT $limit",
+            {"q": _lucene(q), "limit": limit * 4}).fetchall()
+        for r in rows:
+            exact = any(entity_key(n) == key for n in [r["name"], *r["aliases"]])
+            out.append(Candidate(kind, r["id"], r["name"], r["score"], r["j"], bool(r["f"]), exact, list(r["countries"])))
+    # Exact first; among exact, company records before bare listings (they carry the ownership paths).
+    out.sort(key=lambda c: (not c.exact, c.kind != "entity", -c.score))
+    exact = [c for c in out if c.exact]
+    return exact + [c for c in out if not c.exact][: max(0, limit - len(exact))]
 
 
 def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tuple[str, str]]]:
@@ -177,26 +185,38 @@ def _node_props(node) -> dict:
     return dict(node.properties) if hasattr(node, "properties") else dict(node)
 
 
-def _listing_report(conn, cand: Candidate, query: str) -> Report:
-    row = conn.execute("MATCH (l:Listing {id: $id}) RETURN l", {"id": cand.id}).single()
-    props = _node_props(row["l"])
+def _listing_props(conn, listing_id: str) -> dict:
+    return _node_props(conn.execute("MATCH (l:Listing {id: $id}) RETURN l", {"id": listing_id}).single()["l"])
+
+
+def _listing_report(conn, listings: list[Candidate], query: str, alternatives: list[Candidate]) -> Report:
+    """The query names listed parties and no company record: every listing with that exact name counts."""
+    props = [_listing_props(conn, c.id) for c in listings]
     rules = []
-    for rule in props.get("rules", []):
-        rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0,
-                                note=f"Listed on the {props['list']} list itself.", listings={cand.id: [props]}))
-    return Report(query, cand, [], Verdict.RESTRICTED.value, rules, {cand.id: props}, [])
+    for rule in ("OFAC", "BIS"):
+        hits = [p for p in props if rule in (p.get("rules") or [])]
+        if hits:
+            note = "On the list itself: " + "; ".join(f"{p['list']} {p['name']} (record {p['record_id']})" for p in hits)
+            rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0, note=note, listed=True,
+                                    listings={p["id"]: [p] for p in hits}))
+        else:
+            rules.append(RuleResult(rule, Verdict.CLEAR.value, 0.0, 0.0,
+                                    note="No ownership records for this name in Fifty's data."))
+    return Report(query, listings[0], alternatives, Verdict.RESTRICTED.value, rules, {p["id"]: p for p in props}, [])
 
 
 def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> Report:
     """`what_if` = (owner name or id, lo, hi): replace the share that owner holds directly in the target."""
     cands = resolve(conn, query)
-    if not cands:
-        return Report(query, None, [], "not_found", [], {}, [])
-    target = cands[0]
-    if target.kind == "listing":
-        rep = _listing_report(conn, target, query)
-        rep.alternatives = cands[1:]
-        return rep
+    exact = [c for c in cands if c.exact]
+    if not exact:
+        # A partial name hit is a different company until shown otherwise: offer the candidates, give no verdict.
+        return Report(query, None, cands, "not_found" if not cands else "no_exact_match", [], {}, [])
+    exact_entities = [c for c in exact if c.kind == "entity"]
+    exact_listings = [c for c in exact if c.kind == "listing"]
+    if not exact_entities:
+        return _listing_report(conn, exact_listings, query, [c for c in cands if c not in exact_listings])
+    target = exact_entities[0]
 
     entities, raw_edges, same = _upstream(conn, target.id)
     listed_by = _listings(conn, sorted(entities))
@@ -208,6 +228,8 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
     what_if_text = ""
     if what_if:
         who, lo, hi = what_if
+        if not (0 <= lo <= hi <= 100):
+            raise ValueError(f"what-if share must satisfy 0 <= lo <= hi <= 100, got {lo:g}-{hi:g}")
         owners = {uf.find(eid) for eid, e in entities.items()
                   if eid == who or (e.get("name") or "").lower() == who.strip().lower()}
         hit = [s for s in stakes if s.owner in owners and s.owned == root]
@@ -232,27 +254,37 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
                         listings={eid: ls for eid, ls in listed_by.items()
                                   if any(rule in (l["rules"] or []) for l in ls)})
         if f.listed:
+            rr.listed = True
             rr.note = "Listed itself."
         if rule == "BIS" and not f.listed and f.verdict is not Verdict.CLEAR:
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
 
-    # The name searched is itself a listed name: that settles the rule whatever the ownership record says.
-    exact_listings = [c for c in cands if c.kind == "listing" and entity_key(c.name) == entity_key(query)]
+    # The name searched is also a listed name. It settles the rule only when the countries agree, as at ingest;
+    # otherwise it is one more fact to check.
+    jurisdiction = entities.get(target.id, {}).get("jurisdiction") or target.jurisdiction
     for c in exact_listings:
-        props = _node_props(conn.execute("MATCH (l:Listing {id: $id}) RETURN l", {"id": c.id}).single()["l"])
+        props = _listing_props(conn, c.id)
         for rr in results:
-            if rr.rule in (props.get("rules") or []) and rr.verdict != Verdict.RESTRICTED.value:
-                rr.verdict = Verdict.RESTRICTED.value
-                rr.settle = []
-                rr.note = f"The name searched is on the {props['list']} list: {props['name']} (record {props['record_id']})."
+            if rr.rule not in (props.get("rules") or []) or rr.listed:
+                continue
+            label = f"{props['list']} {props['name']} (record {props['record_id']})"
+            if jurisdiction and jurisdiction in (props.get("countries") or []):
+                rr.verdict, rr.listed, rr.settle = Verdict.RESTRICTED.value, True, []
+                rr.note = f"Same name and country as a listed party: {label}."
+            elif rr.verdict == Verdict.CLEAR.value:
+                rr.verdict = Verdict.CANT_CLEAR.value
+                rr.settle.insert(0, f"whether {target.name} is the listed {label}; the countries "
+                                    f"({jurisdiction or 'unknown'} vs {', '.join(props.get('countries') or []) or 'none'}) "
+                                    "don't confirm it")
 
     order = [Verdict.RESTRICTED.value, Verdict.CANT_CLEAR.value, Verdict.CLEAR.value]
     headline = min((r.verdict for r in results), key=order.index)
     names = {eid: e.get("name", eid) for eid, e in entities.items()}
     for r in results:  # paths and facts read better with names than ids
         r.settle = [_named(s, names) for s in r.settle]
-    return Report(query, target, cands[1:], headline, results, entities, raw_edges, what_if_text)
+    return Report(query, target, [c for c in cands if c is not target], headline, results, entities, raw_edges,
+                  what_if_text)
 
 
 def _named(text: str, names: dict[str, str]) -> str:
