@@ -8,6 +8,8 @@ from pathlib import Path
 
 import relate
 
+from .normalize import VECTOR_DIMS, name_vector
+
 BATCH = 5000
 
 SCHEMA = [
@@ -15,6 +17,8 @@ SCHEMA = [
     "CREATE INDEX listing_id IF NOT EXISTS FOR (l:Listing) ON (l.id)",
     "CREATE FULLTEXT INDEX entity_names IF NOT EXISTS FOR (e:Entity) ON EACH [e.name, e.lei, e.uk_number]",
     "CREATE FULLTEXT INDEX listing_names IF NOT EXISTS FOR (l:Listing) ON EACH [l.name, l.alias_text]",
+    f"CREATE VECTOR INDEX entity_vectors IF NOT EXISTS FOR (e:Entity) ON e.name_vec OPTIONS {{indexConfig: "
+    f"{{`vector.dimensions`: {VECTOR_DIMS}, `vector.similarity_function`: 'cosine'}}}}",
 ]
 
 WRITES = {
@@ -45,6 +49,8 @@ def build_store(subset: Path, store: Path) -> None:
     for name, query in WRITES.items():
         batch, n = [], 0
         for row in _rows(subset / f"{name}.jsonl"):
+            if name == "entities":  # companies only: vectors on all 21k listings would double the store
+                row["name_vec"] = name_vector(row["name"])
             batch.append(row)
             if len(batch) == BATCH:
                 conn.execute(query, {"rows": batch})

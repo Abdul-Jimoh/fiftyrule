@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .engine import Graph, Stake, Verdict
-from .normalize import entity_key
+from .normalize import entity_key, name_vector
 
 MAX_HOPS = 8
 BIS_SUSPENDED_THROUGH = "2027-01-10"
@@ -95,6 +95,21 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
         for r in rows:
             exact = any(entity_key(n) == key for n in [r["name"], *r["aliases"]])
             out.append(Candidate(kind, r["id"], r["name"], r["score"], r["j"], bool(r["f"]), exact, list(r["countries"])))
+    if not any(c.exact for c in out):
+        # Spelling variants the word index misses ("Intl", typos): nearest company names by trigram vector.
+        seen = {c.id for c in out}
+        vec = name_vector(q)
+        for index, kind in (("entity_vectors", "entity"),):
+            rows = conn.execute(
+                f"CALL db.index.vector.queryNodes('{index}', $k, $vec) YIELD node, score WHERE score >= 0.85 "
+                "RETURN node.id AS id, node.name AS name, coalesce(node.jurisdiction, '') AS j, "
+                "coalesce(node.fictional, false) AS f, coalesce(node.aliases, []) AS aliases, "
+                "coalesce(node.countries, []) AS countries, score", {"k": limit, "vec": vec}).fetchall()
+            for r in rows:
+                if r["id"] not in seen:
+                    exact = any(entity_key(n) == key for n in [r["name"], *r["aliases"]])
+                    out.append(Candidate(kind, r["id"], r["name"], r["score"] * 10, r["j"], bool(r["f"]), exact,
+                                         list(r["countries"])))
     # Exact first; among exact, company records before bare listings (they carry the ownership paths).
     out.sort(key=lambda c: (not c.exact, c.kind != "entity", -c.score))
     exact = [c for c in out if c.exact]

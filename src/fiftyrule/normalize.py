@@ -41,3 +41,22 @@ def person_key(name: str) -> str:
     """Comparison key for a person: folded tokens without honorifics, sorted so word order doesn't matter."""
     folded = _HONORIFICS.sub("", fold(name))
     return " ".join(sorted(folded.split()))
+
+
+VECTOR_DIMS = 128
+
+
+def name_vector(name: str, dims: int = VECTOR_DIMS) -> list[float]:
+    """Character-trigram vector of a name's comparison key, hashed into `dims` buckets and L2-normalised.
+    Cosine similarity between two vectors measures spelling overlap, so "Persia Intl Bank" lands near
+    "Persia International Bank" without any language model. Deterministic: the same name always gives the same vector."""
+    import math
+    import zlib
+
+    key = f"  {entity_key(name)}  "
+    v = [0.0] * dims
+    for i in range(len(key) - 2):
+        h = zlib.crc32(key[i : i + 3].encode())
+        v[h % dims] += 1.0 if (h >> 16) & 1 else -1.0  # signed hashing keeps collisions from all piling up
+    norm = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [round(x / norm, 5) for x in v]
