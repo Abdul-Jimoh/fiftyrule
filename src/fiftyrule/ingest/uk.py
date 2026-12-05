@@ -150,7 +150,10 @@ def company_names(zip_path: Path, numbers: set[str]) -> dict[str, dict]:
         reader = csv.reader(io.TextIOWrapper(raw, encoding="utf-8", errors="replace"))
         header = [h.strip() for h in next(reader)]
         i_name, i_num, i_status = header.index("CompanyName"), header.index("CompanyNumber"), header.index("CompanyStatus")
+        need = max(i_name, i_num, i_status)
         for row in reader:
+            if len(row) <= need:  # a few rows are broken by stray line breaks in addresses
+                continue
             num = uk_number(row[i_num])
             if num in numbers:
                 out[num] = {"name": row[i_name], "status": row[i_status]}

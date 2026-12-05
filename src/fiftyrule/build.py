@@ -104,8 +104,17 @@ def add_uk(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
         uk.extract(psc_dir, holdings_path)
     holdings = uk.load_holdings(holdings_path)
     as_of = max(RAW.glob("psc-*")).name.removeprefix("psc-")
+    # The PSC snapshot still carries statements for dissolved companies. They hold nothing and can't be
+    # counterparties, so only companies on the live register are kept.
+    wanted = {uk.uk_number(h["company_number"]) for h in holdings}
+    wanted |= {uk.owner_node(h).removeprefix("gb:") for h in holdings if uk.owner_node(h).startswith("gb:")}
+    names = uk.company_names(max(RAW.glob("BasicCompanyData*.zip")), wanted)
+    holdings = [h for h in holdings if uk.uk_number(h["company_number"]) in names
+                and (not uk.owner_node(h).startswith("gb:") or uk.owner_node(h).removeprefix("gb:") in names)]
+    print(f"{len(holdings):,} holdings in live companies", file=sys.stderr)
 
-    matches = uk.seed(holdings, listings)
+    matches = [m for m in uk.seed(holdings, listings)
+               if not m.node.startswith("gb:") or m.node.removeprefix("gb:") in names]
     seeds = {m.node for m in matches}
     # GLEIF entities registered in the UK continue their chains through the PSC register
     seeds |= {f"gb:{e['uk_number']}" for e in s.entities.values() if e.get("uk_number")}
@@ -113,8 +122,6 @@ def add_uk(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
 
     nodes = {uk.owner_node(h) for h in kept} | {f"gb:{uk.uk_number(h['company_number'])}" for h in kept}
     nodes |= {m.node for m in matches}
-    numbers = {n.removeprefix("gb:") for n in nodes if n.startswith("gb:")}
-    names = uk.company_names(max(RAW.glob("BasicCompanyData*.zip")), numbers)
     owner_names = {uk.owner_node(h): (h["owner_name"], h["owner_country"]) for h in kept + holdings
                    if uk.owner_node(h) in nodes}
 

@@ -39,7 +39,7 @@ class Holding:
 
 def band(natures: list[str]) -> tuple[float, float, str] | None:
     for n in natures:
-        m = _NATURE_RE.match(n)
+        m = _NATURE_RE.match(n) if isinstance(n, str) else None
         if m:
             lo, hi = BANDS[m.group(1)]
             return lo, hi, m.group(2) or ""
