@@ -38,6 +38,22 @@ def fetch_company_names() -> Path:
     return fetch(CH_INDEX.rsplit("/", 1)[0] + "/" + name, RAW / name)
 
 
+GLEIF_LATEST = "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
+
+
+def fetch_gleif_golden_copy() -> list[Path]:
+    """GLEIF Level 1 (legal entities) and Level 2 relationship records, as CSV. CC0."""
+    import json
+
+    req = urllib.request.Request(GLEIF_LATEST, headers={"User-Agent": "fiftyrule-ingest"})
+    data = json.load(urllib.request.urlopen(req, timeout=60))["data"]
+    out = []
+    for kind in ("lei2", "rr"):
+        url = data[kind]["full_file"]["csv"]["url"]
+        out.append(fetch(url, RAW / f"gleif-{kind}.csv.zip"))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--psc-date", help="snapshot date YYYY-MM-DD (Companies House publishes daily)")
@@ -48,6 +64,7 @@ def main() -> None:
     if a.skip_psc:
         return
     fetch_company_names()
+    fetch_gleif_golden_copy()
     date = a.psc_date or (dt.date.today() - dt.timedelta(days=1)).isoformat()
     psc_dir = RAW / f"psc-{date}"
     psc_dir.mkdir(exist_ok=True)

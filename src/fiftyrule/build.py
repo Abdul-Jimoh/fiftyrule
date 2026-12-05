@@ -76,24 +76,36 @@ class Subset:
 
 
 def add_gleif(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
+    l1, rr = RAW / "gleif-lei2.csv.zip", RAW / "gleif-rr.csv.zip"
     by_lei: dict[str, list[csl.Listing]] = {}
     for l in listings:
         for lei in l.leis:
             by_lei.setdefault(lei, []).append(l)
-    client = gleif.Client(RAW / "gleif-cache")
-    records, links = gleif.walk(client, sorted(by_lei), max_depth)
-    for r in records.values():
-        num = uk.uk_number(r.registered_as) if r.country == "GB" and r.registered_as else None
+    name_matches = [(rec, l) for rec, l in gleif.match_names(l1, listings) if rec.lei not in by_lei]
+    links = gleif.load_links(rr)
+    seeds = set(by_lei) | {rec.lei for rec, _ in name_matches}
+    reached, kept = gleif.walk(links, seeds, max_depth)
+    recs = gleif.records(l1, reached)
+    for r in recs.values():
+        num = uk.uk_number(r.uk_number) if r.uk_number else None
         s.entity(f"lei:{r.lei}", name=r.name, jurisdiction=r.country, lei=r.lei, uk_number=num or "",
                  source="GLEIF", record_id=r.lei, status=r.status)
     for lei, ls in by_lei.items():
         if f"lei:{lei}" in s.entities:
             for l in ls:
                 s.listed_as.append({"entity": f"lei:{lei}", "listing": s.listing(l), "method": "lei", "review": False})
-    for link in links:
-        s.owns.append({"owner": f"lei:{link.parent}", "owned": f"lei:{link.child}", "min_pct": 0.0, "max_pct": 100.0,
-                       "source": "GLEIF", "basis": "accounting consolidation", "record_id": link.record_id,
-                       "as_of": link.valid_from})
+    for rec, l in name_matches:
+        s.listed_as.append({"entity": f"lei:{rec.lei}", "listing": s.listing(l), "method": "name+country",
+                            "review": True})
+    for link in kept:
+        if f"lei:{link.child}" not in s.entities or f"lei:{link.parent}" not in s.entities:
+            continue  # lapsed or retired LEIs without a current record
+        lo, hi = (link.pct, link.pct) if link.pct is not None else (0.0, 100.0)
+        s.owns.append({"owner": f"lei:{link.parent}", "owned": f"lei:{link.child}", "min_pct": lo, "max_pct": hi,
+                       "source": "GLEIF",
+                       "basis": "consolidation percentage reported to GLEIF" if link.pct is not None
+                       else "accounting consolidation, share not reported",
+                       "record_id": link.record_id, "as_of": link.valid_from})
 
 
 def add_uk(s: Subset, listings: list[csl.Listing], max_depth: int) -> None:
