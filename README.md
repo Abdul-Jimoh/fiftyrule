@@ -139,8 +139,10 @@ verdict, and [skills/check-counterparty/SKILL.md](skills/check-counterparty/SKIL
 and how to act on each verdict. Relate's own MCP server (`relate serve --mcp stdio --database data/fifty.rl
 --read-only`, from the separate `relate` CLI) can expose the same store for raw Cypher.
 
-**Browser.** Relate WASM (`@relate/relate-wasm`) will power the explorer. The browser build can't open a `.rl` file,
-so the explorer loads the committed subset into an in-memory Relate store in a Web Worker.
+**Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
+build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
+indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
+Python engine on 512 queries ([web/test/parity.test.ts](web/test/parity.test.ts)).
 
 ## Licence
 

@@ -23,6 +23,11 @@ and the facts that would settle an undecided case. It's a research tool, not leg
 | `src/fiftyrule/ingest/` | Parsers: `csl.py` (screening list), `gleif.py` (GLEIF golden copy), `psc.py` and `uk.py` (Companies House PSC), `download.py` |
 | `src/fiftyrule/normalize.py` | Name keys (legal forms removed) and character-trigram name vectors |
 | `src/fiftyrule/evaluate.py` | Hand-built evaluation cases, each run end to end through its own temporary Relate store |
+| `src/fiftyrule/export_web.py` | Writes the web explorer's parity fixtures, evaluation table and store counts from the Python implementation |
+| `web/` | The web explorer (Vite, TypeScript, GSAP, Lenis): `index.html` (check), `method.html`, `agents.html` |
+| `web/src/core/` | TypeScript port of `normalize.py`, `engine.py`, `check.py` and the store writes, run on Relate WASM |
+| `web/src/worker.ts` | Web Worker that loads `data/subset` into an in-memory Relate WASM store and answers checks |
+| `web/test/parity.test.ts` | Runs the TypeScript check on Relate WASM against 512 answers from the Python engine |
 | `data/fifty.rl` | The committed Relate store (single file, about 33.5 MB) |
 | `data/subset/` | The committed graph as JSONL, the store's only input |
 | `data/demo/` | Fictional demo listings and declarations, each row marked `fictional=true` |
@@ -41,12 +46,25 @@ uv run fifty check "Harbor Light Trading"
 
 No network, account or API key is needed: the store is in the repo.
 
+The web explorer needs Node 20 or later:
+
+```sh
+cd web
+npm ci
+npm run dev        # copies data/subset into web/public/data, then serves http://localhost:5173
+npm run build      # static site in web/dist
+```
+
 ## Tests
 
 ```sh
 uv run pytest -q                       # 44 passed
 uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "22 of 22 cases pass."
+cd web && npm test                     # 584 passed: the browser engine matches the Python one
 ```
+
+`uv run python -m fiftyrule.export_web` regenerates `web/test/fixtures/parity.json` after a change to the Python
+engine or the data.
 
 ## Claims and how to check them
 
@@ -63,6 +81,8 @@ uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line 
 | A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
+| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 584 passed (512 queries plus name keys and vectors) |
+| The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 449 companies loaded into Relate" |
 
 ## Data in the store
 
@@ -92,4 +112,6 @@ companies: Harbor Light Trading, Pearl Holdings, Lantern Family Office, Quillfie
 - GLEIF links show consolidation, not ownership, so they bound a stake at 0-100%.
 - Name-and-country matches are flagged `review: true`. They can make a verdict "can't clear" but never "restricted".
 - The BIS Affiliates Rule is suspended through 2027-01-10; ownership-based BIS results are shown for preparation.
-- The web explorer is not built yet.
+- The web explorer is not hosted yet; run it locally with the commands above.
+- The explorer downloads about 4 MB compressed (the Relate engine and the subset) and builds the store in the tab,
+  which takes a few seconds on a laptop.
