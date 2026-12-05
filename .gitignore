@@ -1,0 +1,19 @@
+# Planning stays private: only README.md and AGENTS.md are public docs
+*.md
+!README.md
+!AGENTS.md
+.claude/
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+dist/
+node_modules/
+
+# raw downloads are rebuilt by the ingest scripts; the subset and the store are committed
+data/raw/
+.env
+.env.*
