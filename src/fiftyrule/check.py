@@ -226,7 +226,10 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
     for rule in ("OFAC", "BIS"):
         hits = [p for p in props if rule in (p.get("rules") or [])]
         if hits:
-            note = "On the list itself: " + "; ".join(f"{p['list']} {p['name']} (record {p['record_id']})" for p in hits)
+            key = entity_key(query)
+            note = "On the list itself: " + "; ".join(
+                f"{p['list']} {p['name']} (record {p['record_id']})"
+                + ("" if entity_key(p["name"]) == key else " (matched through an alias)") for p in hits)
             rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0, note=note, listed=True,
                                     listings={p["id"]: [p] for p in hits}))
         else:  # no ownership data is not a clearance
