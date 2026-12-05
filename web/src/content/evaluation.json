@@ -1,0 +1,200 @@
+[
+ {
+  "case": "Direct 50%",
+  "tests": "FAQ 399: owned 50 percent or more by one blocked person",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "50-50%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Direct 49%",
+  "tests": "FAQ 399: below 50 percent is not blocked by the rule",
+  "expected": "clear",
+  "got": "clear",
+  "range": "49-49%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Aggregate 30% + 25%",
+  "tests": "FAQ 399: aggregated across blocked persons and programmes",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "55-55%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Indirect through a 100%-owned holding",
+  "tests": "FAQ 401 ex. 1: a blocked company's stake counts in full",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "50-50%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "No multiplication down the chain",
+  "tests": "FAQ 401 ex. 1: 50% of 50% is 50%, not 25%",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "50-50%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Unblocked intermediary",
+  "tests": "FAQ 401 ex. 4: stakes through a non-blocked company don't count",
+  "expected": "clear",
+  "got": "clear",
+  "range": "25-25%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Band straddling 50%",
+  "tests": "PSC band 25-50% is too coarse to decide",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "25-50%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Two bands that must reach 50%",
+  "tests": "Two >25% PSC bands total more than 50% whatever the exact shares",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "50-100%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Cycle",
+  "tests": "Cross-holdings terminate; only listed ownership propagates",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "60-60%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Cycle with no listed owner",
+  "tests": "Mutual ownership alone blocks nothing",
+  "expected": "clear",
+  "got": "clear",
+  "range": "0-0%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Consolidation only (GLEIF)",
+  "tests": "FAQ 398: control is not ownership; the share is unknown",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "0-100%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Cross-source resolution",
+  "tests": "GLEIF and Companies House records of one company merge via SAME_AS",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "50-75%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Name match under review",
+  "tests": "A name-only list match can't make a firm verdict",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "0-100%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Two records of one owner's stake",
+  "tests": "Separate holdings add up; repeats don't: bounds cover both readings",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "35-55%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Partial name gives no verdict",
+  "tests": "A different company with a similar name is not the target",
+  "expected": "no_exact_match",
+  "got": "no_exact_match",
+  "range": "-",
+  "bis": "-",
+  "pass": true
+ },
+ {
+  "case": "Misspelt name gets suggestions, no verdict",
+  "tests": "Near spellings come from the vector index as suggestions only",
+  "expected": "no_exact_match",
+  "got": "no_exact_match",
+  "range": "-",
+  "bis": "-",
+  "pass": true
+ },
+ {
+  "case": "Listed name typed",
+  "tests": "The name typed is listed: the answer is about the listed party",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "100-100%",
+  "bis": "cant_clear",
+  "pass": true
+ },
+ {
+  "case": "Same-name company checked by identifier",
+  "tests": "Sharing a listed name, even in the same country, is not proof",
+  "expected": "clear",
+  "got": "clear",
+  "range": "0-0%",
+  "bis": "clear",
+  "pass": true
+ },
+ {
+  "case": "Listed under BIS only, no ownership data",
+  "tests": "No ownership data is not an OFAC clearance",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "0-100%",
+  "bis": "restricted",
+  "pass": true
+ },
+ {
+  "case": "Name-matched record shares a listed name",
+  "tests": "Only a firm (LEI or company number) link lets a record answer for a listing",
+  "expected": "restricted",
+  "got": "restricted",
+  "range": "100-100%",
+  "bis": "cant_clear",
+  "pass": true
+ },
+ {
+  "case": "Two companies, one name",
+  "tests": "Different companies sharing a name get no verdict until identified",
+  "expected": "ambiguous",
+  "got": "ambiguous",
+  "range": "-",
+  "bis": "-",
+  "pass": true
+ },
+ {
+  "case": "Entity List owner, OFAC vs BIS",
+  "tests": "15 CFR 744.11: EL ownership is a BIS matter, not OFAC",
+  "expected": "clear",
+  "got": "clear",
+  "range": "0-0%",
+  "bis": "restricted",
+  "pass": true
+ }
+]

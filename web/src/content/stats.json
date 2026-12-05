@@ -1,0 +1,18 @@
+{
+ "listings": 21217,
+ "entities": 449,
+ "owns": 97,
+ "owns_by_source": {
+  "GLEIF": 82,
+  "Companies House PSC": 9,
+  "Declaration": 6
+ },
+ "listed_as": 389,
+ "listed_by_method": {
+  "lei": 177,
+  "name+country": 199,
+  "uk-company-number": 10,
+  "demo": 3
+ },
+ "same_as": 1
+}
