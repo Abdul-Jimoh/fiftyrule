@@ -247,5 +247,9 @@ def _named(text: str, names: dict[str, str]) -> str:
 
 
 def open_store(path: Path | None = None):
+    """The committed store, or FIFTY_STORE if set."""
+    import os
+
     from .store import connect
-    return connect(path or Path(__file__).resolve().parents[2] / "data" / "fifty.rl")
+    default = Path(os.environ.get("FIFTY_STORE") or Path(__file__).resolve().parents[2] / "data" / "fifty.rl")
+    return connect(path or default)
