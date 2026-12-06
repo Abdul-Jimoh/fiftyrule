@@ -11,6 +11,11 @@ export const VERDICT_WORD: Record<string, string> = {
 };
 export const RULE_TITLE = { OFAC: "OFAC 50 Percent Rule", BIS: "BIS Affiliates Rule" } as const;
 export const RULE_STATUS = { OFAC: "In force", BIS: "Suspended through 10 Jan 2027" } as const;
+/** What each rule covers, in plain words: same 50% test, different lists. */
+export const RULE_WHAT = {
+  OFAC: "US Treasury sanctions. Counts owners on the SDN list: no payments or dealings at all.",
+  BIS: "US Commerce export controls. Counts owners on the Entity List, the MEU List and some SDN programmes: no exports of US goods or tech without a licence.",
+} as const;
 
 /** The fifty line: a 0–100 track, a fixed mark at 50, and the band of shares listed parties could hold. */
 export function fiftyLine(lo: number, hi: number, verdict: string): Raw {
@@ -76,10 +81,15 @@ function listedAs(r: RuleResult, id: string): Raw {
 
 export function verdictBlocks(report: Report): Raw {
   const name = report.target!.name;
-  return html`<div class="verdicts">${report.rules.map((r) => html`
+  const split = new Set(report.rules.map((r) => r.verdict)).size > 1;
+  return html`<p class="verdicts-intro">${split
+    ? "Two US rules apply the same test (do listed parties own 50% or more?) to different lists. The answers differ here because its owners are on one rule's lists and not the other's."
+    : "Two US rules apply the same test (do listed parties own 50% or more?) to different lists, so Fifty answers each one."}</p>
+  <div class="verdicts">${report.rules.map((r) => html`
     <section class="verdict" data-rule="${r.rule}" aria-label="${`${RULE_TITLE[r.rule]}: ${VERDICT_WORD[r.verdict]}`}">
       <div class="verdict-top"><span class="label">${RULE_TITLE[r.rule]}</span>
         <span class="tag${r.rule === "BIS" && !r.listed ? " warn" : ""}">${r.listed ? "In force" : RULE_STATUS[r.rule]}</span></div>
+      <p class="verdict-what">${RULE_WHAT[r.rule]}</p>
       <h3 class="verdict-word display" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</h3>
       <p class="verdict-sum">${summary(r, name, report.live)}</p>
       <div><div class="readout">${readout(r)}</div>
@@ -106,6 +116,17 @@ export function updateVerdicts(root: HTMLElement, report: Report) {
     const line = sec.querySelector<HTMLElement>(".fl");
     if (line) setLine(line, r.lo, r.hi, r.verdict, true);
   }
+}
+
+/** The verdicts under a what-if, next to the sliders, with what the records say when it differs. */
+export function whatIfOutcome(rep: Report, base: Report): Raw {
+  return html`${rep.rules.map((r) => {
+    const was = base.rules.find((b) => b.rule === r.rule)!;
+    const changed = was.verdict !== r.verdict;
+    return html`<div class="wo-row${changed ? " changed" : ""}"><span class="label">${RULE_TITLE[r.rule]}</span>
+      <span class="wo-verdict" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</span>
+      <span class="wo-was">${changed ? `Records say ${VERDICT_WORD[was.verdict]}` : "Same as the records"}</span></div>`;
+  })}`;
 }
 
 export function settleBlock(report: Report): Raw {
@@ -139,20 +160,22 @@ export function evidenceBlock(report: Report): Raw {
   const method = (m?: string) => (m === "lei" ? "LEI" : m === "uk-company-number" ? "UK company number" : m === "name+country" ? "Name and country" : m === "demo" ? "Demo data" : (m ?? ""));
   return html`
     ${report.edges.length ? html`<h4 class="label">Ownership links (${report.edges.length})</h4>
+    <p class="ev-note">Who owns what, and the public record each link comes from. Open a record to check it yourself.</p>
     <div class="scroll-x"><table class="table stack">
-      <thead><tr><th>Owner</th><th>Owns</th><th>Share</th><th>Source</th><th>Basis</th><th>Record</th><th>As of</th></tr></thead>
+      <thead><tr><th>Owner</th><th>Owns</th><th>Share</th><th>Source</th><th>Kind of link</th><th>Record</th><th>As of</th></tr></thead>
       <tbody>${report.edges.map((e) => html`<tr>
         <td class="wide" data-k="Owner">${name(e.owner)}</td><td class="wide" data-k="Owns">${name(e.owned)}</td>
         <td class="num" data-k="Share">${pct(e.min_pct, e.max_pct)}</td><td data-k="Source">${sourceName(e.source)}</td>
-        <td class="wide sm" data-k="Basis">${e.basis}</td><td class="wide sm" data-k="Record">${recordLink(e)}</td>
+        <td class="wide sm" data-k="Kind of link">${e.basis}</td><td class="wide sm" data-k="Record">${recordLink(e)}</td>
         <td class="num sm" data-k="As of">${e.as_of || "–"}</td></tr>`)}</tbody></table></div>` : ""}
     ${rows.length ? html`<h4 class="label">List matches (${rows.length})</h4>
+    <p class="ev-note">Which owners are on a list, and how Fifty knows it is the same company.${rows.some((r) => r.l.review) ? " Review means the match rests on name and country alone: confirm it before relying on it." : ""}</p>
     <div class="scroll-x"><table class="table stack">
-      <thead><tr><th>Company</th><th>List</th><th>Listed as</th><th>Programmes</th><th>Matched by</th><th>Official source</th></tr></thead>
+      <thead><tr><th>Company</th><th>List</th><th>Listed as</th><th>Programmes</th><th>How it was matched</th><th>Official source</th></tr></thead>
       <tbody>${rows.map(({ eid, l }) => html`<tr>
         <td class="wide" data-k="Company">${name(eid)}</td><td class="num" data-k="List">${l.list}</td>
         <td class="wide" data-k="Listed as">${l.name}</td><td class="sm" data-k="Programmes">${l.programs || "–"}</td>
-        <td data-k="Matched by">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
+        <td data-k="How it was matched">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
         <td class="wide sm" data-k="Official source">${(l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}`;
 }
 

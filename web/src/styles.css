@@ -1292,7 +1292,7 @@ input {
   padding: 14px 14px 14px 0;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .table td.num {
   font-family: var(--mono);
@@ -2034,5 +2034,74 @@ pre.code {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- plain-words aids: rule explainers, what-if outcome, evidence notes ---------- */
+.verdicts-intro {
+  margin: 0;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.verdict-what {
+  margin: -6px 0 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.45;
+  max-width: 34em;
+}
+.stake-rec {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+.whatif-out {
+  margin-top: 6px;
+  border-top: 1px solid var(--line-strong);
+}
+.wo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px 24px;
+  align-items: baseline;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.wo-verdict {
+  font-weight: 650;
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.02em;
+}
+.wo-verdict[data-verdict="restricted"] {
+  color: var(--red);
+}
+.wo-verdict[data-verdict="cant_clear"] {
+  color: var(--amber);
+}
+.wo-was {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  text-align: right;
+}
+.wo-row.changed .wo-was {
+  color: var(--ink);
+}
+.scroll-x + h4 {
+  margin-top: 44px;
+}
+.ev-note {
+  margin: 8px 0 14px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+@media (max-width: 600px) {
+  .wo-row {
+    grid-template-columns: 1fr auto;
+  }
+  .wo-was {
+    grid-column: 1 / -1;
+    text-align: left;
   }
 }

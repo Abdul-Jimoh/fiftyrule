@@ -1,11 +1,11 @@
 import type { Report } from "./core/check";
 import { fifty } from "./lib/fifty";
 import { $, html } from "./ui/dom";
-import { renderGraph, type GraphView } from "./ui/graph";
+import { pct, renderGraph, type GraphView } from "./ui/graph";
 import { focusIn, gsap, intro, lenis, reduced, reveals, riseLines, scrollToEl, ScrollTrigger, startMotion } from "./ui/motion";
 import {
   candidates, evidenceBlock, fiftyLine, initLines, LEGEND, liveBlock, settleBlock, targetHead, updateVerdicts,
-  verdictBlocks, VERDICT_WORD,
+  verdictBlocks, VERDICT_WORD, whatIfOutcome,
 } from "./ui/report";
 import { mountShell } from "./ui/shell";
 import stats from "./content/stats.json";
@@ -329,15 +329,16 @@ function render(report: Report, ms: number) {
       <div id="graph-host">${report.edges.length ? "" : html`<p class="notice">${report.target.kind === "listing"
         ? "This is a listed party itself. Fifty has no ownership records for it; its own listing is the answer."
         : "Fifty has no ownership records for this company. Without them it can't be cleared."}</p>`}</div></div>
-    ${direct.length ? html`<div class="block" id="whatif"><header><span class="label">${no()} What if</span><h3 class="headline">Try a different share</h3>
-      <p>Drag a stake to see how the verdict would change. Nothing is saved; the records stay as they are.</p></header>
+    ${direct.length ? html`<div class="block" id="whatif"><header><span class="label">${no()} What if</span><h3 class="headline">Test a different share</h3>
+      <p>Records often give a share as a range, such as 25–50%. If you learn the real figure, from the company or a filing, set it here and see if the answer changes. Nothing is saved.</p></header>
       <div><p class="whatif-q" id="whatif-q">Move a stake to ask “what if”.</p>
         ${direct.map((e) => html`<div class="stake" data-owner="${e.owner}" data-lo="${e.min_pct}" data-hi="${e.max_pct}">
-          <div class="stake-name">${report.entities[e.owner]?.name ?? e.owner}</div>
+          <div class="stake-name">${report.entities[e.owner]?.name ?? e.owner}<span class="label stake-rec">Records say ${pct(e.min_pct, e.max_pct)}</span></div>
           <div class="range"><div class="range-fill"></div><div class="range-band"></div><div class="range-fifty"></div>
             <input type="range" min="0" max="100" step="1" value="${e.min_pct}" aria-label="${`Lowest share held by ${report.entities[e.owner]?.name ?? e.owner}`}" data-end="lo" />
             <input type="range" min="0" max="100" step="1" value="${e.max_pct}" aria-label="${`Highest share held by ${report.entities[e.owner]?.name ?? e.owner}`}" data-end="hi" /></div>
           <div class="stake-val"></div></div>`)}
+        <div class="whatif-out" id="whatif-out" aria-live="polite">${whatIfOutcome(report, report)}</div>
         <div class="whatif-actions"><button class="pill light" type="button" id="whatif-reset">Back to the records</button></div></div></div>` : ""}
     <div class="block"><header><span class="label">${no()} What would settle it</span><h3 class="headline">Facts that decide it</h3>
       <p>If the verdict is “Can't clear”, these are the facts that would turn it into a firm answer.</p></header>
@@ -394,6 +395,7 @@ function wireWhatIf(base: Report) {
   };
   const apply = (rep: Report) => {
     updateVerdicts(results, rep);
+    $("#whatif-out", box).innerHTML = whatIfOutcome(rep, base).html;
     $("#settle", results).innerHTML = settleBlock(rep).html;
     if (graph) {
       graph.destroy();
@@ -420,7 +422,7 @@ function wireWhatIf(base: Report) {
       try {
         const { report } = await fifty().check(current!.query, { owner: s.dataset.owner!, lo, hi });
         if (my !== pending) return;
-        q.textContent = report.what_if;
+        q.textContent = `What if ${base.entities[s.dataset.owner!]?.name ?? s.dataset.owner} held ${pct(lo, hi)} of ${base.target!.name}?`;
         apply(report);
       } catch (err) {
         q.textContent = (err as Error).message;
