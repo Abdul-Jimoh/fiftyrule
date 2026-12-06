@@ -11,7 +11,11 @@ export type LoadState =
 class Fifty {
   private worker!: Worker;
   private seq = 0;
-  private pending = new Map<number, { resolve: (r: { report: Report; ms: number }) => void; reject: (e: Error) => void }>();
+  private pending = new Map<number, {
+    resolve: (r: { report: Report; ms: number }) => void;
+    reject: (e: Error) => void;
+    note?: (text: string) => void;
+  }>();
   private listeners = new Set<(s: LoadState) => void>();
   state: LoadState = { stage: "engine", fraction: 0 };
   ready!: Promise<void>;
@@ -50,6 +54,8 @@ class Fifty {
     } else if (m.type === "ready") {
       this.set({ stage: "ready", ms: m.ms });
       this.markReady();
+    } else if (m.type === "note") {
+      this.pending.get(m.id)?.note?.(m.text);
     } else if (m.type === "report") {
       this.pending.get(m.id)?.resolve({ report: m.report, ms: m.ms });
       this.pending.delete(m.id);
@@ -69,11 +75,12 @@ class Fifty {
     this.start();
   }
 
-  async check(query: string, whatIf?: WhatIf) {
+  /** `note` hears progress on a slow check, such as a live GLEIF lookup. */
+  async check(query: string, whatIf?: WhatIf, note?: (text: string) => void) {
     await this.ready;
     const id = ++this.seq;
     return new Promise<{ report: Report; ms: number }>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve, reject, note });
       const msg: ToWorker = { type: "check", id, query, whatIf };
       this.worker.postMessage(msg);
     });

@@ -142,7 +142,11 @@ and how to act on each verdict. Relate's own MCP server (`relate serve --mcp std
 **Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
 build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
 indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
-Python engine on 512 queries ([web/test/parity.test.ts](web/test/parity.test.ts)).
+Python engine on 512 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
+looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows its parent chain until it reaches a
+company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
+are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
+([web/src/core/gleif.ts](web/src/core/gleif.ts)).
 
 ## Licence
 

@@ -45,10 +45,12 @@ export function initLines(root: ParentNode, animate: boolean, from0 = true) {
   });
 }
 
-export function summary(r: RuleResult, name: string): string {
+export function summary(r: RuleResult, name: string, live?: Report["live"]): string {
   if (r.listed) return `${name} is on the list itself.`;
   if (r.note.startsWith("Fifty has no ownership records"))
-    return "Fifty has no ownership records for it, and no records is not a clearance.";
+    return live?.noParent
+      ? `GLEIF reports no parent company: ${live.noParent.reason}. GLEIF doesn't record shareholders, so who owns it is still open, and no records is not a clearance.`
+      : "Fifty has no ownership records for it, and no records is not a clearance.";
   if (r.verdict === "restricted")
     return r.lo === r.hi
       ? `Listed parties own ${fmt(r.lo)}% of it. At 50% or more, it counts as listed.`
@@ -79,7 +81,7 @@ export function verdictBlocks(report: Report): Raw {
       <div class="verdict-top"><span class="label">${RULE_TITLE[r.rule]}</span>
         <span class="tag${r.rule === "BIS" && !r.listed ? " warn" : ""}">${r.listed ? "In force" : RULE_STATUS[r.rule]}</span></div>
       <h3 class="verdict-word display" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</h3>
-      <p class="verdict-sum">${summary(r, name)}</p>
+      <p class="verdict-sum">${summary(r, name, report.live)}</p>
       <div><div class="readout">${readout(r)}</div>
         <span class="label">${r.listed ? "Listed under its own name" : "Share held by listed parties"}</span></div>
       ${r.listed ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
@@ -99,7 +101,7 @@ export function updateVerdicts(root: HTMLElement, report: Report) {
       word.textContent = VERDICT_WORD[r.verdict];
       if (!reduced) gsap.fromTo(word, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, clearProps: "filter" });
     }
-    sec.querySelector(".verdict-sum")!.textContent = summary(r, name);
+    sec.querySelector(".verdict-sum")!.textContent = summary(r, name, report.live);
     sec.querySelector(".readout")!.textContent = readout(r);
     const line = sec.querySelector<HTMLElement>(".fl");
     if (line) setLine(line, r.lo, r.hi, r.verdict, true);
@@ -160,11 +162,12 @@ export function targetHead(report: Report, ms: number): Raw {
   const where = t.jurisdiction && t.jurisdiction !== "XX" ? t.jurisdiction : t.countries.join(", ");
   return html`<div class="result-head">
     <div><span class="label">Result for “${report.query}”</span>
-      <h2 class="headline">${t.name}</h2>
+      <h2 class="headline" id="result-title">${t.name}</h2>
       <div class="meta">
         ${t.kind === "listing" ? html`<span class="tag listed">Listed party</span>` : t.fictional ? "" : html`<span class="tag">${identifier(t.id, e) || "Company"}</span>`}
         ${where ? html`<span class="tag">${where}</span>` : ""}
         ${t.fictional ? html`<span class="tag fictional">Fictional demo data</span>` : ""}
+        ${report.live?.fetched ? html`<span class="tag">From GLEIF's live register</span>` : ""}
         <span class="tag">Checked in ${ms} ms</span>
       </div></div>
   </div>`;
@@ -180,19 +183,39 @@ export function candidates(report: Report): Raw {
   const msg = {
     no_exact_match: `Fifty has no exact match for “${report.query}”, so it gives no verdict. A near match is a different company until shown otherwise. Did you mean one of these?`,
     ambiguous: `Several different companies are called “${report.query}”. Pick the one you mean; each carries its own identifier.`,
-    not_found: `Fifty has no record of “${report.query}”, so it gives no verdict. That isn't a clearance either: it only means the company isn't in the data loaded here.`,
+    not_found: report.live?.searched
+      ? `Neither the loaded data nor GLEIF's global register has a company called “${report.query}”, so Fifty gives no verdict. That isn't a clearance either.`
+      : `Fifty has no record of “${report.query}”, so it gives no verdict. That isn't a clearance either: it only means the company isn't in the data loaded here.`,
   }[report.verdict as "no_exact_match" | "ambiguous" | "not_found"];
   return html`<div class="result-head"><div><span class="label">Result for “${report.query}”</span>
-      <h2 class="headline">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : "No exact match"}</h2></div></div>
+      <h2 class="headline" id="result-title">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : "No exact match"}</h2></div></div>
     <div class="block"><header><span class="label">(01) No verdict</span></header><div>
       <p class="notice">${msg}</p>
-      ${report.verdict === "not_found" ? html`<p class="muted coverage">What's loaded: every party on the US Consolidated Screening List (the SDN, Entity and Military End-User lists), and the companies in their ownership chains from GLEIF and UK Companies House. Large companies with no listed owners, such as most US household names, aren't in it. An LEI or a UK company number finds a company most reliably.</p>` : ""}
+      ${report.live?.error ? html`<p class="muted coverage">GLEIF's register couldn't be reached (${report.live.error}), so only the loaded data was searched.</p>` : ""}
+      ${report.verdict === "not_found" ? html`<p class="muted coverage">Fifty searches two places: the loaded data (every party on the US Consolidated Screening List, and the companies in their ownership chains from GLEIF and UK Companies House), then GLEIF's live register of companies with an LEI. Try the company's full legal name, its LEI, or its UK company number.</p>` : ""}
       ${report.alternatives.length ? html`<div class="cands">${report.alternatives.map((c) => html`
         <button class="cand" data-q="${candidateQuery(c)}"><div><div class="cand-name">${c.name}</div><div class="meta">
           <span class="tag${c.kind === "listing" ? " listed" : ""}">${c.kind === "listing" ? "Listed party" : identifier(c.id) || "Company"}</span>
           ${(c.jurisdiction && c.jurisdiction !== "XX") || c.countries.length ? html`<span class="tag">${c.jurisdiction && c.jurisdiction !== "XX" ? c.jurisdiction : c.countries.join(", ")}</span>` : ""}
           ${c.fictional ? html`<span class="tag fictional">Fictional</span>` : ""}</div></div>${raw(ARROW)}</button>`)}</div>` : ""}
     </div></div>`;
+}
+
+/** What the live GLEIF lookup did, in plain words. Empty when the company was already in the loaded data. */
+export function liveBlock(report: Report): Raw {
+  const live = report.live;
+  if (!live?.fetched) return html``;
+  const name = (id: string) => report.entities[id]?.name ?? id;
+  const parents = live.links === 1 ? "1 parent link" : `${live.links} parent links`;
+  const end = live.stoppedAt
+    ? `The chain reaches ${name(live.stoppedAt)}, which is in the loaded data, so its list matches and its own owners count too.`
+    : live.noParent
+      ? `It ends at ${name(`lei:${live.noParent.lei}`)}: GLEIF reports no parent above it, because ${live.noParent.reason}.`
+      : "";
+  return html`<div class="block live-block"><header><span class="label">(01) Where this came from</span><h3 class="headline">Looked up live</h3>
+      <p>The company wasn't in the loaded data, so Fifty asked GLEIF's register and added what it found to Relate for this check.</p></header>
+    <div><p class="notice">GLEIF returned ${live.fetched === 1 ? "1 company" : `${live.fetched} companies`} and ${live.links ? parents : "no parent links"}. ${end}</p>
+      <p class="notice muted">GLEIF records which company consolidates another in its accounts, not every shareholder. So a parent link counts as somewhere between 0% and 100%, never as an exact share.</p></div></div>`;
 }
 
 export { LEGEND };

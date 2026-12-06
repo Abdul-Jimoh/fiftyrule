@@ -65,7 +65,18 @@ export interface RuleResult {
 
 export type Headline = Verdict | "no_exact_match" | "ambiguous" | "not_found";
 
+/** Set only by the browser explorer, when it looked a company up in GLEIF's live register. */
+export interface LiveInfo {
+  searched: boolean;
+  fetched: number; // companies written to the store from GLEIF
+  links: number;
+  stoppedAt?: string; // the first company in the chain that was already in the loaded data
+  noParent?: { lei: string; reason: string };
+  error?: string;
+}
+
 export interface Report {
+  live?: LiveInfo;
   query: string;
   target: Candidate | null;
   alternatives: Candidate[];
