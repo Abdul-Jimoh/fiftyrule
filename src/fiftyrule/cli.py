@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .check import RULE_NAMES, Report, check, open_store
 
-LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "CLEAR", "not_found": "NOT FOUND",
+LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "NO LISTED OWNER FOUND", "not_found": "NOT FOUND",
          "no_exact_match": "NO EXACT MATCH", "ambiguous": "AMBIGUOUS"}
 
 

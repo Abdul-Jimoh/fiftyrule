@@ -947,6 +947,10 @@ input {
   color: var(--amber);
 }
 .verdict-word[data-verdict="clear"] {
+  white-space: normal;
+  font-size: min(10.5cqi, 96px);
+  line-height: 0.92;
+  max-width: 9.5em;
   color: var(--ink);
 }
 .verdict-sum {

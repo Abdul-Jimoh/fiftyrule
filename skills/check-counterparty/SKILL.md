@@ -20,8 +20,9 @@ it in total, directly or through other companies, a name screen won't flag it. C
 - **cant_clear:** pause. Don't proceed yet. Ask for the facts listed in `settle`, such as the exact share an owner
   holds, or whether a name match is really the listed party. Re-run the check with `what_if_owner`, `what_if_lo` and
   `what_if_hi` once you have an answer.
-- **clear:** you may proceed on ownership grounds. Say what the check covered: the sources in the evidence edges and
-  the upper bound `hi`.
+- **clear** (shown to people as "No listed owner found"): no recorded owner leads to a listed party. You may proceed
+  on ownership grounds, but say what the check covered: the sources in the evidence edges and the upper bound `hi`.
+  It isn't a guarantee: Fifty can't see owners the records don't publish.
 - **no_exact_match:** no verdict was given. The name you sent matches no record exactly. Pick the right company
   from `alternatives` and call again with its exact name or LEI, or ask the user.
 - **not_found:** the company isn't in Fifty's data. That's not a clearance. Ask for an ownership declaration.

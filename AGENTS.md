@@ -79,7 +79,7 @@ engine or the data.
 | A real UK bank owned by two SDN banks (50-75% and 25-50%) is restricted | `uv run fifty check "Persia International Bank"` | `RESTRICTED`, listed itself, two paths with Companies House PSC bands |
 | A 25-50% band from a name-matched listed owner can't be cleared | `uv run fifty check "Polyus Finance"` | `CAN'T CLEAR`, 0-50%, two settle facts |
 | GLEIF consolidation alone never decides a verdict | `uv run fifty check "Rosneft Deutschland GmbH"` | `CAN'T CLEAR`, 0-100%, GLEIF path |
-| An Entity List ownership chain is a BIS matter, labelled as suspended | `uv run fifty check "Ostra Precision"` (fictional) | BIS `RESTRICTED` 75-100% with the suspension note; OFAC `CLEAR` |
+| An Entity List ownership chain is a BIS matter, labelled as suspended | `uv run fifty check "Ostra Precision"` (fictional) | BIS `RESTRICTED` 75-100% with the suspension note; OFAC `NO LISTED OWNER FOUND` |
 | A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` (CLI; the explorer also searches GLEIF live, where SHELL PLC is an exact match) | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
@@ -107,6 +107,11 @@ listed parties: Corvane Industrial Group (SDN), Meridian Tide Shipping (SDN), Sa
 companies: Harbor Light Trading, Pearl Holdings, Lantern Family Office, Quillfield Components, Ostra Precision.
 
 ## Known limits
+
+- "No listed owner found" (`clear`) covers only the owners the sources publish. A company whose recorded owners
+  stop at a parent with no ownership records gets it, even though that parent alone is "Can't clear" (for example,
+  Apple Operations International Limited under Apple Inc.). Treating every such parent as possibly listed would make
+  almost every real company "Can't clear", so Fifty states the limit instead.
 
 - UK coverage comes from the PSC register, which shows only holders above 25%. Several smaller listed holders could
   add up to 50% without appearing.

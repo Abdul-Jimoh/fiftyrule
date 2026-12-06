@@ -7,7 +7,7 @@ import { gsap, reduced } from "./motion";
 export const VERDICT_WORD: Record<string, string> = {
   restricted: "Restricted",
   cant_clear: "Can't clear",
-  clear: "Clear",
+  clear: "No listed owner found",
 };
 export const RULE_TITLE = { OFAC: "OFAC 50 Percent Rule", BIS: "BIS Affiliates Rule" } as const;
 export const RULE_STATUS = { OFAC: "In force", BIS: "Suspended through 10 Jan 2027" } as const;
@@ -63,8 +63,8 @@ export function summary(r: RuleResult, name: string, live?: Report["live"]): str
   if (r.verdict === "cant_clear")
     return `Listed parties could own anywhere from ${fmt(r.lo)}% to ${fmt(r.hi)}% of it. The records can't say which side of 50% that falls.`;
   return r.paths.length
-    ? `Listed parties own at most ${fmt(r.hi)}% of it, even taking the highest figure in every band.`
-    : "None of its recorded owners leads to a listed party.";
+    ? `Listed parties own at most ${fmt(r.hi)}% of it, even taking the highest figure in every band. Fifty can't see owners the records don't publish.`
+    : "None of its recorded owners leads to a listed party. Fifty can't see owners the records don't publish.";
 }
 
 function readout(r: RuleResult) {

@@ -71,7 +71,8 @@ bound for every share, so it never invents a precise number:
 
 - **Restricted:** listed parties hold at least 50%, even using the lowest number in every band.
 - **Can't clear:** the total could fall on either side of 50%. Fifty names the stake whose exact value would settle it.
-- **Clear:** the total stays below 50% even using the highest number in every band.
+- **No listed owner found** (`clear` in the JSON): the total stays below 50% even using the highest number in every
+  band. That covers the owners the records publish, and nothing more: it isn't a guarantee.
 
 ## Data and licences
 
@@ -88,7 +89,7 @@ reflects *control*, and OFAC FAQ 398 says control alone doesn't block. About 13%
 "the quantity measured", not as an ownership share, and most values are exactly 100. Some, such as 1000, aren't
 percentages at all. Fifty therefore records every GLEIF link as a share between 0% and 100%, and shows any reported
 figure as evidence text only. A company consolidated by a listed party comes out **Can't clear**, never Restricted
-or Clear, and Fifty says which share it needs.
+or "No listed owner found", and Fifty says which share it needs.
 
 **Where Open Ownership fits.** Open Ownership publishes the same UK PSC records in its Beneficial Ownership Data
 Standard (CC0). Fifty reads the Companies House files directly, because the Open Ownership query service didn't
