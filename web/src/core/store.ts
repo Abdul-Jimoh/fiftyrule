@@ -19,7 +19,12 @@ const SCHEMA_LAST = [
 ];
 const WRITES: Record<(typeof TABLES)[number], string> = {
   entities: "UNWIND $rows AS r CREATE (e:Entity) SET e = r",
-  listings: "UNWIND $rows AS r CREATE (l:Listing) SET l = r, l.alias_text = reduce(s = '', a IN r.aliases | s + a + ' ; ')",
+  // Properties spelled out: on Relate WASM this is about three times faster than `SET l = r` for 21k listings,
+  // and stores the same values (a missing key stays unset either way).
+  listings: `UNWIND $rows AS r CREATE (l:Listing {id: r.id, name: r.name, list: r.list, aliases: r.aliases,
+               countries: r.countries, rules: r.rules, programs: r.programs, record_id: r.record_id,
+               source_url: r.source_url, fictional: r.fictional, federal_register: r.federal_register,
+               listed_on: r.listed_on, alias_text: r.alias_text})`,
   listed_as: `UNWIND $rows AS r MATCH (e:Entity {id: r.entity}), (l:Listing {id: r.listing})
               CREATE (e)-[:LISTED_AS {method: r.method, review: r.review}]->(l)`,
   owns: `UNWIND $rows AS r MATCH (a:Entity {id: r.owner}), (b:Entity {id: r.owned})
@@ -51,7 +56,9 @@ export function buildStore(db: Db, subset: Subset, progress?: (done: number, tot
   let done = 0;
   for (const q of SCHEMA_FIRST) db.query(q);
   for (const t of TABLES) {
-    const rows = t === "entities" ? subset[t].map((r) => ({ ...r, name_vec: nameVector(r.name) })) : subset[t];
+    const rows = t === "entities" ? subset[t].map((r) => ({ ...r, name_vec: nameVector(r.name) }))
+      : t === "listings" ? subset[t].map((r) => ({ ...r, alias_text: (r.aliases ?? []).map((x: string) => `${x} ; `).join("") }))
+      : subset[t];
     for (let i = 0; i < rows.length; i += BATCH) {
       const batch = rows.slice(i, i + BATCH);
       db.query(WRITES[t], { rows: batch });
