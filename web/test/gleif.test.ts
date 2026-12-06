@@ -91,6 +91,28 @@ describe("live GLEIF lookup", () => {
     expect(f?.cutOff?.reason).toContain(GONE);
   });
 
+  it("stops after MAX_HOPS parent links and says so", async () => {
+    const id = (i: number) => `TESTLOOP${String(i).padStart(10, "0")}00`;
+    const answers: Record<string, unknown> = {};
+    for (let i = 0; i <= 9; i++) {
+      answers[`/lei-records/${id(i)}`] = rec(id(i), `Test Loop ${i} AG`);
+      answers[`/lei-records/${id(i)}/direct-parent-relationship`] = rel(id(i), id(i + 1));
+    }
+    const f = await ingestChain(db, id(0), canned(answers).get);
+    expect(f).toMatchObject({ links: 8, cutOff: { lei: id(8), reason: "Fifty follows at most 8 parent links" } });
+  });
+
+  it("never puts a malformed parent id into a URL", async () => {
+    const ODD = "TESTODD0000000000007";
+    const { get, calls } = canned({
+      [`/lei-records/${ODD}`]: rec(ODD, "Test Odd SA", "FR"),
+      [`/lei-records/${ODD}/direct-parent-relationship`]: rel(ODD, "../../evil?x="),
+    });
+    const f = await ingestChain(db, ODD, get);
+    expect(f?.cutOff?.reason).toBe("GLEIF gave its parent in an unexpected form");
+    expect(calls.some((u) => u.includes("evil"))).toBe(false);
+  });
+
   it("returns null for an LEI GLEIF doesn't have", async () => {
     expect(await ingestChain(db, "TESTNONE000000000004", canned({}).get)).toBeNull();
   });

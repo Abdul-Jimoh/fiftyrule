@@ -160,7 +160,7 @@ export async function ingestChain(db: Db, lei: string, get: FetchJson = fetchJso
       break;
     }
     child = parent;
-    if (hop === MAX_HOPS - 1) out.cutOff = { lei: child, reason: `the chain goes on past ${MAX_HOPS} parent links` };
+    if (hop === MAX_HOPS - 1) out.cutOff = { lei: child, reason: `Fifty follows at most ${MAX_HOPS} parent links` };
   }
   return out;
 }
