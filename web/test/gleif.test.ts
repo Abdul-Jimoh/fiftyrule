@@ -80,6 +80,17 @@ describe("live GLEIF lookup", () => {
     expect(r.rules.every((x) => x.verdict === "cant_clear" && x.note.startsWith("Fifty has no ownership records"))).toBe(true);
   });
 
+  it("says where it stopped when a parent LEI has no current record", async () => {
+    const GONE = "TESTGONE000000000005", KID = "TESTKID0000000000006";
+    const { get } = canned({
+      [`/lei-records/${KID}`]: rec(KID, "Test Kid Ltd", "GB"),
+      [`/lei-records/${KID}/direct-parent-relationship`]: rel(KID, GONE),
+    });
+    const f = await ingestChain(db, KID, get);
+    expect(f).toMatchObject({ created: [`lei:${KID}`], links: 0, cutOff: { lei: KID } });
+    expect(f?.cutOff?.reason).toContain(GONE);
+  });
+
   it("returns null for an LEI GLEIF doesn't have", async () => {
     expect(await ingestChain(db, "TESTNONE000000000004", canned({}).get)).toBeNull();
   });

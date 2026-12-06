@@ -72,7 +72,7 @@ async function checkLive(d: Db, id: number, query: string, whatIf?: WhatIf): Pro
       if (f) {
         const r = check(d, lei);
         if (r.target) return { ...r, query, live: { searched: true, fetched: f.created.length, links: f.links,
-          stoppedAt: f.stoppedAt, noParent: f.noParent } };
+          stoppedAt: f.stoppedAt, noParent: f.noParent, cutOff: f.cutOff } };
       }
     }
     const seen = new Set(local.alternatives.map((c) => c.id));

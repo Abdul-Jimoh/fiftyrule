@@ -95,6 +95,7 @@ export interface Fetched {
   links: number;
   stoppedAt?: string; // the first company already in the store, if the chain reached one
   noParent?: { lei: string; reason: string }; // where the chain ended without a parent
+  cutOff?: { lei: string; reason: string }; // where Fifty stopped following a chain that goes on
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -131,10 +132,17 @@ export async function ingestChain(db: Db, lei: string, get: FetchJson = fetchJso
       out.noParent = { lei: child, reason: EXCEPTION_REASON[reason] ?? (reason ? reason.toLowerCase().replaceAll("_", " ") : "GLEIF reports no parent") };
       break;
     }
+    if (!LEI.test(parent)) {
+      out.cutOff = { lei: child, reason: "GLEIF gave its parent in an unexpected form" };
+      break;
+    }
     const known = have(parent);
     if (!known) {
       const p = await get(`${API}/lei-records/${parent}`);
-      if (!p?.data) break; // a retired or lapsed parent LEI with no current record
+      if (!p?.data) {
+        out.cutOff = { lei: child, reason: `its parent's LEI (${parent}) has no current GLEIF record` };
+        break;
+      }
       write(toRecord(p.data));
     }
     db.query(
@@ -152,6 +160,7 @@ export async function ingestChain(db: Db, lei: string, get: FetchJson = fetchJso
       break;
     }
     child = parent;
+    if (hop === MAX_HOPS - 1) out.cutOff = { lei: child, reason: `the chain goes on past ${MAX_HOPS} parent links` };
   }
   return out;
 }

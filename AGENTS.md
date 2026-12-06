@@ -62,7 +62,7 @@ npm run build      # static site in web/dist
 ```sh
 uv run pytest -q                       # 44 passed
 uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "22 of 22 cases pass."
-cd web && npm test                     # 589 passed: the browser engine matches the Python one, plus the GLEIF lookup
+cd web && npm test                     # 590 passed: the browser engine matches the Python one, plus the GLEIF lookup
 ```
 
 `uv run python -m fiftyrule.export_web` regenerates `web/test/fixtures/parity.json` after a change to the Python
@@ -80,10 +80,10 @@ engine or the data.
 | A 25-50% band from a name-matched listed owner can't be cleared | `uv run fifty check "Polyus Finance"` | `CAN'T CLEAR`, 0-50%, two settle facts |
 | GLEIF consolidation alone never decides a verdict | `uv run fifty check "Rosneft Deutschland GmbH"` | `CAN'T CLEAR`, 0-100%, GLEIF path |
 | An Entity List ownership chain is a BIS matter, labelled as suspended | `uv run fifty check "Ostra Precision"` (fictional) | BIS `RESTRICTED` 75-100% with the suspension note; OFAC `CLEAR` |
-| A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` | `no_exact_match` with candidates |
+| A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` (CLI; the explorer also searches GLEIF live, where SHELL PLC is an exact match) | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
-| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 589 passed: 584 parity checks (512 queries plus name keys and vectors) and 5 GLEIF lookup tests |
+| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 590 passed: 584 parity checks (512 queries plus name keys and vectors) and 6 GLEIF lookup tests |
 | A company outside the subset is looked up live in GLEIF, and its parent chain stops at the first company already loaded | `web/test/gleif.test.ts`; in the explorer, check "Apple Inc." | Tests pass; Apple Inc. shows "Can't clear" with "GLEIF reports no parent company: it is controlled by individuals" |
 | The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 449 companies loaded into Relate" |
 

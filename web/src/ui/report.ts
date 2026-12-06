@@ -109,6 +109,8 @@ export function updateVerdicts(root: HTMLElement, report: Report) {
     if (word.dataset.verdict !== r.verdict) {
       word.dataset.verdict = r.verdict;
       word.textContent = VERDICT_WORD[r.verdict];
+      word.removeAttribute("aria-label"); // set by focusIn for the split letters; plain text needs none
+      sec.setAttribute("aria-label", `${RULE_TITLE[r.rule]}: ${VERDICT_WORD[r.verdict]}`);
       if (!reduced) gsap.fromTo(word, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, clearProps: "filter" });
     }
     sec.querySelector(".verdict-sum")!.textContent = summary(r, name, report.live);
@@ -176,7 +178,7 @@ export function evidenceBlock(report: Report): Raw {
         <td class="wide" data-k="Company">${name(eid)}</td><td class="num" data-k="List">${l.list}</td>
         <td class="wide" data-k="Listed as">${l.name}</td><td class="sm" data-k="Programmes">${l.programs || "–"}</td>
         <td data-k="How it was matched">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
-        <td class="wide sm" data-k="Official source">${(l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}`;
+        <td class="wide sm" data-k="Official source">${l.fictional ? "None: fictional demo listing" : (l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id && !l.fictional ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}`;
 }
 
 export function targetHead(report: Report, ms: number): Raw {
@@ -234,7 +236,9 @@ export function liveBlock(report: Report): Raw {
     ? `The chain reaches ${name(live.stoppedAt)}, which is in the loaded data, so its list matches and its own owners count too.`
     : live.noParent
       ? `It ends at ${name(`lei:${live.noParent.lei}`)}: GLEIF reports no parent above it, because ${live.noParent.reason}.`
-      : "";
+      : live.cutOff
+        ? `Fifty stopped at ${name(`lei:${live.cutOff.lei}`)} because ${live.cutOff.reason}, so owners above it aren't counted.`
+        : "";
   return html`<div class="block live-block"><header><span class="label">(01) Where this came from</span><h3 class="headline">Looked up live</h3>
       <p>The company wasn't in the loaded data, so Fifty asked GLEIF's register and added what it found to Relate for this check.</p></header>
     <div><p class="notice">GLEIF returned ${live.fetched === 1 ? "1 company" : `${live.fetched} companies`} and ${live.links ? parents : "no parent links"}. ${end}</p>

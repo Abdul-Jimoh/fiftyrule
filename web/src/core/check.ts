@@ -72,6 +72,7 @@ export interface LiveInfo {
   links: number;
   stoppedAt?: string; // the first company in the chain that was already in the loaded data
   noParent?: { lei: string; reason: string };
+  cutOff?: { lei: string; reason: string };
   error?: string;
 }
 
