@@ -1,22 +1,77 @@
 # Fifty
 
-**The 50% rule, checked through every ownership chain.**
+**Name screening misses what owners hide. Fifty follows the ownership chain and adds it up.**
 
-> Status: in development for the Relate by Neo4j Hackathon. This README grows with the build.
+Fifty checks whether US sanctions (the OFAC 50 Percent Rule) or export controls (the BIS Affiliates Rule) restrict a
+company because of **who owns it**, and shows the chain of owners and the public record behind each link. It runs on
+[Relate](https://relatedb.ai): a single-file graph store for the command line and an AI-agent tool, and Relate WASM
+for the browser explorer.
+
 > Fifty is a research tool, not legal advice.
+
+## Try it
+
+**In one command** (Python 3.12 and [uv](https://docs.astral.sh/uv/); no account, key or network needed):
+
+```sh
+git clone https://github.com/Abdul-Jimoh/fiftyrule && cd fiftyrule
+uv sync
+uv run fifty check "Harbor Light Trading"
+```
+
+**The browser explorer** (Node 20 or later): `cd web && npm ci && npm run dev`, then open http://localhost:5173.
+Click any example under the search box, or type a real company such as `Apple Inc.` or `Polyus Finance`.
+
+| | |
+|---|---|
+| ![The explorer's home page: a search box and a live example check](docs/screenshots/home.png) | ![A result: OFAC restricted at 55%, BIS no listed owner found](docs/screenshots/result.png) |
+| ![The ownership chain from listed parties down to the company checked](docs/screenshots/chain.png) | ![What if: moving one stake shows whether the answer changes](docs/screenshots/what-if.png) |
+| ![Apple Inc., looked up live in GLEIF's register](docs/screenshots/live-gleif.png) | ![A real UK company on a phone: Can't clear, 0-50%](docs/screenshots/mobile.png) |
+
+Harbor Light Trading and Ostra Precision are **fictional** demo companies, labelled as such everywhere. Every other
+company and listing comes from public registers.
 
 ## The problem
 
-US sanctions and export rules can restrict a company because of **who owns it**, even if its own name is on no list.
+In 2018 the US Treasury fined Cobham Holdings $87,507. A former subsidiary had shipped radar components to Almaz
+Antey Telecommunications, a Russian company whose name was on no sanctions list. It was 51% owned by JSC Almaz-Antey,
+which was. Under OFAC's 50 Percent Rule, a company owned 50% or more by sanctioned parties is sanctioned too, so the
+shipments broke the rules. Cobham's screening software searched the company's name, didn't flag it, and the sales went
+through ([OFAC enforcement release, Nov 27, 2018](https://ofac.treasury.gov/recent-issues/20181127_33)).
 
-- **OFAC's 50 Percent Rule** (in force): an entity owned 50% or more, in total, by blocked persons is itself blocked.
-- **BIS's Affiliates Rule**: export restrictions on Entity List and Military End-User List parties also cover foreign
-  companies those parties own 50% or more. BIS published it on Sep 30, 2025 and then suspended it. The suspension now
-  ends on **January 10, 2027**.
+That's the gap Fifty fills. Every bank, exporter and marketplace screens names against the lists. But the rule is about
+ownership, and the restricted company's own name is often on no list at all. Finding it means following who owns whom,
+through holding companies and across countries, and adding up the shares held by listed parties. Two stakes of 30% and
+25% are each harmless alone and restricted together. Shares are often known only as a band, like "25% to 50%", so the
+honest answer is sometimes "the records can't say", and the useful next step is to name the one fact that would settle it.
 
-A name search can't find these companies: the subsidiary's name isn't on any list, so the check comes back clean.
-Finding them means following ownership chains and adding up the shares that listed parties hold. That's a graph
-problem, and Fifty solves it in a graph.
+From January 2027 the same test also applies to US export controls: the BIS Affiliates Rule extends the Entity List and
+the Military End-User List to companies those parties own 50% or more.
+
+## What Fifty tells you
+
+Type a company name, an LEI or a UK company number. For each rule, Fifty answers:
+
+- **Restricted:** listed parties own 50% or more, even using the lowest number in every band. Don't deal with them.
+- **Can't clear:** the total could fall on either side of 50%. Fifty names the fact that would decide it, such as
+  "the exact share Pearl Holdings holds", so you know what to ask the company.
+- **No listed owner found** (`clear` in the JSON): the total stays below 50% even using the highest number in every
+  band. That covers the owners the records publish, and nothing more: it isn't a guarantee.
+
+Each answer comes with the ownership paths, the share on every link, the record it came from (with a link to GLEIF or
+Companies House), and a what-if: if you learn the real figure, set it and see whether the answer changes. Fifty gives
+no verdict at all for a near match or an unknown name: a similar name is a different company until shown otherwise.
+
+**Who it's for:** compliance analysts, export managers, small exporters without a sanctions team, and AI agents that
+pay or onboard suppliers. Agents get the same check as an MCP tool, with a skill that says how to act on each answer
+(see [Agents](#agents)).
+
+## Use case: which relationships matter
+
+The graph connects **listed parties** (21,217 entries on the US Consolidated Screening List) to **companies** through
+two kinds of relationship. `LISTED_AS` says a company is a listed party, matched by LEI or UK company number, or by
+name and country (flagged for review). `OWNS` says one company holds a share of another, as a band, with its source
+record. Fifty's answer is the set of paths from listed parties down to the company you typed.
 
 ## The rules Fifty implements
 
@@ -64,16 +119,6 @@ Two parts of the BIS rule have no OFAC counterpart, and Fifty does not model the
 
 Fifty's *Can't clear* verdict is the point where that red flag applies.
 
-## Verdicts
-
-Ownership is often known only as a band (for example, "more than 25% up to 50%"). Fifty tracks a lower and an upper
-bound for every share, so it never invents a precise number:
-
-- **Restricted:** listed parties hold at least 50%, even using the lowest number in every band.
-- **Can't clear:** the total could fall on either side of 50%. Fifty names the stake whose exact value would settle it.
-- **No listed owner found** (`clear` in the JSON): the total stays below 50% even using the highest number in every
-  band. That covers the owners the records publish, and nothing more: it isn't a guarantee.
-
 ## Data and licences
 
 | Source | What Fifty uses | Licence |
@@ -99,6 +144,13 @@ resolve from the build machine and the raw snapshot is the primary source.
 use inside a compliance workflow without a paid licence.
 
 ## How Fifty uses Relate
+
+- **Mode:** single file, [`data/fifty.rl`](data/fifty.rl) (about 33.5 MB, committed). The browser explorer loads the
+  same data into an in-memory Relate WASM store.
+- **Why this mode:** a compliance answer has to be reproducible. One committed file pins the evidence, needs no
+  database service, opens read-only in process, and can be checked out at any commit.
+- **What the graph models:** listed parties, companies, ownership stakes as bands, list matches, and the same company
+  across two registers (details below).
 
 Fifty is built on [Relate](https://relatedb.ai) 1.5.0 (`relate-db` on PyPI, Apache-2.0) in **single-file mode**. The
 whole graph is one file, [`data/fifty.rl`](data/fifty.rl), committed to this repo. A clone carries the data with it,
@@ -135,7 +187,7 @@ commit. The store is rebuilt from the committed subset with `uv run python -m fi
 The answer *is* the connected context: a set of paths from listed parties to the company, with an evidence record on
 every edge. A name screen can't produce it, and neither can a vector search on its own.
 
-**Agents.** The MCP tool `check_counterparty` ([mcp_server.py](src/fiftyrule/mcp_server.py)) gives agents the
+<a id="agents"></a>**Agents.** The MCP tool `check_counterparty` ([mcp_server.py](src/fiftyrule/mcp_server.py)) gives agents the
 verdict, and [skills/check-counterparty/SKILL.md](skills/check-counterparty/SKILL.md) tells an agent when to call it
 and how to act on each verdict. Relate's own MCP server (`relate serve --mcp stdio --database data/fifty.rl
 --read-only`, from the separate `relate` CLI) can expose the same store for raw Cypher.
@@ -148,6 +200,64 @@ looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows it
 company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
 are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
 ([web/src/core/gleif.ts](web/src/core/gleif.ts)).
+
+## Setup and run
+
+Python 3.12 and [uv](https://docs.astral.sh/uv/):
+
+```sh
+uv sync
+uv run fifty check "Harbor Light Trading"            # fictional: Restricted at 55% under OFAC
+uv run fifty check "Persia International Bank"       # real: on the SDN list, owned by two SDN banks
+uv run fifty check "Polyus Finance"                  # real: a 25-50% band, so Can't clear
+uv run fifty check "Harbor Light Trading" --json     # the full report as JSON
+uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45
+uv run fifty-mcp                                     # the MCP server (stdio), tool check_counterparty
+```
+
+The browser explorer, with Node 20 or later:
+
+```sh
+cd web
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # static site in web/dist
+```
+
+Tests: `uv run pytest -q` (44 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
+`cd web && npm test` (592 tests, including 584 that compare the browser engine with the Python one).
+[AGENTS.md](AGENTS.md) maps every claim in this README to the command or test that shows it.
+
+## Where the data lives
+
+- [`data/fifty.rl`](data/fifty.rl): the Relate store. Open it with `relate.connect("data/fifty.rl")` in Python, or
+  `relate serve --mcp stdio --database data/fifty.rl --read-only` for raw Cypher.
+- [`data/subset/`](data/subset/): the same graph as JSONL, the store's only input.
+  `uv run python -m fiftyrule.build store` rebuilds the store from it, offline.
+- [`data/demo/`](data/demo/): the fictional listings and declarations, every row marked `fictional`.
+
+## Results
+
+**Evaluation: 22 of 22 cases pass** (`uv run python -m fiftyrule.evaluate`). Each case is built from the rule text,
+mostly OFAC FAQs 398–402: direct and aggregate stakes, chains with and without blocked intermediaries, bands that
+straddle 50%, cycles, GLEIF consolidation, cross-register matching, near names, same-name companies and the BIS lists.
+Each one runs end to end through its own temporary Relate store.
+
+**Speed:** a check takes about 200–300 ms in the browser. The explorer loads 21,217 listings and 449 companies into
+Relate in about 1.6 s. A live GLEIF lookup adds about 1–3 s.
+
+**Misses and limits, stated plainly:**
+- The committed data covers 449 companies: GLEIF parents and subsidiaries of listed companies, and UK ownership
+  records around listed owners. The explorer reaches any company with an LEI through GLEIF's live API, but GLEIF
+  records parent companies, not shareholders, so a GLEIF link can only ever give "Can't clear".
+- The UK register shows only holders above 25%. Several smaller listed holders could add up to 50% unseen.
+- 199 of the 389 list matches rest on name and country alone. They are flagged for review and can make a result
+  "Can't clear", never "Restricted".
+- "No listed owner found" covers the owners the records publish. A subsidiary of a company with unknown owners gets
+  it, even though its parent alone is "Can't clear".
+- Private individuals are never matched against the lists from ownership data: a name and a birth month can't safely
+  identify a person.
+- The BIS Affiliates Rule is suspended through January 10, 2027. BIS results are shown so exporters can prepare.
 
 ## Licence
 
