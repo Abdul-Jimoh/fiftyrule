@@ -1,11 +1,13 @@
-import "./styles.css";
 import { $, $$ } from "./ui/dom";
-import { focusIn, reveals, ScrollTrigger, startMotion } from "./ui/motion";
+import { focusIn, gsap, intro, reduced, reveals, ScrollTrigger, startMotion } from "./ui/motion";
 import { mountShell } from "./ui/shell";
 
 startMotion();
 mountShell("agents");
-focusIn($("#page-title"), 0.1);
+intro(() => {
+  focusIn($("#page-title"), 0.1);
+  if (!reduced) gsap.fromTo(".page-hero > .label", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.9, ease: "expo.out" });
+});
 
 $("#sample").textContent = JSON.stringify({
   verdict: "restricted",

@@ -1,11 +1,10 @@
-import "./styles.css";
 import type { Report } from "./core/check";
 import { fifty } from "./lib/fifty";
 import { $, html } from "./ui/dom";
 import { renderGraph, type GraphView } from "./ui/graph";
-import { focusIn, gsap, reduced, reveals, riseLines, scrollToEl, ScrollTrigger, startMotion } from "./ui/motion";
+import { focusIn, gsap, intro, lenis, reduced, reveals, riseLines, scrollToEl, ScrollTrigger, startMotion } from "./ui/motion";
 import {
-  candidates, evidenceBlock, fiftyLine, initLines, LEGEND, settleBlock, targetHead, updateVerdicts,
+  candidates, evidenceBlock, fiftyLine, initLines, LEGEND, liveBlock, settleBlock, targetHead, updateVerdicts,
   verdictBlocks, VERDICT_WORD,
 } from "./ui/report";
 import { mountShell } from "./ui/shell";
@@ -23,41 +22,48 @@ const EXAMPLES = [
 ];
 
 // ---------- hero ----------
+const home = $("#home");
 const h1 = $("#hero-title");
-riseLines(h1, 0.15);
-gsap.from(".hero-top, .search, .try, .specimen", { opacity: 0, y: reduced ? 0 : 16, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.55 });
+intro(() => {
+  riseLines(h1, 0.1);
+  if (!reduced) gsap.fromTo(".hero-top, .hero-lede, .search, .try, .specimen", { opacity: 0, y: 16 },
+    { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay: 0.45 });
+  if (!reduced) gsap.delayedCall(3.2, roll);
+});
 
 const WORDS = ["supplier", "customer", "shipper", "bank", "buyer", "lender"];
 // The word rolls like a cube: the face leaves upward while the next rises from below, and the width eases between the
-// two words so the question mark glides instead of jumping.
+// two words so the question mark glides instead of jumping. The loop runs on GSAP's ticker, which stops in a hidden
+// tab, so swaps can never pile up; it also rests while the result view is open.
 const roller = $(".roller");
+let wordIndex = 0;
 if (reduced) $(".w.cycle-w").classList.add("risen");
-else {
-  let i = 0;
-  const swap = () => {
-    const cur = roller.querySelector<HTMLElement>(".face:not(.next)")!;
-    i = (i + 1) % WORDS.length;
-    const next = document.createElement("span");
-    next.className = "face next";
-    next.textContent = WORDS[i];
-    roller.appendChild(next);
-    const h = cur.offsetHeight;
-    const origin = `50% 50% ${-h / 2}px`;
-    gsap.set(roller, { width: cur.offsetWidth });
-    gsap.timeline({
-      defaults: { duration: 1.05, ease: "power4.inOut" },
-      onComplete: () => {
-        cur.remove();
-        next.classList.remove("next");
-        gsap.set(roller, { clearProps: "width" });
-        gsap.set(next, { clearProps: "transform,opacity" });
-      },
-    })
-      .to(roller, { width: next.offsetWidth }, 0)
-      .fromTo(cur, { rotationX: 0, opacity: 1, transformOrigin: origin }, { rotationX: 90, opacity: 0.1 }, 0)
-      .fromTo(next, { rotationX: -90, opacity: 0.1, transformOrigin: origin }, { rotationX: 0, opacity: 1 }, 0);
-  };
-  setInterval(() => document.visibilityState === "visible" && swap(), 3000);
+function roll() {
+  if (home.hidden) return void gsap.delayedCall(1, roll);
+  const faces = [...roller.querySelectorAll<HTMLElement>(".face")];
+  faces.slice(1).forEach((f) => f.remove());
+  const cur = faces[0];
+  gsap.set(cur, { clearProps: "transform,opacity" });
+  wordIndex = (wordIndex + 1) % WORDS.length;
+  const next = document.createElement("span");
+  next.className = "face next";
+  next.textContent = WORDS[wordIndex];
+  roller.appendChild(next);
+  const origin = `50% 50% ${-cur.offsetHeight / 2}px`;
+  gsap.set(roller, { width: cur.offsetWidth });
+  gsap.timeline({
+    defaults: { duration: 1.05, ease: "power4.inOut" },
+    onComplete: () => {
+      cur.remove();
+      next.classList.remove("next");
+      gsap.set(roller, { clearProps: "width" });
+      gsap.set(next, { clearProps: "transform,opacity" });
+      gsap.delayedCall(2.4, roll);
+    },
+  })
+    .to(roller, { width: next.offsetWidth }, 0)
+    .fromTo(cur, { rotationX: 0, opacity: 1, transformOrigin: origin }, { rotationX: 90, opacity: 0 }, 0)
+    .fromTo(next, { rotationX: -90, opacity: 0, transformOrigin: origin }, { rotationX: 0, opacity: 1 }, 0);
 }
 
 // ---------- store status ----------
@@ -208,38 +214,96 @@ document.addEventListener("click", (e) => {
   }
 }
 
-// ---------- checks ----------
-const results = $("#results");
+// ---------- checks: a result opens in its own view, with its own URL (?q=), on the same tab ----------
+// A separate page would reload Relate and the lists (a few seconds); a view keeps the loaded store and still behaves
+// like a page: its own address, the back button, and a scroll that starts at the top.
+const view = $("#results");
+const results = $("#result");
 const form = $<HTMLFormElement>("#search");
 const input = $<HTMLInputElement>("#q");
+const form2 = $<HTMLFormElement>("#search2");
+const input2 = $<HTMLInputElement>("#q2");
 let graph: GraphView | null = null;
 let current: { base: Report; query: string } | null = null;
 let seq = 0;
 
-form.addEventListener("submit", (e) => {
+for (const [f, i] of [[form, input], [form2, input2]] as const)
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = i.value.trim();
+    if (q) run(q);
+    i.blur();
+  });
+
+function toTop() {
+  const l = lenis();
+  if (l) l.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo(0, 0);
+}
+
+/** Switches between the home page and the result view, like a page change. */
+function show(which: "home" | "result", then?: () => void) {
+  const from = which === "home" ? view : home;
+  const to = which === "home" ? home : view;
+  if (from.hidden && !to.hidden) return then?.();
+  const swap = () => {
+    from.hidden = true;
+    to.hidden = false;
+    toTop();
+    ScrollTrigger.refresh();
+    then?.();
+    if (!reduced) gsap.fromTo(to, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", clearProps: "transform,opacity" });
+  };
+  if (reduced || from.hidden) return swap();
+  gsap.to(from, { opacity: 0, y: -10, duration: 0.28, ease: "power2.in", onComplete: () => {
+    gsap.set(from, { clearProps: "opacity,transform" });
+    swap();
+  } });
+}
+
+function goHome(push = true, hash = "") {
+  seq++;
+  if (push) history.pushState({}, "", `${location.pathname}${hash}`);
+  show("home", () => {
+    if (hash) {
+      const el = document.querySelector<HTMLElement>(hash);
+      if (el) requestAnimationFrame(() => scrollToEl(el));
+    }
+  });
+}
+
+// Links back to this page (the brand, "Check", "Examples") leave the result view without reloading Relate.
+document.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname || url.search || view.hidden) return;
   e.preventDefault();
-  const q = input.value.trim();
-  if (q) run(q);
-});
+  e.stopPropagation();
+  goHome(true, url.hash);
+}, true);
 
 async function run(query: string, push = true) {
   const my = ++seq;
-  input.value = query;
-  if (push) history.pushState({ q: query }, "", `?q=${encodeURIComponent(query)}`);
-  results.hidden = false;
-  if (fifty().state.stage !== "ready") {
-    results.innerHTML = html`<div class="result-head"><div><span class="label">Result for “${query}”</span>
-      <h2 class="headline">Loading the lists first…</h2></div></div>`.html;
-  }
-  scrollToEl(results);
+  input2.value = query;
+  if (push) history.pushState({ q: query }, "", `${location.pathname}?q=${encodeURIComponent(query)}`);
+  document.title = `${query} · Fifty`;
+  const wait = (text: string) => html`<div class="result-head result-wait"><div><span class="label">Result for “${query}”</span>
+      <h2 class="headline" id="result-title">Checking…</h2>
+      <p class="label result-note" id="result-note">${text}</p>
+      <span class="sk-line" style="width:min(520px,80%)"></span><span class="sk-line" style="width:min(380px,60%)"></span></div></div>`.html;
+  results.innerHTML = wait(fifty().state.stage === "ready" ? "Searching the loaded data…" : "Loading the lists into Relate first…");
+  show("result");
   try {
-    const { report, ms } = await fifty().check(query);
+    const { report, ms } = await fifty().check(query, undefined, (text) => {
+      if (my === seq) $("#result-note", results)?.replaceChildren(text);
+    });
     if (my !== seq) return;
     render(report, ms);
   } catch (err) {
     if (my !== seq) return;
     results.innerHTML = html`<div class="result-head"><div><span class="label">Result for “${query}”</span>
-      <h2 class="headline">Something went wrong</h2><p class="notice">${(err as Error).message}</p></div></div>`.html;
+      <h2 class="headline" id="result-title">Something went wrong</h2><p class="notice">${(err as Error).message}</p></div></div>`.html;
   }
 }
 
@@ -254,15 +318,18 @@ function render(report: Report, ms: number) {
   }
   current = { base: report, query: report.query };
   const direct = report.edges.filter((e) => e.owned === report.target!.id);
+  let n = report.live?.fetched ? 1 : 0; // the live block, when there is one, is (01)
+  const no = () => `(${String(++n).padStart(2, "0")})`;
   results.innerHTML = html`
     ${targetHead(report, ms)}
     ${verdictBlocks(report)}
-    <div class="block"><header><span class="label">(02) Who owns it</span><h3 class="headline">The ownership chain</h3>
+    ${liveBlock(report)}
+    <div class="block"><header><span class="label">${no()} Who owns it</span><h3 class="headline">The ownership chain</h3>
       <p>Listed parties at the top, ${report.target.name} at the bottom. Each link carries its share and the record it comes from.</p></header>
       <div id="graph-host">${report.edges.length ? "" : html`<p class="notice">${report.target.kind === "listing"
         ? "This is a listed party itself. Fifty has no ownership records for it; its own listing is the answer."
         : "Fifty has no ownership records for this company. Without them it can't be cleared."}</p>`}</div></div>
-    ${direct.length ? html`<div class="block" id="whatif"><header><span class="label">(03) What if</span><h3 class="headline">Try a different share</h3>
+    ${direct.length ? html`<div class="block" id="whatif"><header><span class="label">${no()} What if</span><h3 class="headline">Try a different share</h3>
       <p>Drag a stake to see how the verdict would change. Nothing is saved; the records stay as they are.</p></header>
       <div><p class="whatif-q" id="whatif-q">Move a stake to ask “what if”.</p>
         ${direct.map((e) => html`<div class="stake" data-owner="${e.owner}" data-lo="${e.min_pct}" data-hi="${e.max_pct}">
@@ -272,15 +339,15 @@ function render(report: Report, ms: number) {
             <input type="range" min="0" max="100" step="1" value="${e.max_pct}" aria-label="${`Highest share held by ${report.entities[e.owner]?.name ?? e.owner}`}" data-end="hi" /></div>
           <div class="stake-val"></div></div>`)}
         <div class="whatif-actions"><button class="pill light" type="button" id="whatif-reset">Back to the records</button></div></div></div>` : ""}
-    <div class="block"><header><span class="label">(${direct.length ? "04" : "03"}) What would settle it</span><h3 class="headline">Facts that decide it</h3>
+    <div class="block"><header><span class="label">${no()} What would settle it</span><h3 class="headline">Facts that decide it</h3>
       <p>If the verdict is “Can't clear”, these are the facts that would turn it into a firm answer.</p></header>
       <div id="settle">${settleBlock(report)}</div></div>
-    <div class="block"><header><span class="label">(${direct.length ? "05" : "04"}) Evidence</span><h3 class="headline">Every record behind it</h3>
+    <div class="block"><header><span class="label">${no()} Evidence</span><h3 class="headline">Every record behind it</h3>
       <p>${report.disclaimer}</p></header><div id="evidence">${evidenceBlock(report)}</div></div>
     <p style="padding-bottom:24px"><button class="pill light" type="button" id="again">Check another company</button></p>`.html;
   $("#again", results).addEventListener("click", () => {
     scrollToEl(document.body);
-    setTimeout(() => input.focus({ preventScroll: true }), 700);
+    setTimeout(() => input2.focus({ preventScroll: true }), 700);
   });
 
   results.querySelectorAll(".verdict-word").forEach((w, i) => focusIn(w as HTMLElement, 0.15 + i * 0.12));
@@ -368,8 +435,8 @@ window.addEventListener("popstate", () => {
   const q = new URLSearchParams(location.search).get("q");
   if (q) run(q, false);
   else {
-    results.hidden = true;
-    results.innerHTML = "";
+    document.title = "Fifty: who really owns your supplier?";
+    goHome(false, location.hash);
   }
 });
 const initial = new URLSearchParams(location.search).get("q");

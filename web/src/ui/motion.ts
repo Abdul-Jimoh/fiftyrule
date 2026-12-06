@@ -10,7 +10,14 @@ export const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let instance: Lenis | null = null;
 export const lenis = () => instance;
 
+declare global {
+  interface Window {
+    __fiftyBooted?: boolean;
+  }
+}
+
 export function startMotion() {
+  window.__fiftyBooted = true;
   if (reduced) return;
   document.documentElement.classList.add("js-motion");
   instance = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1 });
@@ -54,7 +61,7 @@ export function reveals(root: ParentNode = document) {
 export function riseLines(el: HTMLElement, delay = 0) {
   if (reduced) return;
   const inner = el.querySelectorAll<HTMLElement>(".w > span");
-  gsap.fromTo(inner, { yPercent: 110 }, {
+  gsap.fromTo(inner, { yPercent: 135 }, {
     yPercent: 0, duration: 1.3, ease: "expo.out", stagger: 0.09, delay,
     // once in place, stop clipping so nothing (descenders, the rolling word) is cut
     onComplete: () => el.querySelectorAll(".w").forEach((w) => w.classList.add("risen")),
@@ -70,6 +77,19 @@ export function focusIn(el: HTMLElement, delay = 0) {
   gsap.fromTo(el.querySelectorAll(".ch"), { opacity: 0, filter: "blur(14px)", yPercent: 18 },
     { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.035, delay,
       clearProps: "filter" });
+}
+
+/**
+ * Runs a page's intro once the fonts are in (or after 1.5 s), then lifts the boot curtain set by the inline script
+ * in the page head. `fn` sets its own start states first, so the first visible frame is already the designed one.
+ */
+export function intro(fn: () => void) {
+  const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
+  return fonts.then(() => {
+    fn();
+    if (!reduced) gsap.fromTo(".nav", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" });
+    document.documentElement.classList.remove("booting");
+  });
 }
 
 export { gsap, ScrollTrigger };

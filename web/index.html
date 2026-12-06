@@ -7,9 +7,22 @@
     <meta name="description" content="Fifty checks whether a company is restricted because of who owns it, under the OFAC 50 Percent Rule and the BIS Affiliates Rule. It runs in your browser on Relate." />
     <meta name="theme-color" content="#ecebe6" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c8371f'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script>
+      // Hide the intro until fonts are in, so the first frame is the designed one (no flash, no reflow).
+      // If the app script never starts, show everything after 4 s.
+      (function (d) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        d.classList.add("js-motion", "booting");
+        setTimeout(function () { if (!window.__fiftyBooted) d.classList.remove("js-motion", "booting"); }, 4000);
+      })(document.documentElement);
+    </script>
   </head>
   <body>
     <main id="main">
+      <div id="home">
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-top label">
           <span>OFAC 50 Percent Rule · BIS Affiliates Rule</span>
@@ -42,9 +55,13 @@
         </div>
         <aside class="specimen" id="specimen" aria-label="A live check of a fictional company">
           <div class="sp-head"><span class="label">Checked live, in this tab</span><span class="tag fictional">Fictional example</span></div>
-          <div class="sp-graph" id="sp-graph"><p class="sp-wait label">Building the graph in Relate…</p></div>
+          <div class="sp-graph" id="sp-graph"><div class="sk" aria-hidden="true">
+            <div class="sk-row"><i style="width:38%"></i></div>
+            <div class="sk-row"><i style="width:36%"></i><i style="width:31%"></i><i style="width:24%"></i></div>
+            <div class="sk-row"><i style="width:34%" class="dark"></i></div>
+          </div><p class="sp-wait label">Building the graph in Relate…</p></div>
           <div class="sp-foot">
-            <div><span class="label">OFAC 50 Percent Rule</span><div class="sp-verdict display" id="sp-verdict">&nbsp;</div></div>
+            <div><span class="label">OFAC 50 Percent Rule</span><div class="sp-verdict display" id="sp-verdict"><span class="sk-word" aria-hidden="true"></span></div></div>
             <div class="readout" id="sp-read"></div>
           </div>
           <div id="sp-line"></div>
@@ -52,8 +69,6 @@
         </aside>
         </div>
       </section>
-
-      <section class="results wrap" id="results" hidden aria-live="polite"></section>
 
       <div class="wrap">
         <div class="cols" data-reveal>
@@ -111,6 +126,21 @@
           <li data-reveal="0.24"><span class="index">(4–4)</span><h3>Draw the fifty line</h3>
             <p>The 50% rule runs twice: with the lowest figure in every share band, then the highest. The truth sits between the two.</p></li>
         </ol>
+      </section>
+      </div>
+
+      <section class="result-view" id="results" hidden aria-labelledby="result-title">
+        <div class="rv-bar wrap">
+          <a class="rv-back" href="./" id="rv-back" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8"/></svg><span>Home</span></a>
+          <form class="search compact" id="search2" role="search" autocomplete="off">
+            <label class="search-box" for="q2">
+              <span class="sr-only">Check another company</span>
+              <input id="q2" name="q" type="search" placeholder="Check another company" enterkeyhint="search" spellcheck="false" />
+              <button class="pill search-go" type="submit" aria-label="Check"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            </label>
+          </form>
+        </div>
+        <div class="results wrap" id="result" aria-live="polite"></div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

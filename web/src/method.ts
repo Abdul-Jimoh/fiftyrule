@@ -1,14 +1,16 @@
-import "./styles.css";
 import evaluation from "./content/evaluation.json";
 import stats from "./content/stats.json";
 import { $, $$, html } from "./ui/dom";
-import { focusIn, reveals, ScrollTrigger, startMotion } from "./ui/motion";
+import { focusIn, gsap, intro, reduced, reveals, ScrollTrigger, startMotion } from "./ui/motion";
 import { fiftyLine, initLines, VERDICT_WORD } from "./ui/report";
 import { mountShell } from "./ui/shell";
 
 startMotion();
 mountShell("method");
-focusIn($("#page-title"), 0.1);
+intro(() => {
+  focusIn($("#page-title"), 0.1);
+  if (!reduced) gsap.fromTo(".page-hero > .label", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.9, ease: "expo.out" });
+});
 
 $("#trio").innerHTML = [
   { v: "restricted", lo: 55, hi: 60, t: "Both runs reach 50%", d: "Even the lowest figures add up to 50% or more." },

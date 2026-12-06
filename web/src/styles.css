@@ -363,7 +363,8 @@ input {
   gap: 10px;
 }
 .sp-graph {
-  min-height: 300px;
+  /* the rendered graph's height, reserved so nothing moves when it arrives */
+  min-height: 344px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -713,9 +714,144 @@ input {
   visibility: hidden;
 }
 
+/* ---------- boot: nothing animated shows until fonts are in and the intro starts ---------- */
+.booting .hero-top,
+.booting .hero-lede,
+.booting .search,
+.booting .try,
+.booting .specimen,
+.booting .page-hero > *,
+.booting .nav {
+  opacity: 0;
+}
+.booting .hero h1 {
+  opacity: 0;
+}
+.js-motion [data-reveal] {
+  opacity: 0;
+}
+
+/* ---------- skeletons, while Relate loads ---------- */
+@keyframes sheen {
+  from { background-position: 120% 0; }
+  to { background-position: -20% 0; }
+}
+.sk {
+  display: flex;
+  flex-direction: column;
+  gap: 58px;
+  padding-block: 8px;
+}
+.sk-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.sk i,
+.sk-word,
+.sk-line {
+  display: block;
+  height: 46px;
+  border-radius: 9px;
+  background: linear-gradient(100deg, rgba(19, 19, 18, 0.05) 30%, rgba(19, 19, 18, 0.1) 50%, rgba(19, 19, 18, 0.05) 70%)
+    0 0 / 300% 100%;
+  animation: sheen 1.6s linear infinite;
+}
+.sk i.dark {
+  background-color: rgba(19, 19, 18, 0.14);
+}
+.sk-word {
+  display: inline-block;
+  width: 5.2em;
+  height: 0.8em;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.sp-graph {
+  position: relative;
+}
+#sp-line {
+  min-height: 60px;
+}
+.sp-verdict {
+  line-height: 0.86;
+  min-height: 0.86em;
+}
+.sp-graph .sp-wait {
+  position: absolute;
+  inset: auto 0 -6px;
+}
+
+/* ---------- the result view: its own page, on the same tab (Relate stays loaded) ---------- */
+#home[hidden],
+.result-view[hidden] {
+  display: none;
+}
+.result-view {
+  padding-top: var(--nav-h);
+  min-height: 100svh;
+}
+.rv-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.rv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease);
+}
+.rv-back svg {
+  width: 20px;
+  transition: transform 0.4s var(--ease);
+}
+.rv-back:hover {
+  color: var(--ink);
+}
+.rv-back:hover svg {
+  transform: translateX(-3px);
+}
+.search.compact {
+  margin-left: auto;
+  width: min(100%, 520px);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.search.compact .search-box {
+  height: 52px;
+  padding: 5px 5px 5px 22px;
+}
+.search.compact input {
+  font-size: 16px;
+}
+.search.compact .search-go {
+  height: 42px;
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+.result-wait .sk-line {
+  height: 14px;
+  margin-top: 12px;
+}
+.result-note {
+  margin-top: 18px;
+  min-height: 1.5em;
+}
+.live-block .notice + .notice {
+  margin-top: 12px;
+}
+
 /* ---------- results ---------- */
 .results {
-  border-top: 1px solid var(--line);
   scroll-margin-top: var(--nav-h);
 }
 .results[hidden] {
@@ -1763,6 +1899,9 @@ pre.code {
   .specimen .graph-layer.many .node {
     flex: 1 1 0;
   }
+  .sp-graph {
+    min-height: 356px;
+  }
   .specimen .node-name {
     font-size: 12px;
     overflow-wrap: normal;
@@ -1856,6 +1995,15 @@ pre.code {
   .examples-count {
     display: none;
   }
+  .rv-bar {
+    gap: 12px;
+  }
+  .search.compact {
+    flex: 1 1 0;
+  }
+  .verdict-top {
+    flex-wrap: wrap;
+  }
   .hero-lede {
     margin-top: -12px;
   }
@@ -1871,6 +2019,12 @@ pre.code {
   }
   .footer-top {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .rv-back span {
+    display: none;
   }
 }
 
