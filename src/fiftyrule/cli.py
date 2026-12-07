@@ -56,6 +56,10 @@ def render(rep: Report) -> str:
     lines = [f"{t.name}" + (f"  [{t.jurisdiction}]" if t.jurisdiction else "") +
              ("  (FICTIONAL demo entity)" if t.fictional else ""),
              f"Verdict: {LABEL[rep.verdict]}", ""]
+    old = [e for e in rep.edges if e.period]
+    if old:
+        lines[2:2] = [f"HISTORICAL RECORD: {e.source} describes ownership in {e.period}. Check who owns it today."
+                      for e in old]
     if rep.what_if:
         lines[1:1] = [f"HYPOTHETICAL: {rep.what_if} This uses the share you gave, not the records."]
     for r in rep.rules:

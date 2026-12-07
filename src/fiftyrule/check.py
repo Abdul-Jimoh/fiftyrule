@@ -40,6 +40,7 @@ class Edge:
     basis: str
     record_id: str
     as_of: str
+    period: str = ""  # set when the record describes ownership at a past time ("2014-2015"): a historical record
 
 
 @dataclass
@@ -145,10 +146,11 @@ def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tupl
         rows = conn.execute(
             "MATCH (o:Entity)-[r:OWNS]->(x:Entity) WHERE x.id IN $ids "
             "RETURN o.id AS owner, x.id AS owned, r.min_pct AS lo, r.max_pct AS hi, r.source AS source, "
-            "r.basis AS basis, r.record_id AS rid, r.as_of AS as_of", {"ids": frontier}).fetchall()
+            "r.basis AS basis, r.record_id AS rid, r.as_of AS as_of, r.period AS period", {"ids": frontier}).fetchall()
         nxt = []
         for r in rows:
-            edges.append(Edge(r["owner"], r["owned"], r["lo"], r["hi"], r["source"], r["basis"], r["rid"], r["as_of"] or ""))
+            edges.append(Edge(r["owner"], r["owned"], r["lo"], r["hi"], r["source"], r["basis"], r["rid"], r["as_of"] or "",
+                              r["period"] or ""))
             if r["owner"] not in seen:
                 seen.add(r["owner"])
                 nxt.append(r["owner"])

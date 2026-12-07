@@ -33,6 +33,8 @@ export interface Edge {
   basis: string;
   record_id: string;
   as_of: string;
+  /** Set when the record describes ownership at a past time ("2014-2015"): a historical record. */
+  period: string;
 }
 
 export interface Listing {
@@ -173,9 +175,9 @@ function upstream(db: Db, target: string) {
     for (const r of db.query(
       "MATCH (o:Entity)-[r:OWNS]->(x:Entity) WHERE x.id IN $ids " +
         "RETURN o.id AS owner, x.id AS owned, r.min_pct AS lo, r.max_pct AS hi, r.source AS source, " +
-        "r.basis AS basis, r.record_id AS rid, r.as_of AS as_of", { ids: frontier })) {
+        "r.basis AS basis, r.record_id AS rid, r.as_of AS as_of, r.period AS period", { ids: frontier })) {
       edges.push({ owner: r.owner, owned: r.owned, min_pct: r.lo, max_pct: r.hi, source: r.source, basis: r.basis,
-        record_id: r.rid, as_of: r.as_of ?? "" });
+        record_id: r.rid, as_of: r.as_of ?? "", period: r.period ?? "" });
       if (!seen.has(r.owner)) {
         seen.add(r.owner);
         nxt.push(r.owner);
@@ -351,7 +353,7 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
     stakes = [...stakes.filter((s) => !hit.includes(s)), stake(hit[0].owner, root, lo, hi, "what-if", "")];
     rawEdges = rawEdges.filter((e) => !(uf.find(e.owner) === hit[0].owner && uf.find(e.owned) === root));
     rawEdges.push({ owner: hit[0].owner, owned: target.id, min_pct: lo, max_pct: hi, source: "what-if",
-      basis: "hypothetical", record_id: "", as_of: "" });
+      basis: "hypothetical", record_id: "", as_of: "", period: "" });
     whatIfText = `What if ${entities[hit[0].owner]?.name ?? who} held ${fmt(lo)}-${fmt(hi)}% of ${target.name}?`;
   }
 

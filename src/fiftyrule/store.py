@@ -28,7 +28,7 @@ WRITES = {
                     CREATE (e)-[:LISTED_AS {method: r.method, review: r.review}]->(l)""",
     "owns": """UNWIND $rows AS r MATCH (a:Entity {id: r.owner}), (b:Entity {id: r.owned})
                CREATE (a)-[:OWNS {min_pct: r.min_pct, max_pct: r.max_pct, source: r.source, basis: r.basis,
-                                  record_id: r.record_id, as_of: r.as_of}]->(b)""",
+                                  record_id: r.record_id, as_of: r.as_of, period: r.period}]->(b)""",
     "same_as": """UNWIND $rows AS r MATCH (a:Entity {id: r.a}), (b:Entity {id: r.b})
                   CREATE (a)-[:SAME_AS {method: r.method, score: r.score}]->(b)""",
     "sources": "UNWIND $rows AS r CREATE (s:Source {name: r.name, as_of: r.as_of, url: r.url})",

@@ -14,7 +14,7 @@ startMotion();
 mountShell("check");
 
 const EXAMPLES = [
-  { q: "Almaz Antey Telecommunications", real: true, shows: "On no list itself, but 51% owned by a sanctioned Russian defence group, as OFAC stated when it fined a US exporter in 2018." },
+  { q: "Almaz Antey Telecommunications", real: true, shows: "On no list itself, but 51% owned by a sanctioned Russian defence group in 2014–15, as OFAC stated when it fined a US exporter in 2018." },
   { q: "Harbor Light Trading", real: false, shows: "Two listed owners: 30% directly and 25% through a holding company. Neither reaches 50% alone; together they hold 55%." },
   { q: "Polyus Finance", real: true, shows: "The UK register gives its owner's share only as a 25–50% band. That can't decide a 50% rule, so Fifty says what would." },
   { q: "Rosneft Deutschland GmbH", real: true, shows: "GLEIF says Rosneft consolidates it in its accounts. Consolidation shows control, not ownership, so the share stays open." },

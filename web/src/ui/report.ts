@@ -51,7 +51,10 @@ export function initLines(root: ParentNode, animate: boolean, from0 = true) {
   });
 }
 
-export function summary(r: RuleResult, name: string, live?: Report["live"]): string {
+/** Ownership records that describe a past time ("2014-2015"), such as an enforcement notice. */
+export const historical = (report: Report) => report.edges.filter((e) => e.period);
+
+export function summary(r: RuleResult, name: string, live?: Report["live"], edges: Report["edges"] = []): string {
   if (r.listed) return `${name} is on the list itself.`;
   if (r.verdict === "name_match")
     return "The name you typed is on this rule's lists, but a name alone doesn't show it's the same company. Compare the country, address and registration number with the list entry before you deal with it.";
@@ -59,6 +62,9 @@ export function summary(r: RuleResult, name: string, live?: Report["live"]): str
     return live?.noParent
       ? `GLEIF reports no parent company: ${live.noParent.reason}. GLEIF doesn't record shareholders, so who owns it is still open, and no records is not a clearance.`
       : "Fifty has no ownership records for it, and no records is not a clearance.";
+  const old = edges.find((e) => e.period);
+  if (r.verdict === "restricted" && old)
+    return `${old.source} states that listed parties owned ${fmt(r.lo)}% of it in ${old.period.replace("-", "–")}. That is a historical record: at 50% or more it counted as listed then. Check who owns it today.`;
   if (r.verdict === "restricted")
     return r.lo === r.hi
       ? `Listed parties own ${fmt(r.lo)}% of it. At 50% or more, it counts as listed.`
@@ -95,7 +101,7 @@ export function verdictBlocks(report: Report): Raw {
         <span class="tag${r.rule === "BIS" && !r.listed ? " warn" : ""}">${r.listed ? "In force" : RULE_STATUS[r.rule]}</span></div>
       <p class="verdict-what">${RULE_WHAT[r.rule]}</p>
       <h3 class="verdict-word display" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</h3>
-      <p class="verdict-sum">${summary(r, name, report.live)}</p>
+      <p class="verdict-sum">${summary(r, name, report.live, report.edges)}</p>
       <div><div class="readout">${readout(r)}</div>
         <span class="label">${r.listed ? "Listed under its own name" : r.verdict === "name_match" ? "Not confirmed as the same company" : "Share held by listed parties"}</span></div>
       ${r.listed || r.verdict === "name_match" ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
@@ -118,7 +124,7 @@ export function updateVerdicts(root: HTMLElement, report: Report) {
       sec.setAttribute("aria-label", `${RULE_TITLE[r.rule]}: ${VERDICT_WORD[r.verdict]}`);
       if (!reduced) gsap.fromTo(word, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, clearProps: "filter" });
     }
-    sec.querySelector(".verdict-sum")!.textContent = summary(r, name, report.live);
+    sec.querySelector(".verdict-sum")!.textContent = summary(r, name, report.live, report.edges);
     sec.querySelector(".readout")!.textContent = readout(r);
     const line = sec.querySelector<HTMLElement>(".fl");
     if (line) setLine(line, r.lo, r.hi, r.verdict, true);
@@ -211,6 +217,7 @@ export function targetHead(report: Report, ms: number): Raw {
         ${lists ? html`<span class="tag">Lists of ${day(lists.as_of)}</span>` : ""}
         <span class="tag">Checked in ${ms} ms</span>
       </div></div>
+        ${historical(report).length ? html`<span class="tag warn">Historical record</span>` : ""}
   </div>`;
 }
 

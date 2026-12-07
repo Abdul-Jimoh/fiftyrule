@@ -80,3 +80,9 @@ def test_a_company_name_with_another_legal_form_is_no_exact_match(conn):
                                    "Almaz Antey Telecommunications OOO"])
 def test_another_spelling_of_the_same_legal_form_still_matches(conn, query):
     assert check(conn, query).verdict == "restricted"
+
+
+def test_the_cobham_record_is_marked_historical(conn):
+    rep = check(conn, "Almaz Antey Telecommunications")
+    assert [e.period for e in rep.edges] == ["2014-2015"]
+    assert all(e.period == "" for e in check(conn, "Polyus Finance").edges)

@@ -208,7 +208,7 @@ def add_records(s: Subset) -> None:
                                     "review": False})
             s.owns.append({"owner": ids["owner"], "owned": ids["owned"], "min_pct": float(row["min_pct"]),
                            "max_pct": float(row["max_pct"]), "source": row["source"], "basis": row["basis"],
-                           "record_id": row["source_url"], "as_of": row["as_of"]})
+                           "record_id": row["source_url"], "as_of": row["as_of"], "period": row["period"]})
 
 
 def write_sources(out: Path) -> None:
