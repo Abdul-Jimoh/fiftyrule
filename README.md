@@ -11,6 +11,10 @@ for the browser explorer.
 
 ## Try it
 
+**In your browser, nothing to install:** [fiftyrule.vercel.app](https://fiftyrule.vercel.app). Click an example under
+the search box, or type a real company such as `Apple Inc.` or `Polyus Finance`. Checks run in the tab on Relate WASM;
+only a name that isn't in the loaded data is sent to GLEIF's public API to look it up.
+
 **In one command** (Python 3.12 and [uv](https://docs.astral.sh/uv/); no account, key or network needed):
 
 ```sh
@@ -19,8 +23,7 @@ uv sync
 uv run fifty check "Harbor Light Trading"
 ```
 
-**The browser explorer** (Node 20 or later): `cd web && npm ci && npm run dev`, then open http://localhost:5173.
-Click any example under the search box, or type a real company such as `Apple Inc.` or `Polyus Finance`.
+**The explorer locally** (Node 20 or later): `cd web && npm ci && npm run dev`, then open http://localhost:5173.
 
 | | |
 |---|---|

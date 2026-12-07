@@ -124,7 +124,8 @@ companies: Harbor Light Trading, Pearl Holdings, Lantern Family Office, Quillfie
   Identifications (SSI) list, whose 50% rule restricts only certain dealings (relevant for companies such as Gazprom
   Neft or Rosneft subsidiaries), and it doesn't account for OFAC general licences, which can authorise dealings with
   a restricted company.
-- The web explorer is not hosted yet; run it locally with the commands above.
+- The web explorer is hosted at https://fiftyrule.vercel.app (a static build of `web/`). Checks run in the browser tab;
+  only a name that isn't in the loaded data is sent to api.gleif.org.
 - The explorer downloads about 4 MB compressed (the Relate engine and the subset) and builds the store in the tab,
   which takes about 2 seconds on a laptop.
 - The live GLEIF lookup needs GLEIF's public API (api.gleif.org). Without it, the explorer searches only the subset
