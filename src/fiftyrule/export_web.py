@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .check import check, open_store
 from .evaluate import run_all
-from .normalize import entity_key, name_vector
+from .normalize import entity_key, legal_forms, name_vector
 
 ROOT = Path(__file__).resolve().parents[2]
 SUBSET = ROOT / "data" / "subset"
@@ -27,7 +27,7 @@ EXTRA_QUERIES = [
     "Shell", "Rosneft Deutchland", "Persia Intl Bank", "Rosneft", "Bank Melli Iran", "Melli Bank PLC",
     "Sberbank", "Huawei Technologies Co., Ltd.", "zzzz nothing here", "  harbor light trading ltd ",
     "Gazprom Neft", "International Cobalt", "Shreeji Gems", "GEA AG", "Solid Inc", "TCL", "",
-    "Persia International Bank GmbH", "Concern Almaz-Antey LLC", "Almaz Antey Telecommunications Inc",
+    "Persia International Bank GmbH", "Concern Almaz-Antey LLC", "Almaz Antey Telecommunications Inc", "Huawei Technologies Company Limited",
     "Persia International Bank Public Limited Company", "Almaz Antey Telecommunications Limited Liability Company",
 ]
 WHAT_IFS = [("Harbor Light Trading", ("Pearl Holdings", 10.0, 45.0)),
@@ -35,7 +35,8 @@ WHAT_IFS = [("Harbor Light Trading", ("Pearl Holdings", 10.0, 45.0)),
             ("Ostra Precision", ("Quillfield Components", 40.0, 49.0))]
 KEY_SAMPLES = ["OOO \"Rosneft-Kapital\"", "Société Générale S.A.", "PJSC Bank Otkritie", "Ümit Ltd Şti",
                "A & B Holdings, LLC", "JSC 'SCP' Vector", "Ostrava s.r.o.", "Ткани ООО", "Sp. z o.o. Kraków",
-               "Fz-LLC Dubai", "co-op co", "Gesellschaft mbH & Co. KG"]
+               "Fz-LLC Dubai", "co-op co", "Gesellschaft mbH & Co. KG", "Huawei Technologies Co., Ltd.", "X L.L.C.",
+               "Y Sp. z o.o."]
 
 
 def _rows(name: str) -> list[dict]:
@@ -72,7 +73,8 @@ def parity() -> dict:
         conn.close()
     names = [e["name"] for e in entities[:60]] + KEY_SAMPLES
     return {"cases": cases,
-            "keys": [{"name": n, "key": entity_key(n), "vec": name_vector(n)} for n in names]}
+            "keys": [{"name": n, "key": entity_key(n), "forms": sorted(legal_forms(n)), "vec": name_vector(n)}
+                     for n in names]}
 
 
 def stats() -> dict:

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { initSync, RelateDb } from "@relate/relate-wasm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { check, type Db, type Report } from "../src/core/check";
-import { entityKey, nameVector } from "../src/core/normalize";
+import { entityKey, legalForms, nameVector } from "../src/core/normalize";
 import { adapt, buildStore, parseJsonl, TABLES, type Subset } from "../src/core/store";
 
 const root = join(__dirname, "..", "..");
@@ -36,6 +36,7 @@ const brief = (r: Report) => ({
 describe("name keys and vectors match Python", () => {
   it.each(fx.keys.map((k) => [k.name, k] as [string, any]))("%s", (_n: string, k: any) => {
     expect(entityKey(k.name)).toBe(k.key);
+    expect([...legalForms(k.name)].sort()).toEqual(k.forms);
     nameVector(k.name).forEach((x, i) => expect(x).toBeCloseTo(k.vec[i], 4));
   });
 });

@@ -8,7 +8,7 @@ const LEGAL_FORMS = [
   "pjsc", "ojsc", "cjsc", "jsc", "ooo", "oao", "zao", "pao", "ao", "gmbh", "ag", "sa", "s a", "srl", "bv", "nv",
   "fze", "fzco", "fzc", "fz llc", "fzllc", "dmcc", "pte", "pty", "sarl", "sas", "s a s", "spa", "as", "ab", "oy",
   "kft", "sro", "doo", "eood", "ead", "ltda", "sl", "s l", "kg", "bhd", "sdn bhd", "tbk", "pt", "tov", "sti",
-  "ltd sti", "anonim sirketi", "limited sirketi", "sp z o o", "a s",
+  "ltd sti", "anonim sirketi", "limited sirketi", "sp z o o", "a s", "l l c",
 ];
 
 // Python's \w and \b are Unicode-aware; JavaScript's \b is not, so the boundaries are spelled out.
@@ -40,7 +40,8 @@ const FORM_CANON: Record<string, string> = {
   company: "co", "joint stock company": "jsc", "public joint stock company": "jsc", "open joint stock company": "jsc",
   "closed joint stock company": "jsc", pjsc: "jsc", ojsc: "jsc", cjsc: "jsc", ao: "jsc", oao: "jsc",
   zao: "jsc", pao: "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "fzllc",
-  "limited liability partnership": "llp",
+  "limited liability partnership": "llp", "l l c": "llc",
+  "sp z o o": "spzoo", "ltd sti": "ltdsti", "limited sirketi": "ltdsti", "anonim sirketi": "as",
 };
 
 /** The legal-form words as written ("GEA OOO" -> {"ooo"}), for showing a clash to people. */
@@ -50,7 +51,9 @@ export function legalFormWords(name: string): Set<string> {
 
 /** The legal forms in a name, in one spelling each ("GEA AG" -> {"ag"}), for telling an AG from an OOO. */
 export function legalForms(name: string): Set<string> {
-  return new Set((fold(name).match(FORM_RE) ?? []).map((f) => FORM_CANON[f] ?? f));
+  // A form with no single spelling is split into words: "Co., Ltd." and "Company Limited" both give {co, ltd}.
+  return new Set((fold(name).match(FORM_RE) ?? []).flatMap((f) =>
+    f in FORM_CANON || !f.includes(" ") ? [FORM_CANON[f] ?? f] : f.split(" ").map((w) => FORM_CANON[w] ?? w)));
 }
 
 export const VECTOR_DIMS = 128;

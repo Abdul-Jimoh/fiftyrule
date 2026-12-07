@@ -3389,7 +3389,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: EL China Communications Construction Company Ltd. (record 1526b67a40638580118853067f72d0463e03e77a88fc7935a8ad8822, CN); the legal form differs (CO LTD typed, COMPANY, LTD listed)",
+      "note": "Same name as: EL China Communications Construction Company Ltd. (record 1526b67a40638580118853067f72d0463e03e77a88fc7935a8ad8822, CN)",
       "listed": false,
       "settle": [
        "whether China Communications Construction Co. Ltd. is the listed China Communications Construction Company Ltd. (EL record 1526b67a40638580118853067f72d0463e03e77a88fc7935a8ad8822): compare its country, address and registration number with the list entry"
@@ -8919,9 +8919,7 @@
      "id": "lei:213800LXUH73839MI315",
      "exact": true
     },
-    "alternatives": [
-     "sdn:52105"
-    ],
+    "alternatives": [],
     "what_if": "",
     "hypothetical": false,
     "sources": [
@@ -13566,7 +13564,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN TREND GYO (record 37485, TR), through the alias TREND GAYRIMENKUL YATIRIM ORTAKLIGI A.S.; the legal form differs (ANONIM SIRKETI typed, A S listed)",
+      "note": "Same name as: SDN TREND GYO (record 37485, TR), through the alias TREND GAYRIMENKUL YATIRIM ORTAKLIGI A.S.",
       "listed": false,
       "settle": [
        "whether TREND GAYRİMENKUL YATIRIM ORTAKLIĞI ANONİM ŞİRKETİ is the listed TREND GYO (SDN record 37485): compare its country, address and registration number with the list entry"
@@ -13581,7 +13579,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN TREND GYO (record 37485, TR), through the alias TREND GAYRIMENKUL YATIRIM ORTAKLIGI A.S.; the legal form differs (ANONIM SIRKETI typed, A S listed)",
+      "note": "Same name as: SDN TREND GYO (record 37485, TR), through the alias TREND GAYRIMENKUL YATIRIM ORTAKLIGI A.S.",
       "listed": false,
       "settle": [
        "whether TREND GAYRİMENKUL YATIRIM ORTAKLIĞI ANONİM ŞİRKETİ is the listed TREND GYO (SDN record 37485): compare its country, address and registration number with the list entry"
@@ -29433,7 +29431,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN SINNO ELECTRONICS CO., LIMITED (record 38641, CN); the legal form differs (CO LTD typed, CO, LIMITED listed)",
+      "note": "Same name as: SDN SINNO ELECTRONICS CO., LIMITED (record 38641, CN)",
       "listed": false,
       "settle": [
        "whether Sinno Electronics Co., Ltd., is the listed SINNO ELECTRONICS CO., LIMITED (SDN record 38641): compare its country, address and registration number with the list entry"
@@ -29448,7 +29446,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN SINNO ELECTRONICS CO., LIMITED (record 38641, CN); the legal form differs (CO LTD typed, CO, LIMITED listed); EL Sinno Electronics (record 0adb37054582637ed204580e15ad0c4ac24b7b72f59c030de825af26, LT); EL Sinno Electronics Co., Ltd., (record 000e52115bde98e7087f58aff6672caed768055e8e98918e7910c568, CN)",
+      "note": "Same name as: SDN SINNO ELECTRONICS CO., LIMITED (record 38641, CN); EL Sinno Electronics (record 0adb37054582637ed204580e15ad0c4ac24b7b72f59c030de825af26, LT); EL Sinno Electronics Co., Ltd., (record 000e52115bde98e7087f58aff6672caed768055e8e98918e7910c568, CN)",
       "listed": false,
       "settle": [
        "whether Sinno Electronics Co., Ltd., is the listed SINNO ELECTRONICS CO., LIMITED (SDN record 38641): compare its country, address and registration number with the list entry",
@@ -33269,6 +33267,73 @@
    }
   },
   {
+   "query": "Huawei Technologies Company Limited",
+   "report": {
+    "verdict": "name_match",
+    "target": {
+     "kind": "listing",
+     "id": "el:03af7d6df1cb349107d67791c92fcfba4422eda0c148aad1b730fc89",
+     "exact": true
+    },
+    "alternatives": [
+     "el:181f7ab8b34b999710bac20f8c2452a0132bee9db6bc849d272083e4",
+     "el:d39cedb3c858f0854bb219b12b242575696b55fa06157d354692d967",
+     "lei:213800QLB6ODQQ4LDI23",
+     "lei:213800ZRDU2ZVBYUVM54"
+    ],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 0,
+    "rules": [
+     {
+      "rule": "OFAC",
+      "verdict": "cant_clear",
+      "lo": 0.0,
+      "hi": 100.0,
+      "note": "Fifty has no ownership records for this name.",
+      "listed": false,
+      "settle": [
+       "who owns Huawei Technologies Co., Ltd., and with what shares"
+      ],
+      "paths": [],
+      "listings": []
+     },
+     {
+      "rule": "BIS",
+      "verdict": "name_match",
+      "lo": 0.0,
+      "hi": 100.0,
+      "note": "Same name as: EL Huawei Technologies Co., Ltd. (record 03af7d6df1cb349107d67791c92fcfba4422eda0c148aad1b730fc89, HK, CN)",
+      "listed": false,
+      "settle": [
+       "whether Huawei Technologies Company Limited is the listed Huawei Technologies Co., Ltd. (EL record 03af7d6df1cb349107d67791c92fcfba4422eda0c148aad1b730fc89): compare its country, address and registration number with the list entry"
+      ],
+      "paths": [],
+      "listings": [
+       "el:03af7d6df1cb349107d67791c92fcfba4422eda0c148aad1b730fc89"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "query": "Persia International Bank Public Limited Company",
    "report": {
     "verdict": "restricted",
@@ -34308,6 +34373,7 @@
   {
    "name": "Corvane Industrial Group",
    "key": "corvane industrial group",
+   "forms": [],
    "vec": [
     0.19612,
     0.0,
@@ -34442,6 +34508,7 @@
   {
    "name": "Harbor Light Trading",
    "key": "harbor light trading",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -34576,6 +34643,7 @@
   {
    "name": "Lantern Family Office",
    "key": "lantern family office",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -34710,6 +34778,7 @@
   {
    "name": "Meridian Tide Shipping",
    "key": "meridian tide shipping",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -34844,6 +34913,7 @@
   {
    "name": "Ostra Precision",
    "key": "ostra precision",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -34978,6 +35048,7 @@
   {
    "name": "Pearl Holdings",
    "key": "pearl holdings",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -35112,6 +35183,7 @@
   {
    "name": "Quillfield Components",
    "key": "quillfield components",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -35246,6 +35318,7 @@
   {
    "name": "Sablestone Microsystems",
    "key": "sablestone microsystems",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -35380,6 +35453,9 @@
   {
    "name": "HAVIN BANK LTD",
    "key": "havin bank",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -35514,6 +35590,9 @@
   {
    "name": "BANK SADERAT PLC",
    "key": "bank saderat",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -35648,6 +35727,10 @@
   {
    "name": "BIMEH IRAN INSURANCE COMPANY (U.K.) LIMITED",
    "key": "bimeh iran insurance u k",
+   "forms": [
+    "co",
+    "ltd"
+   ],
    "vec": [
     -0.18257,
     0.0,
@@ -35782,6 +35865,9 @@
   {
    "name": "KALA LIMITED",
    "key": "kala",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     -0.40825,
     0.0,
@@ -35916,6 +36002,9 @@
   {
    "name": "KALA PENSION TRUST LIMITED",
    "key": "kala pension trust",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     -0.22361,
     0.0,
@@ -36050,6 +36139,10 @@
   {
    "name": "PETROCHEMICAL COMMERCIAL COMPANY (U.K.) LIMITED",
    "key": "petrochemical commercial u k",
+   "forms": [
+    "co",
+    "ltd"
+   ],
    "vec": [
     -0.17678,
     0.17678,
@@ -36184,6 +36277,9 @@
   {
    "name": "NIOC INTERNATIONAL AFFAIRS (LONDON) LIMITED",
    "key": "nioc international affairs london",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -36318,6 +36414,9 @@
   {
    "name": "THE WILLETT HOTEL LIMITED",
    "key": "the willett hotel",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -36452,6 +36551,9 @@
   {
    "name": "ROBINBEST LIMITED",
    "key": "robinbest",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -36586,6 +36688,9 @@
   {
    "name": "KASPERSKY LAB UK LIMITED",
    "key": "kaspersky lab uk",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     -0.2357,
     0.0,
@@ -36720,6 +36825,9 @@
   {
    "name": "PERSIA INTERNATIONAL BANK PLC",
    "key": "persia international bank",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     -0.1857,
     0.0,
@@ -36854,6 +36962,9 @@
   {
    "name": "KASPERSKY LABS LIMITED",
    "key": "kaspersky labs",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     -0.25,
     0.0,
@@ -36988,6 +37099,9 @@
   {
    "name": "POLYUS FINANCE PLC",
    "key": "polyus finance",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     0.0,
     -0.22361,
@@ -37122,6 +37236,9 @@
   {
    "name": "AIRBRIDGECARGO AIRLINES LIMITED LIABILITY COMPANY",
    "key": "airbridgecargo airlines",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -37255,31 +37372,31 @@
   },
   {
    "name": "WANTA SHIPPING L.L.C-FZ",
-   "key": "wanta shipping l l c fz",
+   "key": "wanta shipping fz",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
     0.0,
     0.0,
     0.0,
-    -0.19245,
+    -0.22942,
     0.0,
     0.0,
-    -0.19245,
     0.0,
-    -0.19245,
     0.0,
+    -0.22942,
     0.0,
     0.0,
-    0.19245,
     0.0,
+    0.22942,
     0.0,
-    -0.19245,
-    -0.3849,
     0.0,
+    -0.22942,
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
     0.0,
@@ -37290,11 +37407,10 @@
     0.0,
     0.0,
     0.0,
-    -0.19245,
     0.0,
     0.0,
-    0.19245,
     0.0,
+    -0.22942,
     0.0,
     0.0,
     0.0,
@@ -37302,18 +37418,18 @@
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
+    0.22942,
     0.0,
-    0.19245,
     0.0,
+    0.22942,
     0.0,
     0.0,
     0.0,
+    0.22942,
     0.0,
     0.0,
     0.0,
@@ -37336,22 +37452,21 @@
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
     0.0,
     0.0,
+    0.22942,
     0.0,
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
     0.0,
     0.0,
+    0.22942,
     0.0,
-    -0.19245,
     0.0,
     0.0,
     0.0,
@@ -37359,7 +37474,6 @@
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
     0.0,
     0.0,
@@ -37368,28 +37482,37 @@
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
-    0.19245,
     0.0,
-    0.19245,
     0.0,
     0.0,
     0.0,
-    0.19245,
     0.0,
+    0.22942,
     0.0,
+    0.22942,
     0.0,
+    0.22942,
     0.0,
     0.0,
     0.0,
-    0.3849,
+    0.22942,
+    -0.22942,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.45883,
     0.0
    ]
   },
   {
    "name": "GPB-DI HOLDINGS LIMITED",
    "key": "gpb di holdings",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -37524,6 +37647,9 @@
   {
    "name": "SYMI SHIPPING COMPANY",
    "key": "symi shipping",
+   "forms": [
+    "co"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -37658,6 +37784,9 @@
   {
    "name": "WINDFEL PROPERTIES LIMITED",
    "key": "windfel properties",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -37792,6 +37921,7 @@
   {
    "name": "МЕЖДУНАРОДНАЯ КОМПАНИЯ С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «АДОРАБЕЛЛА»",
    "key": "международная компания с ограниченнои ответственностью адорабелла",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -37926,6 +38056,7 @@
   {
    "name": "الساعة للبترول والشحن ش م ح",
    "key": "الساعة للبترول والشحن ش م ح",
+   "forms": [],
    "vec": [
     0.0,
     0.1857,
@@ -38060,6 +38191,9 @@
   {
    "name": "BANK SADERAT PLC",
    "key": "bank saderat",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -38194,6 +38328,9 @@
   {
    "name": "HUAWEI (CHILE) S.A.",
    "key": "huawei chile",
+   "forms": [
+    "sa"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -38328,6 +38465,9 @@
   {
    "name": "MELLI BANK PLC",
    "key": "melli bank",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -38462,6 +38602,9 @@
   {
    "name": "IMPERIAL YACHTS LIMITED",
    "key": "imperial yachts",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -38596,6 +38739,9 @@
   {
    "name": "BONUM CAPITAL (CYPRUS) LIMITED",
    "key": "bonum capital cyprus",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.22361,
@@ -38730,6 +38876,7 @@
   {
    "name": "Общество с ограниченной ответственностью \"Полюс Сервис\"",
    "key": "общество с ограниченнои ответственностью полюс сервис",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -38864,6 +39011,7 @@
   {
    "name": "華爲技術投資有限公司",
    "key": "華爲技術投資有限公司",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -38998,6 +39146,9 @@
   {
    "name": "FRACTAL SHIPPING SA",
    "key": "fractal shipping",
+   "forms": [
+    "sa"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -39132,6 +39283,9 @@
   {
    "name": "HUAWEI GLOBAL FINANCE (UK) LIMITED",
    "key": "huawei global finance uk",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     -0.20412,
@@ -39265,31 +39419,30 @@
   },
   {
    "name": "CRIOS SHIPPING L.L.C",
-   "key": "crios shipping l l c",
+   "key": "crios shipping",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
-    -0.2132,
     0.0,
     0.0,
     0.0,
     0.0,
-    0.2132,
-    -0.2132,
     0.0,
+    0.26726,
     0.0,
     0.0,
-    -0.2132,
     0.0,
     0.0,
+    -0.26726,
     0.0,
     0.0,
-    -0.2132,
-    -0.4264,
     0.0,
     0.0,
+    -0.26726,
     0.0,
     0.0,
-    0.2132,
     0.0,
     0.0,
     0.0,
@@ -39312,16 +39465,16 @@
     0.0,
     0.0,
     0.0,
-    0.2132,
     0.0,
     0.0,
     0.0,
     0.0,
-    0.2132,
+    0.26726,
     0.0,
     0.0,
     0.0,
     0.0,
+    0.26726,
     0.0,
     0.0,
     0.0,
@@ -39330,11 +39483,11 @@
     0.0,
     0.0,
     0.0,
-    -0.2132,
     0.0,
     0.0,
     0.0,
     0.0,
+    -0.26726,
     0.0,
     0.0,
     0.0,
@@ -39350,43 +39503,47 @@
     0.0,
     0.0,
     0.0,
-    -0.2132,
     0.0,
     0.0,
     0.0,
     0.0,
-    0.2132,
+    -0.26726,
     0.0,
     0.0,
     0.0,
     0.0,
+    0.26726,
     0.0,
-    -0.2132,
     0.0,
     0.0,
     0.0,
+    0.26726,
     0.0,
-    0.2132,
     0.0,
     0.0,
-    0.2132,
     0.0,
     0.0,
+    0.26726,
     0.0,
     0.0,
     0.0,
     0.0,
     0.0,
     0.0,
-    0.2132,
     0.0,
     0.0,
-    -0.2132,
-    0.2132,
     0.0,
     0.0,
     0.0,
-    0.2132,
+    0.26726,
+    0.0,
+    0.0,
+    -0.26726,
+    0.26726,
+    0.0,
+    0.0,
+    0.0,
+    0.26726,
     0.0,
     0.0,
     0.0,
@@ -39400,6 +39557,9 @@
   {
    "name": "LUKOIL SECURITIES LIMITED",
    "key": "lukoil securities",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -39534,6 +39694,7 @@
   {
    "name": "كوموس انترناشيونال ش م ح",
    "key": "كوموس انترناشيونال ش م ح",
+   "forms": [],
    "vec": [
     0.0,
     -0.20412,
@@ -39668,6 +39829,7 @@
   {
    "name": "МЕЖДУНАРОДНАЯ КОМПАНИЯ С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «ХЛОДВИГ ЭНТЕРПРАЙЗЕС»",
    "key": "международная компания с ограниченнои ответственностью хлодвиг энтерпраизес",
+   "forms": [],
    "vec": [
     0.11868,
     0.0,
@@ -39802,6 +39964,7 @@
   {
    "name": "ΤΡΑΠΕΖΑ ΣΑΝΤΕΡΑΤ ΙΡΑΝ",
    "key": "τραπεζα σαντερατ ιραν",
+   "forms": [],
    "vec": [
     -0.21822,
     0.0,
@@ -39936,6 +40099,10 @@
   {
    "name": "VASSILIADES & CO. (MALTA) LIMITED",
    "key": "vassiliades and malta",
+   "forms": [
+    "co",
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -40070,6 +40237,10 @@
   {
    "name": "HUAWEI INTERNATIONAL PTE. LTD.",
    "key": "huawei international",
+   "forms": [
+    "ltd",
+    "pte"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -40204,6 +40375,9 @@
   {
    "name": "KRU OVERSEAS LIMITED",
    "key": "kru overseas",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     -0.26726,
     0.0,
@@ -40338,6 +40512,9 @@
   {
    "name": "HUAWEI DO BRASIL TELECOMUNICACOES LTDA",
    "key": "huawei do brasil telecomunicacoes",
+   "forms": [
+    "ltda"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -40472,6 +40649,9 @@
   {
    "name": "MBP TRADING LIMITED",
    "key": "mbp trading",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -40606,6 +40786,7 @@
   {
    "name": "Публичное акционерное общество \"Акционерная финансовая корпорация \"Система\"",
    "key": "публичное акционерное общество акционерная финансовая корпорация система",
+   "forms": [],
    "vec": [
     0.0,
     -0.10102,
@@ -40740,6 +40921,7 @@
   {
    "name": "اركان مارس بتروليوم م.د.م.س",
    "key": "اركان مارس بتروليوم م د م س",
+   "forms": [],
    "vec": [
     0.0,
     0.1857,
@@ -40874,6 +41056,9 @@
   {
    "name": "MEMORIES GOLDEN JEWELLERY LLC",
    "key": "memories golden jewellery",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
     0.16903,
@@ -41008,6 +41193,9 @@
   {
    "name": "FORTIANA HOLDINGS LIMITED",
    "key": "fortiana holdings",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -41142,6 +41330,9 @@
   {
    "name": "BANK SEPAH INTERNATIONAL PLC",
    "key": "bank sepah international",
+   "forms": [
+    "plc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -41276,6 +41467,7 @@
   {
    "name": "香港華爲國際有限公司",
    "key": "香港華爲國際有限公司",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -41410,6 +41602,9 @@
   {
    "name": "GPB-FINANCIAL SERVICES LIMITED",
    "key": "gpb financial services",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     -0.2132,
@@ -41544,6 +41739,7 @@
   {
    "name": "HUAWEI TECHNOLOGIES COÖPERATIEF U.A.",
    "key": "huawei technologies cooperatief u a",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -41678,6 +41874,9 @@
   {
    "name": "HIGHLAND GOLD MINING LIMITED",
    "key": "highland gold mining",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -41812,6 +42011,7 @@
   {
    "name": "بالوما بريشيوس م.د.م.س",
    "key": "بالوما بريشيوس م د م س",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -41946,6 +42146,9 @@
   {
    "name": "LEISURE FOCUS LIMITED",
    "key": "leisure focus",
+   "forms": [
+    "ltd"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -42080,6 +42283,7 @@
   {
    "name": "جولدن لكسري لتجارة المجوهرات ش.ذ.م.م",
    "key": "جولدن لكسري لتجارة المجوهرات ش ذ م م",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -42214,6 +42418,7 @@
   {
    "name": "زد آر إنيرجي م.د.م.س",
    "key": "زد ار انيرجي م د م س",
+   "forms": [],
    "vec": [
     0.22361,
     0.0,
@@ -42348,6 +42553,9 @@
   {
    "name": "OOO \"Rosneft-Kapital\"",
    "key": "rosneft kapital",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
     0.24254,
@@ -42482,6 +42690,9 @@
   {
    "name": "Société Générale S.A.",
    "key": "societe generale",
+   "forms": [
+    "sa"
+   ],
    "vec": [
     0.22361,
     0.0,
@@ -42616,6 +42827,9 @@
   {
    "name": "PJSC Bank Otkritie",
    "key": "bank otkritie",
+   "forms": [
+    "jsc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -42750,6 +42964,9 @@
   {
    "name": "Ümit Ltd Şti",
    "key": "umit",
+   "forms": [
+    "ltdsti"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -42884,6 +43101,9 @@
   {
    "name": "A & B Holdings, LLC",
    "key": "a and b holdings",
+   "forms": [
+    "llc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -43018,6 +43238,9 @@
   {
    "name": "JSC 'SCP' Vector",
    "key": "scp vector",
+   "forms": [
+    "jsc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -43152,6 +43375,7 @@
   {
    "name": "Ostrava s.r.o.",
    "key": "ostrava s r o",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -43286,6 +43510,7 @@
   {
    "name": "Ткани ООО",
    "key": "ткани ооо",
+   "forms": [],
    "vec": [
     0.0,
     0.0,
@@ -43420,6 +43645,9 @@
   {
    "name": "Sp. z o.o. Kraków",
    "key": "krakow",
+   "forms": [
+    "spzoo"
+   ],
    "vec": [
     -0.35355,
     0.0,
@@ -43554,6 +43782,9 @@
   {
    "name": "Fz-LLC Dubai",
    "key": "dubai",
+   "forms": [
+    "fzllc"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -43688,6 +43919,9 @@
   {
    "name": "co-op co",
    "key": "op",
+   "forms": [
+    "co"
+   ],
    "vec": [
     0.0,
     0.0,
@@ -43822,6 +44056,10 @@
   {
    "name": "Gesellschaft mbH & Co. KG",
    "key": "gesellschaft mbh and",
+   "forms": [
+    "co",
+    "kg"
+   ],
    "vec": [
     0.0,
     0.44721,
@@ -43947,6 +44185,418 @@
     0.0,
     0.0,
     -0.22361,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Huawei Technologies Co., Ltd.",
+   "key": "huawei technologies",
+   "forms": [
+    "co",
+    "ltd"
+   ],
+   "vec": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.20851,
+    0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.41703,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.41703,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.20851,
+    0.20851,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.20851
+   ]
+  },
+  {
+   "name": "X L.L.C.",
+   "key": "x",
+   "forms": [
+    "llc"
+   ],
+   "vec": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Y Sp. z o.o.",
+   "key": "y",
+   "forms": [
+    "spzoo"
+   ],
+   "vec": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.57735,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
     0.0,
     0.0,
     0.0,

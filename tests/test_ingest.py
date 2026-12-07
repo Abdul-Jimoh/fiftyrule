@@ -38,3 +38,11 @@ def test_primary_name_beats_alias():
     idx = name_index([L("parent", "Bank Melli Iran", ["Melli Bank"]), L("sub", "Melli Bank PLC")])
     chosen = best_matches(idx["melli bank"])
     assert [l.record_id for l in chosen] == ["sub"]
+
+
+def test_legal_forms_compare_in_one_spelling():
+    from fiftyrule.normalize import legal_forms
+    assert legal_forms("Huawei Technologies Co., Ltd.") == legal_forms("Huawei Technologies Company Limited")
+    assert legal_forms("X L.L.C.") == legal_forms("X Limited Liability Company") == legal_forms("X OOO") == {"llc"}
+    assert legal_forms("Y Sp. z o.o.") == {"spzoo"}
+    assert legal_forms("GEA AG").isdisjoint(legal_forms("GEA OOO"))

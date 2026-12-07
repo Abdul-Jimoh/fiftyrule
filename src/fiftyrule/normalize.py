@@ -14,7 +14,7 @@ _LEGAL_FORMS = [
     "pjsc", "ojsc", "cjsc", "jsc", "ooo", "oao", "zao", "pao", "ao", "gmbh", "ag", "sa", "s a", "srl", "bv", "nv",
     "fze", "fzco", "fzc", "fz llc", "fzllc", "dmcc", "pte", "pty", "sarl", "sas", "s a s", "spa", "as", "ab", "oy",
     "kft", "sro", "doo", "eood", "ead", "ltda", "sl", "s l", "kg", "bhd", "sdn bhd", "tbk", "pt", "tov", "sti",
-    "ltd sti", "anonim sirketi", "limited sirketi", "sp z o o", "a s",
+    "ltd sti", "anonim sirketi", "limited sirketi", "sp z o o", "a s", "l l c",
 ]
 _FORM_RE = re.compile(r"\b(?:" + "|".join(re.escape(f) for f in sorted(_LEGAL_FORMS, key=len, reverse=True)) + r")\b")
 _HONORIFICS = re.compile(r"^(?:mr|mrs|ms|miss|dr|sir|dame|lord|lady|prof)\s+")
@@ -44,7 +44,8 @@ _FORM_CANON = {
     "company": "co", "joint stock company": "jsc", "public joint stock company": "jsc", "open joint stock company": "jsc",
     "closed joint stock company": "jsc", "pjsc": "jsc", "ojsc": "jsc", "cjsc": "jsc", "ao": "jsc", "oao": "jsc",
     "zao": "jsc", "pao": "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "fzllc",
-    "limited liability partnership": "llp",
+    "limited liability partnership": "llp", "l l c": "llc",
+    "sp z o o": "spzoo", "ltd sti": "ltdsti", "limited sirketi": "ltdsti", "anonim sirketi": "as",
 }
 
 
@@ -54,8 +55,15 @@ def legal_form_words(name: str) -> set[str]:
 
 
 def legal_forms(name: str) -> set[str]:
-    """The legal forms in a name, in one spelling each ("GEA AG" -> {"ag"}), for telling an AG from an OOO."""
-    return {_FORM_CANON.get(f, f) for f in _FORM_RE.findall(fold(name))}
+    """The legal forms in a name, in one spelling each ("GEA AG" -> {"ag"}), for telling an AG from an OOO.
+    A form with no single spelling is split into words, so "Co., Ltd." and "Company Limited" both give {"co", "ltd"}."""
+    out: set[str] = set()
+    for f in _FORM_RE.findall(fold(name)):
+        if f in _FORM_CANON or " " not in f:
+            out.add(_FORM_CANON.get(f, f))
+        else:
+            out.update(_FORM_CANON.get(w, w) for w in f.split())
+    return out
 
 
 def person_key(name: str) -> str:
