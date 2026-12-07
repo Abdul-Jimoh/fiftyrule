@@ -374,6 +374,25 @@ function wireWhatIf(base: Report) {
   const stakes = [...box.querySelectorAll<HTMLElement>(".stake")];
   const q = $("#whatif-q", box);
   let pending = 0;
+  // A drag fires many input events. Run one check at a time and keep only the
+  // latest position, so the answer follows the slider instead of a backlog.
+  let running = false;
+  let queued: (() => Promise<void>) | null = null;
+  const run = async (job: () => Promise<void>) => {
+    if (running) {
+      queued = job;
+      return;
+    }
+    running = true;
+    try {
+      await job();
+    } finally {
+      running = false;
+      const next = queued;
+      queued = null;
+      if (next) void run(next);
+    }
+  };
   const paint = (s: HTMLElement) => {
     const [lo, hi] = [...s.querySelectorAll<HTMLInputElement>("input")].map((i) => Number(i.value));
     $(".range-fill", s).style.width = `${lo}%`;
@@ -384,6 +403,8 @@ function wireWhatIf(base: Report) {
     return [lo, hi] as const;
   };
   const reset = () => {
+    pending++;
+    queued = null;
     stakes.forEach((s) => {
       const [a, b] = s.querySelectorAll<HTMLInputElement>("input");
       a.value = s.dataset.lo!;
@@ -419,14 +440,17 @@ function wireWhatIf(base: Report) {
       });
       const [lo, hi] = paint(s);
       const my = ++pending;
-      try {
-        const { report } = await fifty().check(current!.query, { owner: s.dataset.owner!, lo, hi });
+      void run(async () => {
         if (my !== pending) return;
-        q.textContent = `What if ${base.entities[s.dataset.owner!]?.name ?? s.dataset.owner} held ${pct(lo, hi)} of ${base.target!.name}?`;
-        apply(report);
-      } catch (err) {
-        q.textContent = (err as Error).message;
-      }
+        try {
+          const { report } = await fifty().check(current!.query, { owner: s.dataset.owner!, lo, hi });
+          if (my !== pending) return;
+          q.textContent = `What if ${base.entities[s.dataset.owner!]?.name ?? s.dataset.owner} held ${pct(lo, hi)} of ${base.target!.name}?`;
+          apply(report);
+        } catch (err) {
+          if (my === pending) q.textContent = (err as Error).message;
+        }
+      });
     }));
   });
   $("#whatif-reset", box).addEventListener("click", reset);
