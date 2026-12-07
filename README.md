@@ -36,9 +36,9 @@ company and listing comes from public registers.
 
 ## The problem
 
-In 2018 the US Treasury fined Cobham Holdings $87,507. A former subsidiary had shipped radar components to Almaz
-Antey Telecommunications, a Russian company whose name was on no sanctions list. It was 51% owned by JSC Almaz-Antey,
-which was. Under OFAC's 50 Percent Rule, a company owned 50% or more by sanctioned parties is sanctioned too, so the
+In 2018 the US Treasury fined Cobham Holdings $87,507. A former subsidiary had shipped switches for air traffic
+control radar to Almaz Antey Telecommunications, a Russian company whose name was on no sanctions list. It was 51%
+owned by JSC Almaz-Antey, which was. Under OFAC's 50 Percent Rule, a company owned 50% or more by sanctioned parties is sanctioned too, so the
 shipments broke the rules. Cobham's screening software searched the company's name, didn't flag it, and the sales went
 through ([OFAC enforcement release, Nov 27, 2018](https://ofac.treasury.gov/recent-issues/20181127_33)).
 
@@ -71,6 +71,8 @@ Type a company name, an LEI or a UK company number. For each rule, Fifty answers
 Each answer comes with the ownership paths, the share on every link, the record it came from (with a link to GLEIF or
 Companies House), and a what-if: if you learn the real figure, set it and see whether the answer changes. Fifty gives
 no verdict at all for a near match or an unknown name: a similar name is a different company until shown otherwise.
+When several different companies share the exact name, it asks which one you mean (`ambiguous`) instead of guessing.
+A company name typed with another legal form ("X GmbH" for the record "X PLC") is not an exact match.
 
 **Who it's for:** compliance analysts, export managers, small exporters without a sanctions team, and AI agents that
 pay or onboard suppliers. Agents get the same check as an MCP tool, with a skill that says how to act on each answer
@@ -206,7 +208,7 @@ and how to act on each verdict. Relate's own MCP server (`relate serve --mcp std
 **Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
 build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
 indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
-Python engine on 514 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
+Python engine on 521 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
 looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows its parent chain until it reaches a
 company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
 are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
@@ -235,8 +237,8 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in web/dist
 ```
 
-Tests: `uv run pytest -q` (44 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
-`cd web && npm test` (597 tests, including 586 that compare the browser engine with the Python one).
+Tests: `uv run pytest -q` (59 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
+`cd web && npm test` (604 tests, including 593 that compare the browser engine with the Python one).
 [AGENTS.md](AGENTS.md) maps every claim in this README to the command or test that shows it.
 
 ## Where the data lives
