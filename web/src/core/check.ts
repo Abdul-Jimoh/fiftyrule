@@ -286,7 +286,7 @@ function listingReport(db: Db, listings: Candidate[], query: string, alternative
         settle, paths: [], listings: Object.fromEntries(hits.map((p) => [p.id, [p as Listing]])) });
     } else {
       rules.push({ rule, verdict: "cant_clear", lo: 0, hi: 100, note: "Fifty has no ownership records for this name.",
-        listed: false, settle: [`who owns ${listings[0].name}, and with what shares`], paths: [], listings: {} });
+        listed: false, settle: [`who owns the ${query.trim()} you deal with, and with what shares`], paths: [], listings: {} });
     }
   }
   return { query, target: listings[0], alternatives, verdict: "name_match", rules,

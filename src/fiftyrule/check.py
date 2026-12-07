@@ -267,7 +267,7 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
         else:  # no ownership data is not a clearance
             rules.append(RuleResult(rule, Verdict.CANT_CLEAR.value, 0.0, 100.0,
                                     note="Fifty has no ownership records for this name.",
-                                    settle=[f"who owns {listings[0].name}, and with what shares"]))
+                                    settle=[f"who owns the {query.strip()} you deal with, and with what shares"]))
     return Report(query, listings[0], alternatives, NAME_MATCH, rules, {p["id"]: p for p in props}, [])
 
 
