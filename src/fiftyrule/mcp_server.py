@@ -41,6 +41,8 @@ def check_counterparty(name_or_lei: str, what_if_owner: str | None = None,
 
     what_if_owner / what_if_lo / what_if_hi: optionally replace the share one direct owner holds (percent).
     """
+    if not name_or_lei.strip():
+        return {"error": "name_or_lei is empty: give a company name, an LEI or a UK company number"}
     what_if = None
     if what_if_owner is not None:
         if what_if_lo is None or what_if_hi is None:

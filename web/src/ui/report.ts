@@ -214,13 +214,14 @@ export function candidateQuery(c: Candidate) {
 export function candidates(report: Report): Raw {
   const msg = {
     no_exact_match: `Fifty has no exact match for “${report.query}”, so it gives no verdict. A near match is a different company until shown otherwise. Did you mean one of these?`,
+    empty: "Type a company name, an LEI or a UK company number.",
     ambiguous: `Several different companies are called “${report.query}”. Pick the one you mean; each carries its own identifier.`,
     not_found: report.live?.searched
       ? `Neither the loaded data nor GLEIF's global register has a company called “${report.query}”, so Fifty gives no verdict. That isn't a clearance either.`
       : `Fifty has no record of “${report.query}”, so it gives no verdict. That isn't a clearance either: it only means the company isn't in the data loaded here.`,
-  }[report.verdict as "no_exact_match" | "ambiguous" | "not_found"];
+  }[report.verdict as "no_exact_match" | "ambiguous" | "not_found" | "empty"];
   return html`<div class="result-head"><div><span class="label">Result for “${report.query}”</span>
-      <h2 class="headline" id="result-title">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : "No exact match"}</h2></div></div>
+      <h2 class="headline" id="result-title">${report.verdict === "ambiguous" ? "Which one?" : report.verdict === "not_found" ? "Not in Fifty's data" : report.verdict === "empty" ? "Nothing to check" : "No exact match"}</h2></div></div>
     <div class="block"><header><span class="label">(01) No verdict</span></header><div>
       <p class="notice">${msg}</p>
       ${report.live?.error ? html`<p class="muted coverage">GLEIF's register couldn't be reached (${report.live.error}), so only the loaded data was searched.</p>` : ""}

@@ -61,7 +61,7 @@ class Report:
     target: Candidate | None
     alternatives: list[Candidate]
     verdict: str  # most severe across rules (restricted, name_match, cant_clear, clear); "no_exact_match",
-    # "ambiguous" and "not_found" give no verdict
+    # "ambiguous", "not_found" and "empty" give no verdict
     rules: list[RuleResult]
     entities: dict[str, dict]
     edges: list[Edge]
@@ -255,6 +255,8 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
 
 def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> Report:
     """`what_if` = (owner name or id, lo, hi): replace the share that owner holds directly in the target."""
+    if not query.strip():
+        return Report(query, None, [], "empty", [], {}, [])
     cands = resolve(conn, query)
     exact = [c for c in cands if c.exact]
     if not exact:

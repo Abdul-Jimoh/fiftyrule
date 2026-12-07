@@ -66,7 +66,7 @@ export interface RuleResult {
   listings: Record<string, Listing[]>;
 }
 
-export type Headline = RuleVerdict | "no_exact_match" | "ambiguous" | "not_found";
+export type Headline = RuleVerdict | "no_exact_match" | "ambiguous" | "not_found" | "empty";
 
 /** Set only by the browser explorer, when it looked a company up in GLEIF's live register. */
 export interface LiveInfo {
@@ -277,6 +277,7 @@ const ORDER: RuleVerdict[] = ["restricted", "name_match", "cant_clear", "clear"]
 
 export function check(db: Db, query: string, whatIf?: WhatIf): Report {
   const empty = { rules: [], entities: {}, edges: [], what_if: "", disclaimer: DISCLAIMER };
+  if (!query.trim()) return { query, target: null, alternatives: [], verdict: "empty", ...empty };
   const cands = resolve(db, query);
   const exact = cands.filter((c) => c.exact);
   if (!exact.length)

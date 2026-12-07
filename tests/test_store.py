@@ -41,3 +41,7 @@ def test_a_clashing_legal_form_is_reported(conn):
     ofac = next(r for r in check(conn, "GEA AG").rules if r.rule == "OFAC")
     assert "the legal form differs (AG typed, OOO listed)" in ofac.note
 
+
+
+def test_an_empty_query_gets_no_verdict_and_no_error(conn):
+    assert check(conn, "  ").verdict == "empty"

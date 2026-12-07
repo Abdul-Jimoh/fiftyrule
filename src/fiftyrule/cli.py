@@ -40,6 +40,8 @@ def _pct(lo: float, hi: float) -> str:
 
 def render(rep: Report) -> str:
     if rep.target is None:
+        if rep.verdict == "empty":
+            return "Give a company name, an LEI or a UK company number."
         if not rep.alternatives:
             return f"No company or listed party matches {rep.query!r}. That is not a clearance."
         if rep.verdict == "ambiguous":
