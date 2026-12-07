@@ -29,9 +29,10 @@ and the facts that would settle an undecided case. It's a research tool, not leg
 | `web/src/worker.ts` | Web Worker that loads `data/subset` into an in-memory Relate WASM store and answers checks |
 | `web/src/core/gleif.ts` | Live GLEIF lookup for companies outside the subset: name search, then the parent chain up to the first company already loaded |
 | `web/test/gleif.test.ts` | The live lookup against canned GLEIF answers (no network) |
-| `web/test/parity.test.ts` | Runs the TypeScript check on Relate WASM against 512 answers from the Python engine |
+| `web/test/parity.test.ts` | Runs the TypeScript check on Relate WASM against 514 answers from the Python engine |
 | `data/fifty.rl` | The committed Relate store (single file, about 33.5 MB) |
 | `data/subset/` | The committed graph as JSONL, the store's only input |
+| `data/records/ownership.csv` | Real ownership stated in an official document, with the quote and URL (the Cobham case, OFAC enforcement notice of 2018-11-27) |
 | `data/demo/` | Fictional demo listings and declarations, each row marked `fictional=true` |
 | `skills/check-counterparty/SKILL.md` | Agent skill: when to call `check_counterparty` and how to act on each verdict |
 | `.mcp.json` | Registers the `fifty` MCP server for Claude Code in this folder |
@@ -60,9 +61,9 @@ npm run build      # static site in web/dist
 ## Tests
 
 ```sh
-uv run pytest -q                       # 44 passed
-uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "22 of 22 cases pass."
-cd web && npm test                     # 592 passed: the browser engine matches the Python one, plus the GLEIF lookup
+uv run pytest -q                       # 56 passed
+uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "24 of 24 cases pass."
+cd web && npm test                     # 597 passed: the browser engine matches the Python one, plus the GLEIF lookup and small-store checks
 ```
 
 `uv run python -m fiftyrule.export_web` regenerates `web/test/fixtures/parity.json` after a change to the Python
@@ -76,6 +77,7 @@ engine or the data.
 | A what-if on one stake can flip the verdict | `uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45` | `CAN'T CLEAR`, 40-75%, asks for the exact share Pearl Holdings holds |
 | Stakes aren't multiplied down a chain; unblocked intermediaries don't count | `uv run pytest tests/test_engine.py -q` | the `test_faq401_*` tests pass |
 | Bounds always contain the exact answer | `test_bounds_contain_the_exact_answer` (hypothesis) | passes |
+| A real company on no list is restricted through its listed owner | `uv run fifty check "Almaz Antey Telecommunications"` | `RESTRICTED`, 51%, path from Joint-Stock Company Concern Almaz-Antey [SDN], source OFAC enforcement notice (Cobham Holdings) |
 | A real UK bank owned by two SDN banks (50-75% and 25-50%) is restricted | `uv run fifty check "Persia International Bank"` | `RESTRICTED`, listed itself, two paths with Companies House PSC bands |
 | A 25-50% band from a name-matched listed owner can't be cleared | `uv run fifty check "Polyus Finance"` | `CAN'T CLEAR`, 0-50%, two settle facts |
 | GLEIF consolidation alone never decides a verdict | `uv run fifty check "Rosneft Deutschland GmbH"` | `CAN'T CLEAR`, 0-100%, GLEIF path |
@@ -84,18 +86,18 @@ engine or the data.
 | A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` (CLI; the explorer also searches GLEIF live, where SHELL PLC is an exact match) | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
-| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 592 passed: 584 parity checks (512 queries plus name keys and vectors) and 8 GLEIF lookup tests |
+| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 597 passed: 586 parity checks (514 queries plus 72 name keys and vectors), 8 GLEIF lookup tests and 3 small-store checks (`web/test/check.test.ts`) |
 | A company outside the subset is looked up live in GLEIF, and its parent chain stops at the first company already loaded | `web/test/gleif.test.ts`; in the explorer, check "Apple Inc." | Tests pass; Apple Inc. shows "Can't clear" with "GLEIF reports no parent company: the company reported that no other company sits above it, only people or shareholders (GLEIF reason: NATURAL_PERSONS)" |
-| The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 449 companies loaded into Relate" |
+| The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 451 companies loaded into Relate" |
 
 ## Data in the store
 
 | Item | Count |
 |---|---|
 | Listings (SDN, Entity List, MEU List; all searchable) | 21,217 |
-| Companies (`Entity`) | 449 |
-| Ownership edges (`OWNS`) | 97: 82 GLEIF (each 0-100%), 9 Companies House PSC bands, 6 fictional declarations |
-| `LISTED_AS` matches | 389: 177 by LEI, 10 by UK company number, 199 by name and country (`review: true`), 3 fictional |
+| Companies (`Entity`) | 451 |
+| Ownership edges (`OWNS`) | 98: 82 GLEIF (each 0-100%), 9 Companies House PSC bands, 1 OFAC enforcement notice, 6 fictional declarations |
+| `LISTED_AS` matches | 390: 177 by LEI, 10 by UK company number, 1 by list record number, 199 by name and country (`review: true`), 3 fictional |
 | `SAME_AS` (GLEIF and Companies House records of one company) | 1 |
 
 Rebuilding `data/subset` from the raw sources (`uv run python -m fiftyrule.ingest.download`, then
@@ -114,6 +116,11 @@ companies: Harbor Light Trading, Pearl Holdings, Lantern Family Office, Quillfie
   Apple Operations International Limited under Apple Inc.). Treating every such parent as possibly listed would make
   almost every real company "Can't clear", so Fifty states the limit instead.
 
+- The only real company restricted purely through ownership is the Cobham customer from `data/records/`. Registers
+  rarely state a listed party's exact majority stake, so real chains mostly come out "can't clear".
+- The subset follows ownership at most 4 levels below a listed party; a check walks at most 8 levels up, and when it
+  stops with owners above, it says so and gives "can't clear" (`web/test/check.test.ts`, evaluation case "Chain
+  longer than Fifty follows").
 - UK coverage comes from the PSC register, which shows only holders above 25%. Several smaller listed holders could
   add up to 50% without appearing.
 - Individuals are not matched against the SDN list from PSC data: a name and birth month can't safely identify a

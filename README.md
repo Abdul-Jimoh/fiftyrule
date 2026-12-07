@@ -12,7 +12,7 @@ for the browser explorer.
 ## Try it
 
 **In your browser, nothing to install:** [fiftyrule.vercel.app](https://fiftyrule.vercel.app). Click an example under
-the search box, or type a real company such as `Apple Inc.` or `Polyus Finance`. Checks run in the tab on Relate WASM;
+the search box, or type a real company such as `Almaz Antey Telecommunications`, `Polyus Finance` or `Apple Inc.`. Checks run in the tab on Relate WASM;
 only a name that isn't in the loaded data is sent to GLEIF's public API to look it up.
 
 **In one command** (Python 3.12 and [uv](https://docs.astral.sh/uv/); no account, key or network needed):
@@ -41,6 +41,10 @@ Antey Telecommunications, a Russian company whose name was on no sanctions list.
 which was. Under OFAC's 50 Percent Rule, a company owned 50% or more by sanctioned parties is sanctioned too, so the
 shipments broke the rules. Cobham's screening software searched the company's name, didn't flag it, and the sales went
 through ([OFAC enforcement release, Nov 27, 2018](https://ofac.treasury.gov/recent-issues/20181127_33)).
+
+Fifty holds this case, loaded from OFAC's own notice: check `Almaz Antey Telecommunications` and it comes out
+Restricted at 51%, with the path to its listed owner and a link to the notice. (The 51% is OFAC's statement about
+2014–2015; Fifty shows the notice's date with it.)
 
 That's the gap Fifty fills. Every bank, exporter and marketplace screens names against the lists. But the rule is about
 ownership, and the restricted company's own name is often on no list at all. Finding it means following who owns whom,
@@ -202,7 +206,7 @@ and how to act on each verdict. Relate's own MCP server (`relate serve --mcp std
 **Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
 build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
 indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
-Python engine on 512 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
+Python engine on 514 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
 looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows its parent chain until it reaches a
 company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
 are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
@@ -232,7 +236,7 @@ npm run build      # static site in web/dist
 ```
 
 Tests: `uv run pytest -q` (44 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
-`cd web && npm test` (592 tests, including 584 that compare the browser engine with the Python one).
+`cd web && npm test` (597 tests, including 586 that compare the browser engine with the Python one).
 [AGENTS.md](AGENTS.md) maps every claim in this README to the command or test that shows it.
 
 ## Where the data lives
@@ -241,24 +245,32 @@ Tests: `uv run pytest -q` (44 tests), `uv run python -m fiftyrule.evaluate` (the
   `relate serve --mcp stdio --database data/fifty.rl --read-only` for raw Cypher.
 - [`data/subset/`](data/subset/): the same graph as JSONL, the store's only input.
   `uv run python -m fiftyrule.build store` rebuilds the store from it, offline.
+- [`data/records/`](data/records/): real ownership stated in official documents, each row quoting its source (the
+  Cobham case from OFAC's enforcement notice).
 - [`data/demo/`](data/demo/): the fictional listings and declarations, every row marked `fictional`.
 
 ## Results
 
-**Evaluation: 22 of 22 cases pass** (`uv run python -m fiftyrule.evaluate`). Each case is built from the rule text,
+**Evaluation: 24 of 24 cases pass** (`uv run python -m fiftyrule.evaluate`). Each case is built from the rule text,
 mostly OFAC FAQs 398–402: direct and aggregate stakes, chains with and without blocked intermediaries, bands that
-straddle 50%, cycles, GLEIF consolidation, cross-register matching, near names, same-name companies and the BIS lists.
+straddle 50%, cycles, GLEIF consolidation, cross-register matching, near names, listed names typed alone, clashing
+legal forms, same-name companies, chains longer than Fifty walks and the BIS lists.
 Each one runs end to end through its own temporary Relate store.
 
-**Speed:** a check takes about 200–300 ms in the browser. The explorer loads 21,217 listings and 449 companies into
+**Speed:** a check takes about 200–300 ms in the browser. The explorer loads 21,217 listings and 451 companies into
 Relate in about 1.6 s. A live GLEIF lookup adds about 1–3 s.
 
 **Misses and limits, stated plainly:**
-- The committed data covers 449 companies: GLEIF parents and subsidiaries of listed companies, and UK ownership
+- Only one real company in the data is restricted purely through ownership: the Cobham customer, loaded from OFAC's
+  notice. The public registers rarely state a listed party's exact majority stake: UK records give bands and GLEIF
+  gives consolidation, so real ownership chains mostly come out "Can't clear", with the fact that would settle them.
+- The committed data covers 451 companies: GLEIF parents and subsidiaries of listed companies, and UK ownership
   records around listed owners. The explorer reaches any company with an LEI through GLEIF's live API, but GLEIF
   records parent companies, not shareholders, so a GLEIF link can only ever give "Can't clear".
 - The UK register shows only holders above 25%. Several smaller listed holders could add up to 50% unseen.
-- 199 of the 389 list matches rest on name and country alone. They are flagged for review and can make a result
+- The subset follows ownership at most 4 levels below a listed party, and a check walks at most 8 levels up. A check
+  that stops at 8 with owners above says so and gives "Can't clear", never "No listed owner found".
+- 199 of the 390 list matches rest on name and country alone. They are flagged for review and can make a result
   "Can't clear", never "Restricted".
 - "No listed owner found" covers the owners the records publish. A subsidiary of a company with unknown owners gets
   it, even though its parent alone is "Can't clear".
