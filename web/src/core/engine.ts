@@ -144,7 +144,7 @@ export class Graph {
       else if (!this.definite.has(s.owner))
         facts.push(`whether ${s.owner} is itself 50% or more owned by listed parties`);
       if (s.lo !== s.hi) {
-        facts.push(`the exact share ${s.owner} holds in ${s.owned} (recorded as ${g(s.lo)}-${g(s.hi)}%)`);
+        facts.push(`the exact share ${s.owner} holds in ${s.owned} (${s.source === "what-if" ? "your what-if gives" : "recorded as"} ${g(s.lo)}-${g(s.hi)}%)`);
         if ((this.evidence.get(`${s.owner}\u0000${s.owned}`)?.length ?? 0) > 1)
           facts.push(`whether the records of ${s.owner}'s stake in ${s.owned} are separate holdings`);
       }

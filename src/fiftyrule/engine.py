@@ -157,7 +157,8 @@ class Graph:
             elif s.owner not in self.definite:
                 facts.append(f"whether {s.owner} is itself 50% or more owned by listed parties")
             if not s.exact:
-                facts.append(f"the exact share {s.owner} holds in {s.owned} (recorded as {s.lo:g}-{s.hi:g}%)")
+                given = "your what-if gives" if s.source == "what-if" else "recorded as"
+                facts.append(f"the exact share {s.owner} holds in {s.owned} ({given} {s.lo:g}-{s.hi:g}%)")
                 if len(self.evidence.get((s.owner, s.owned), ())) > 1:
                     facts.append(f"whether the records of {s.owner}'s stake in {s.owned} are separate holdings")
         return facts
