@@ -43,8 +43,8 @@ shipments broke the rules. Cobham's screening software searched the company's na
 through ([OFAC enforcement release, Nov 27, 2018](https://ofac.treasury.gov/recent-issues/20181127_33)).
 
 Fifty holds this case, loaded from OFAC's own notice: check `Almaz Antey Telecommunications` and it comes out
-Restricted at 51%, with the path to its listed owner and a link to the notice. (The 51% is OFAC's statement about
-2014–2015; Fifty shows the notice's date with it.)
+Restricted at 51%, with the path to its listed owner and a link to the notice. The 51% is OFAC's statement about
+2014–2015, so the result is tagged "Historical record" and says to check who owns the company today.
 
 That's the gap Fifty fills. Every bank, exporter and marketplace screens names against the lists. But the rule is about
 ownership, and the restricted company's own name is often on no list at all. Finding it means following who owns whom,
@@ -208,7 +208,7 @@ and how to act on each verdict. Relate's own MCP server (`relate serve --mcp std
 **Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
 build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
 indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
-Python engine on 523 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
+Python engine on 524 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
 looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows its parent chain until it reaches a
 company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
 are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
@@ -237,8 +237,8 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in web/dist
 ```
 
-Tests: `uv run pytest -q` (62 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
-`cd web && npm test` (606 tests, including 595 that compare the browser engine with the Python one).
+Tests: `uv run pytest -q` (64 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
+`cd web && npm test` (610 tests, including 599 that compare the browser engine with the Python one).
 [AGENTS.md](AGENTS.md) maps every claim in this README to the command or test that shows it.
 
 ## Where the data lives
