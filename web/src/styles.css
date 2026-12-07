@@ -957,7 +957,7 @@ input {
   font-size: min(10.5cqi, 96px);
   line-height: 0.92;
   max-width: 9.5em;
-  color: var(--red);
+  color: var(--amber); /* to confirm, not blocked: red stays for restricted */
 }
 .verdict-word[data-verdict="clear"] {
   white-space: normal;
@@ -2095,7 +2095,7 @@ pre.code {
   color: var(--red);
 }
 .wo-verdict[data-verdict="name_match"] {
-  color: var(--red);
+  color: var(--amber);
 }
 .wo-verdict[data-verdict="cant_clear"] {
   color: var(--amber);

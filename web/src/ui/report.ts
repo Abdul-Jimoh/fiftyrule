@@ -83,10 +83,13 @@ function readout(r: RuleResult) {
   return pct(r.lo, r.hi);
 }
 
+/** Entity List record ids are 56-character hashes: show the start, keep the whole id in the tooltip. */
+const shortId = (id: string) => (id.length > 16 ? `${id.slice(0, 10)}…` : id);
+
 function listedAs(r: RuleResult, id: string): Raw {
   const own = r.listings[id] ?? Object.values(r.listings).flat();
   return html`<div class="listed-as">${own.map((l) => html`<div><strong>${l.list} · ${l.name}</strong>
-    <div class="label">${[l.programs && `Programmes ${l.programs}`, l.record_id && `Record ${l.record_id}`, l.review && "Matched by name and country: needs review"].filter(Boolean).join(" · ")}</div></div>`)}</div>`;
+    <div class="label">${[l.programs && `Programmes ${l.programs}`, l.record_id && `Record ${shortId(l.record_id)}`, l.review && "Matched by name and country: needs review"].filter(Boolean).join(" · ")}</div></div>`)}</div>`;
 }
 
 export function verdictBlocks(report: Report): Raw {
@@ -105,7 +108,7 @@ export function verdictBlocks(report: Report): Raw {
       <div><div class="readout">${readout(r)}</div>
         <span class="label">${r.listed ? "Listed under its own name" : r.verdict === "name_match" ? "Not confirmed as the same company" : "Share held by listed parties"}</span></div>
       ${r.listed || r.verdict === "name_match" ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
-      ${r.verdict === "name_match" && r.note.includes("legal form differs") ? html`<p class="verdict-note">${r.note.replace(/^Same name as: /, "Listed as ")}.</p>` : ""}
+      ${r.verdict === "name_match" && r.note.includes("legal form differs") ? html`<p class="verdict-note">${r.note.replace(/^Same name as: /, "Listed as ").replace(/\b[0-9a-f]{40,}\b/g, (h) => shortId(h))}.</p>` : ""}
       ${r.rule === "BIS" && r.note.includes("suspended") ? html`<p class="verdict-note">The Affiliates Rule is suspended until 10 January 2027. This result shows how the company would stand once it applies.</p>` : ""}
       ${r.listed && r.note && r.note !== "Listed itself." ? html`<p class="verdict-note">${r.note}</p>` : ""}
     </section>`)}</div>`;
@@ -191,7 +194,7 @@ export function evidenceBlock(report: Report): Raw {
         <td class="wide" data-k="Company">${name(eid)}</td><td class="num" data-k="List">${l.list}</td>
         <td class="wide" data-k="Listed as">${l.name}</td><td class="sm" data-k="Programmes">${l.programs || "–"}</td>
         <td data-k="How it was matched">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
-        <td class="wide sm" data-k="Official source">${l.fictional ? "None: fictional demo listing" : (l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id && !l.fictional ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}
+        <td class="wide sm" data-k="Official source">${l.fictional ? "None: fictional demo listing" : (l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id && !l.fictional ? html`· record <span title="${l.record_id}">${shortId(l.record_id)}</span>` : ""}</td></tr>`)}</tbody></table></div>` : ""}
     ${report.sources.length ? html`<p class="ev-note">Data as of: ${report.sources.map((s, i) => html`${i ? " · " : ""}<a href="${s.url}" rel="noopener">${s.name}</a> ${day(s.as_of)}`)}. Lists change; check the official list before acting.</p>` : ""}`;
 }
 
@@ -214,10 +217,10 @@ export function targetHead(report: Report, ms: number): Raw {
         ${where ? html`<span class="tag">${where}</span>` : ""}
         ${t.fictional ? html`<span class="tag fictional">Fictional demo data</span>` : ""}
         ${report.live?.fetched ? html`<span class="tag">From GLEIF's live register</span>` : ""}
+        ${historical(report).length ? html`<span class="tag warn">Historical record</span>` : ""}
         ${lists ? html`<span class="tag">Lists of ${day(lists.as_of)}</span>` : ""}
         <span class="tag">Checked in ${ms} ms</span>
       </div></div>
-        ${historical(report).length ? html`<span class="tag warn">Historical record</span>` : ""}
   </div>`;
 }
 
