@@ -26,7 +26,7 @@ const home = $("#home");
 const h1 = $("#hero-title");
 intro(() => {
   riseLines(h1, 0.1);
-  if (!reduced) gsap.fromTo(".hero-top, .hero-lede, .search, .try, .specimen", { opacity: 0, y: 16 },
+  if (!reduced) gsap.fromTo(".hero-top, .hero-lede, .search, .try, .search-note, .specimen", { opacity: 0, y: 16 },
     { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay: 0.45 });
   if (!reduced) gsap.delayedCall(3.2, roll);
 });
