@@ -26,6 +26,8 @@ const brief = (r: Report) => ({
   target: r.target && { kind: r.target.kind, id: r.target.id, exact: r.target.exact },
   alternatives: r.alternatives.map((c) => c.id).sort(),
   what_if: r.what_if,
+  hypothetical: r.hypothetical,
+  sources: r.sources,
   edges: r.edges.length,
   rules: r.rules.map((x) => ({ rule: x.rule, verdict: x.verdict, lo: x.lo, hi: x.hi, note: x.note, listed: x.listed,
     settle: [...x.settle].sort(), paths: sorted(x.paths), listings: Object.keys(x.listings).sort() })),

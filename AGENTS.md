@@ -29,7 +29,7 @@ and the facts that would settle an undecided case. It's a research tool, not leg
 | `web/src/worker.ts` | Web Worker that loads `data/subset` into an in-memory Relate WASM store and answers checks |
 | `web/src/core/gleif.ts` | Live GLEIF lookup for companies outside the subset: name search, then the parent chain up to the first company already loaded |
 | `web/test/gleif.test.ts` | The live lookup against canned GLEIF answers (no network) |
-| `web/test/parity.test.ts` | Runs the TypeScript check on Relate WASM against 514 answers from the Python engine |
+| `web/test/parity.test.ts` | Runs the TypeScript check on Relate WASM against 521 answers from the Python engine |
 | `data/fifty.rl` | The committed Relate store (single file, about 33.5 MB) |
 | `data/subset/` | The committed graph as JSONL, the store's only input |
 | `data/records/ownership.csv` | Real ownership stated in an official document, with the quote and URL (the Cobham case, OFAC enforcement notice of 2018-11-27) |
@@ -61,9 +61,9 @@ npm run build      # static site in web/dist
 ## Tests
 
 ```sh
-uv run pytest -q                       # 56 passed
+uv run pytest -q                       # 59 passed
 uv run python -m fiftyrule.evaluate    # prints the evaluation table; last line "24 of 24 cases pass."
-cd web && npm test                     # 597 passed: the browser engine matches the Python one, plus the GLEIF lookup and small-store checks
+cd web && npm test                     # 604 passed: the browser engine matches the Python one, plus the GLEIF lookup and small-store checks
 ```
 
 `uv run python -m fiftyrule.export_web` regenerates `web/test/fixtures/parity.json` after a change to the Python
@@ -86,7 +86,7 @@ engine or the data.
 | A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` (CLI; the explorer also searches GLEIF live, where SHELL PLC is an exact match) | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
-| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 597 passed: 586 parity checks (514 queries plus 72 name keys and vectors), 8 GLEIF lookup tests and 3 small-store checks (`web/test/check.test.ts`) |
+| The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 604 passed: 593 parity checks (521 queries plus 72 name keys and vectors), 8 GLEIF lookup tests and 3 small-store checks (`web/test/check.test.ts`) |
 | A company outside the subset is looked up live in GLEIF, and its parent chain stops at the first company already loaded | `web/test/gleif.test.ts`; in the explorer, check "Apple Inc." | Tests pass; Apple Inc. shows "Can't clear" with "GLEIF reports no parent company: the company reported that no other company sits above it, only people or shareholders (GLEIF reason: NATURAL_PERSONS)" |
 | The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 451 companies loaded into Relate" |
 

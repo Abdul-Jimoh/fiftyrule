@@ -80,6 +80,11 @@ def _lucene(text: str) -> str:
     return " AND ".join(words) if words else '""'
 
 
+def _clash(a: set[str], b: set[str]) -> bool:
+    """Both names carry a legal form and they share none."""
+    return bool(a and b and not a & b)
+
+
 def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
     """Candidates for a query, exact matches first. Only an exact match is allowed to produce a verdict."""
     q = query.strip()
@@ -88,7 +93,13 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
                             "coalesce(e.jurisdiction, '') AS j, coalesce(e.fictional, false) AS f", {"q": q.upper()}).fetchall()
         if rows:
             return [Candidate("entity", r["id"], r["name"], 1.0, r["j"], bool(r["f"]), exact=True) for r in rows]
-    key = entity_key(q)
+    key, forms = entity_key(q), legal_forms(q)
+
+    def is_exact(kind: str, names: list[str]) -> bool:
+        # A company record matches only if the legal forms agree ("X GmbH" is not "X PLC"). A listing matches on the
+        # name alone, but then it only ever gives "name_match", with the clash stated.
+        return any(entity_key(n) == key and (kind == "listing" or not _clash(forms, legal_forms(n))) for n in names)
+
     out: list[Candidate] = []
     for index, kind in (("entity_names", "entity"), ("listing_names", "listing")):
         rows = conn.execute(
@@ -98,7 +109,7 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
             "coalesce(node.countries, []) AS countries, score ORDER BY score DESC LIMIT $limit",
             {"q": _lucene(q), "limit": limit * 4}).fetchall()
         for r in rows:
-            exact = any(entity_key(n) == key for n in [r["name"], *r["aliases"]])
+            exact = is_exact(kind, [r["name"], *r["aliases"]])
             out.append(Candidate(kind, r["id"], r["name"], r["score"], r["j"], bool(r["f"]), exact, list(r["countries"])))
     if not any(c.exact for c in out):
         # Spelling variants the word index misses ("Intl", typos): nearest company names by trigram vector.
@@ -112,7 +123,7 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
                 "coalesce(node.countries, []) AS countries, score", {"k": limit, "vec": vec}).fetchall()
             for r in rows:
                 if r["id"] not in seen:
-                    exact = any(entity_key(n) == key for n in [r["name"], *r["aliases"]])
+                    exact = is_exact(kind, [r["name"], *r["aliases"]])
                     out.append(Candidate(kind, r["id"], r["name"], r["score"] * 10, r["j"], bool(r["f"]), exact,
                                          list(r["countries"])))
     # Exact first; among exact, company records before bare listings (they carry the ownership paths).
@@ -245,7 +256,7 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
                 parts.append(f"{p['list']} {p['name']} (record {p['record_id']}{', ' + where if where else ''})"
                              + ("" if matched == p["name"] else f", through the alias {matched}")
                              + (f"; the legal form differs ({', '.join(sorted(forms)).upper()} typed, "
-                                f"{', '.join(sorted(theirs)).upper()} listed)" if forms and theirs and not forms & theirs
+                                f"{', '.join(sorted(theirs)).upper()} listed)" if _clash(forms, theirs)
                                 else ""))
                 settle.append(f"whether {query.strip()} is the listed {p['name']} ({p['list']} record {p['record_id']}): "
                               "compare its country, address and registration number with the list entry")

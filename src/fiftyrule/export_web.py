@@ -26,7 +26,8 @@ WEB = ROOT / "web"
 EXTRA_QUERIES = [
     "Shell", "Rosneft Deutchland", "Persia Intl Bank", "Rosneft", "Bank Melli Iran", "Melli Bank PLC",
     "Sberbank", "Huawei Technologies Co., Ltd.", "zzzz nothing here", "  harbor light trading ltd ",
-    "Gazprom Neft", "International Cobalt", "Shreeji Gems",
+    "Gazprom Neft", "International Cobalt", "Shreeji Gems", "GEA AG", "Solid Inc", "TCL", "",
+    "Persia International Bank GmbH", "Concern Almaz-Antey LLC", "Almaz Antey Telecommunications Inc",
 ]
 WHAT_IFS = [("Harbor Light Trading", ("Pearl Holdings", 10.0, 45.0)),
             ("Harbor Light Trading", ("demo:corvane-industrial-group", 0.0, 20.0)),
@@ -47,6 +48,8 @@ def _brief(rep) -> dict:
         "target": d["target"] and {k: d["target"][k] for k in ("kind", "id", "exact")},
         "alternatives": sorted(c["id"] for c in d["alternatives"]),
         "what_if": d["what_if"],
+        "hypothetical": d["hypothetical"],
+        "sources": d["sources"],
         "edges": len(d["edges"]),
         "rules": [{k: r[k] for k in ("rule", "verdict", "lo", "hi", "note", "listed")}
                   | {"settle": sorted(r["settle"]), "paths": sorted(r["paths"]), "listings": sorted(r["listings"])}

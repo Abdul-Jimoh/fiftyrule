@@ -62,3 +62,14 @@ def test_a_company_s_own_listing_is_not_offered_as_another_match(conn):
     rep = check(conn, "Persia International Bank")
     assert rep.target.kind == "entity"
     assert not any(c.kind == "listing" and c.name.upper().startswith("PERSIA INTERNATIONAL BANK") for c in rep.alternatives)
+
+
+@pytest.mark.parametrize("query", ["Persia International Bank GmbH", "Concern Almaz-Antey LLC"])
+def test_a_different_legal_form_never_borrows_a_linked_company_s_verdict(conn, query):
+    rep = check(conn, query)
+    assert rep.verdict == "name_match"
+    assert all("the legal form differs" in r.note for r in rep.rules if r.verdict == "name_match")
+
+
+def test_a_company_name_with_another_legal_form_is_no_exact_match(conn):
+    assert check(conn, "Almaz Antey Telecommunications Inc").verdict == "no_exact_match"

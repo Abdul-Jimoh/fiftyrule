@@ -120,6 +120,9 @@ const cand = (kind: Candidate["kind"], r: Row, score: number, exact: boolean): C
   countries: [...(r.countries ?? [])],
 });
 
+/** Both names carry a legal form and they share none. */
+const clash = (a: Set<string>, b: Set<string>) => a.size > 0 && b.size > 0 && ![...a].some((f) => b.has(f));
+
 export function resolve(db: Db, query: string, limit = 5): Candidate[] {
   const q = query.trim();
   if (LEI.test(q.toUpperCase()) || UK_NO.test(q.toUpperCase())) {
@@ -128,8 +131,11 @@ export function resolve(db: Db, query: string, limit = 5): Candidate[] {
         "coalesce(e.jurisdiction, '') AS j, coalesce(e.fictional, false) AS f", { q: q.toUpperCase() });
     if (rows.length) return rows.map((r) => cand("entity", r, 1, true));
   }
-  const key = entityKey(q);
-  const isExact = (r: Row) => [r.name, ...(r.aliases ?? [])].some((n: string) => entityKey(n) === key);
+  const key = entityKey(q), forms = legalForms(q);
+  // A company record matches only if the legal forms agree ("X GmbH" is not "X PLC"). A listing matches on the name
+  // alone, but then it only ever gives "name_match", with the clash stated.
+  const isExact = (kind: Candidate["kind"], r: Row) => [r.name, ...(r.aliases ?? [])].some((n: string) =>
+    entityKey(n) === key && (kind === "listing" || !clash(forms, legalForms(n))));
   const out: Candidate[] = [];
   for (const [index, kind] of [["entity_names", "entity"], ["listing_names", "listing"]] as const) {
     const rows = db.query(
@@ -138,7 +144,7 @@ export function resolve(db: Db, query: string, limit = 5): Candidate[] {
         "coalesce(node.fictional, false) AS f, coalesce(node.aliases, []) AS aliases, " +
         "coalesce(node.countries, []) AS countries, score ORDER BY score DESC LIMIT $limit",
       { q: lucene(q), limit: limit * 4 });
-    for (const r of rows) out.push(cand(kind, r, r.score, isExact(r)));
+    for (const r of rows) out.push(cand(kind, r, r.score, isExact(kind, r)));
   }
   if (!out.some((c) => c.exact)) {
     const seen = new Set(out.map((c) => c.id));
@@ -147,7 +153,7 @@ export function resolve(db: Db, query: string, limit = 5): Candidate[] {
         "RETURN node.id AS id, node.name AS name, coalesce(node.jurisdiction, '') AS j, " +
         "coalesce(node.fictional, false) AS f, coalesce(node.aliases, []) AS aliases, " +
         "coalesce(node.countries, []) AS countries, score", { k: limit, vec: nameVector(q) });
-    for (const r of rows) if (!seen.has(r.id)) out.push(cand("entity", r, r.score * 10, isExact(r)));
+    for (const r of rows) if (!seen.has(r.id)) out.push(cand("entity", r, r.score * 10, isExact("entity", r)));
   }
   // Exact first; among exact, company records before bare listings (they carry the ownership paths). Stable sort.
   out.sort((a, b) => Number(!a.exact) - Number(!b.exact) || Number(a.kind !== "entity") - Number(b.kind !== "entity") ||
@@ -268,10 +274,9 @@ function listingReport(db: Db, listings: Candidate[], query: string, alternative
         const matched = [p.name, ...(p.aliases ?? [])].find((n: string) => entityKey(n) === key) ?? p.name;
         const theirs = legalForms(matched);
         const where = (p.countries ?? []).join(", ");
-        const clash = forms.size && theirs.size && ![...forms].some((f) => theirs.has(f));
         parts.push(`${p.list} ${p.name} (record ${p.record_id}${where ? ", " + where : ""})` +
           (matched === p.name ? "" : `, through the alias ${matched}`) +
-          (clash ? `; the legal form differs (${up(forms)} typed, ${up(theirs)} listed)` : ""));
+          (clash(forms, theirs) ? `; the legal form differs (${up(forms)} typed, ${up(theirs)} listed)` : ""));
         settle.push(`whether ${query.trim()} is the listed ${p.name} (${p.list} record ${p.record_id}): ` +
           "compare its country, address and registration number with the list entry");
       }
