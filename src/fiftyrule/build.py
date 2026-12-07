@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 SUBSET = ROOT / "data" / "subset"
 DEMO = ROOT / "data" / "demo"
+RECORDS = ROOT / "data" / "records"
 STORE = ROOT / "data" / "fifty.rl"
 
 # 15 CFR 744.8(a)(1): SDN programmes whose 50%-owned affiliates the BIS Affiliates Rule also covers
@@ -191,6 +192,25 @@ def add_demo(s: Subset) -> None:
                            "record_id": f"data/demo/declarations.csv:{i}", "as_of": row["as_of"]})
 
 
+def add_records(s: Subset) -> None:
+    """Real ownership stated in an official public document (data/records/ownership.csv), each row quoting its source.
+    The owner is linked to its listing by record number, the way the document names it, never by a name search."""
+    with open(RECORDS / "ownership.csv", newline="") as f:
+        for row in csv.DictReader(f):
+            ids = {}
+            for side in ("owner", "owned"):
+                ids[side] = f"rec:{slug(row[side])}"
+                s.entity(ids[side], name=row[side], jurisdiction=row[f"{side}_country"], source=row["source"],
+                         record_id=row["source_url"])
+            if row["owner_listing"]:
+                assert row["owner_listing"] in s.listings, f"unknown listing {row['owner_listing']}"
+                s.listed_as.append({"entity": ids["owner"], "listing": row["owner_listing"], "method": "record-id",
+                                    "review": False})
+            s.owns.append({"owner": ids["owner"], "owned": ids["owned"], "min_pct": float(row["min_pct"]),
+                           "max_pct": float(row["max_pct"]), "source": row["source"], "basis": row["basis"],
+                           "record_id": row["source_url"], "as_of": row["as_of"]})
+
+
 def build_subset(max_depth: int = 4) -> None:
     listings = csl.parse(RAW / "consolidated.csv")
     s = Subset()
@@ -198,6 +218,7 @@ def build_subset(max_depth: int = 4) -> None:
         s.listing(l)
     add_gleif(s, listings, max_depth)
     add_uk(s, listings, max_depth)
+    add_records(s)
     add_demo(s)
     s.write(SUBSET)
 

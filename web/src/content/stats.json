@@ -1,18 +1,20 @@
 {
  "listings": 21217,
- "entities": 449,
- "owns": 97,
+ "entities": 451,
+ "owns": 98,
  "owns_by_source": {
-  "GLEIF": 82,
+  "Declaration": 6,
   "Companies House PSC": 9,
-  "Declaration": 6
+  "GLEIF": 82,
+  "OFAC enforcement notice (Cobham Holdings)": 1
  },
- "listed_as": 389,
+ "listed_as": 390,
  "listed_by_method": {
-  "lei": 177,
-  "name+country": 199,
+  "demo": 3,
   "uk-company-number": 10,
-  "demo": 3
+  "name+country": 199,
+  "lei": 177,
+  "record-id": 1
  },
  "same_as": 1
 }

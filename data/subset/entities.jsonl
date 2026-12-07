@@ -447,3 +447,5 @@
 {"id": "psc-org:bank tejarat|iran", "jurisdiction": "IR", "name": "Bank Tejarat", "record_id": "psc-org:bank tejarat|iran", "source": "Companies House PSC"}
 {"id": "psc-org:national iranian oil|iran", "jurisdiction": "IR", "name": "National Iranian Oil Company", "record_id": "psc-org:national iranian oil|iran", "source": "Companies House PSC"}
 {"id": "psc-org:polyus krasnoyarsk|russia", "jurisdiction": "RU", "name": "Joint Stock Company \"Polyus Krasnoyarsk\"", "record_id": "psc-org:polyus krasnoyarsk|russia", "source": "Companies House PSC"}
+{"id": "rec:almaz-antey-telecommunications-llc", "jurisdiction": "RU", "name": "Almaz Antey Telecommunications LLC", "record_id": "https://ofac.treasury.gov/media/13401/download?inline", "source": "OFAC enforcement notice (Cobham Holdings)"}
+{"id": "rec:joint-stock-company-concern-almaz-antey", "jurisdiction": "RU", "name": "Joint-Stock Company Concern Almaz-Antey", "record_id": "https://ofac.treasury.gov/media/13401/download?inline", "source": "OFAC enforcement notice (Cobham Holdings)"}

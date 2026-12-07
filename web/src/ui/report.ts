@@ -152,6 +152,8 @@ function recordLink(e: Report["edges"][0]) {
   if (e.source.startsWith("Companies House") && e.record_id.startsWith("/company/"))
     return html`<a href="${`https://find-and-update.company-information.service.gov.uk${e.record_id}`}" rel="noopener">Companies House record</a>`;
   if (e.source === "what-if") return "Your what-if";
+  if (e.record_id.startsWith("https://ofac.treasury.gov/"))
+    return html`<a href="${e.record_id}" rel="noopener">OFAC enforcement notice</a>`;
   return e.record_id;
 }
 

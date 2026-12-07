@@ -902,6 +902,58 @@
    }
   },
   {
+   "query": "Almaz Antey Telecommunications LLC",
+   "report": {
+    "verdict": "restricted",
+    "target": {
+     "kind": "entity",
+     "id": "rec:almaz-antey-telecommunications-llc",
+     "exact": true
+    },
+    "alternatives": [],
+    "what_if": "",
+    "edges": 1,
+    "rules": [
+     {
+      "rule": "OFAC",
+      "verdict": "restricted",
+      "lo": 51.0,
+      "hi": 51.0,
+      "note": "",
+      "listed": false,
+      "settle": [],
+      "paths": [
+       [
+        "rec:joint-stock-company-concern-almaz-antey",
+        "rec:almaz-antey-telecommunications-llc"
+       ]
+      ],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
+      ]
+     },
+     {
+      "rule": "BIS",
+      "verdict": "restricted",
+      "lo": 51.0,
+      "hi": 51.0,
+      "note": "Affiliates Rule: suspended through 2027-01-10; shown so you can prepare.",
+      "listed": false,
+      "settle": [],
+      "paths": [
+       [
+        "rec:joint-stock-company-concern-almaz-antey",
+        "rec:almaz-antey-telecommunications-llc"
+       ]
+      ],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "query": "Audax Consulting Trust Establishment",
    "report": {
     "verdict": "restricted",
@@ -4768,6 +4820,53 @@
       "paths": [],
       "listings": [
        "sdn:43098"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": "Joint-Stock Company Concern Almaz-Antey",
+   "report": {
+    "verdict": "restricted",
+    "target": {
+     "kind": "entity",
+     "id": "rec:joint-stock-company-concern-almaz-antey",
+     "exact": true
+    },
+    "alternatives": [
+     "el:6d6808216ebc1a9907c694cdb59b0d67f2b01f79975bc2e8690b044f",
+     "el:73e4596314c2357c6af1e90ba10a58ed2769edaf5d2ba8c0d585919d",
+     "sdn:16865",
+     "sdn:17258"
+    ],
+    "what_if": "",
+    "edges": 0,
+    "rules": [
+     {
+      "rule": "OFAC",
+      "verdict": "restricted",
+      "lo": 0,
+      "hi": 0,
+      "note": "Listed itself.",
+      "listed": true,
+      "settle": [],
+      "paths": [],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
+      ]
+     },
+     {
+      "rule": "BIS",
+      "verdict": "restricted",
+      "lo": 0,
+      "hi": 0,
+      "note": "Listed itself.",
+      "listed": true,
+      "settle": [],
+      "paths": [],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
       ]
      }
     ]
