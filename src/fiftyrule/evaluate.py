@@ -105,6 +105,10 @@ CASES = [
     Case("Legal form differs from the listing", "\"GEA AG\" is not \"GEA OOO\": same words, different company form",
          "TERN LOGISTICS OOO", "name_match", [], unlinked_listings=[("TERN LOGISTICS OOO", "SDN", ["RU"])],
          query="Tern Logistics AG"),
+    Case("Chain longer than Fifty follows", "Owners beyond the 8 levels walked are unseen, so no clearance",
+         "Tern Logistics", "cant_clear",
+         [("Ashgrove Metals", "Link 9", 100, 100)] + [(f"Link {i}", f"Link {i - 1}", 100, 100) for i in range(9, 1, -1)]
+         + [("Link 1", "Tern Logistics", 100, 100)], {"Ashgrove Metals": ("SDN", False)}),
     Case("Two companies, one name", "Different companies sharing a name get no verdict until identified",
          "Tern Logistics", "ambiguous", [("Cobalt Holdings", "Tern Logistics", 10, 10)],
          extra_entities=[("second", "Tern Logistics")]),

@@ -185,11 +185,14 @@ function upstream(db: Db, target: string) {
     }
     frontier = nxt;
   }
+  // Where the walk stopped although the records name owners above.
+  const cut = frontier.length ? [...new Set(db.query("MATCH (o:Entity)-[:OWNS]->(x:Entity) WHERE x.id IN $ids RETURN x.id AS x",
+    { ids: frontier }).map((r) => r.x as string))].sort() : [];
   for (const r of db.query("MATCH (e:Entity) WHERE e.id IN $ids RETURN e", { ids: [...seen].sort() })) {
     const p = props(r.e);
     entities[p.id] = p;
   }
-  return { entities, edges, same };
+  return { entities, edges, same, cut };
 }
 
 function listingsOf(db: Db, ids: string[]): Record<string, Listing[]> {
@@ -322,7 +325,7 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
     target = exactEntities[0];
   }
 
-  const { entities, edges: rawEdges0, same } = upstream(db, target.id);
+  const { entities, edges: rawEdges0, same, cut } = upstream(db, target.id);
   let rawEdges = rawEdges0;
   const listedBy = listingsOf(db, Object.keys(entities).sort());
   const uf = new Union();
@@ -368,6 +371,13 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
       rr.hi = 100;
       rr.note = "Fifty has no ownership records for this company.";
       rr.settle = [`who owns ${target.name}, and with what shares`];
+    }
+    if (cut.length && rr.verdict === "clear") {
+      // Owners beyond the levels Fifty follows are unseen, so a clearance would overreach.
+      rr.verdict = "cant_clear";
+      rr.hi = 100;
+      rr.note = `Fifty follows at most ${MAX_HOPS} levels of owners, and the records go further.`;
+      rr.settle = cut.map((x) => `who owns ${x} above the ${MAX_HOPS} levels Fifty follows`);
     }
     if (rule === "BIS" && !f.listed && f.verdict !== "clear")
       rr.note = `Affiliates Rule: suspended through ${BIS_SUSPENDED_THROUGH}; shown so you can prepare.`;

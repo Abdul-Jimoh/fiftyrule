@@ -189,6 +189,15 @@
   "pass": true
  },
  {
+  "case": "Chain longer than Fifty follows",
+  "tests": "Owners beyond the 8 levels walked are unseen, so no clearance",
+  "expected": "cant_clear",
+  "got": "cant_clear",
+  "range": "0-100%",
+  "bis": "cant_clear",
+  "pass": true
+ },
+ {
   "case": "Two companies, one name",
   "tests": "Different companies sharing a name get no verdict until identified",
   "expected": "ambiguous",

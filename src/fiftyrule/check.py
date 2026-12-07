@@ -121,8 +121,9 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
     return exact + [c for c in out if not c.exact][: max(0, limit - len(exact))]
 
 
-def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tuple[str, str]]]:
-    """Every entity that owns the target directly or indirectly, following SAME_AS links between sources."""
+def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tuple[str, str]], list[str]]:
+    """Every entity that owns the target directly or indirectly, following SAME_AS links between sources, up to
+    MAX_HOPS levels. Also returns the companies where the walk stopped although the records name owners above them."""
     entities: dict[str, dict] = {}
     edges: list[Edge] = []
     same: list[tuple[str, str]] = []
@@ -148,11 +149,13 @@ def _upstream(conn, target: str) -> tuple[dict[str, dict], list[Edge], list[tupl
                 seen.add(r["b"])
                 nxt.append(r["b"])
         frontier = nxt
+    cut = sorted({r["x"] for r in conn.execute(
+        "MATCH (o:Entity)-[:OWNS]->(x:Entity) WHERE x.id IN $ids RETURN x.id AS x", {"ids": frontier})}) if frontier else []
     rows = conn.execute("MATCH (e:Entity) WHERE e.id IN $ids RETURN e", {"ids": sorted(seen)}).fetchall()
     for r in rows:
         props = _node_props(r["e"])
         entities[props["id"]] = props
-    return entities, edges, same
+    return entities, edges, same, cut
 
 
 def _listings(conn, ids: list[str]) -> dict[str, list[dict]]:
@@ -295,7 +298,7 @@ def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report
         target = exact_entities[0]
         own_listings = set()
 
-    entities, raw_edges, same = _upstream(conn, target.id)
+    entities, raw_edges, same, cut = _upstream(conn, target.id)
     listed_by = _listings(conn, sorted(entities))
     uf = _Union()
     for a, b in same:
@@ -338,6 +341,11 @@ def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report
             rr.verdict, rr.hi = Verdict.CANT_CLEAR.value, 100.0
             rr.note = "Fifty has no ownership records for this company."
             rr.settle = [f"who owns {target.name}, and with what shares"]
+        if cut and rr.verdict == Verdict.CLEAR.value:
+            # Owners beyond the levels Fifty follows are unseen, so a clearance would overreach.
+            rr.verdict, rr.hi = Verdict.CANT_CLEAR.value, 100.0
+            rr.note = f"Fifty follows at most {MAX_HOPS} levels of owners, and the records go further."
+            rr.settle = [f"who owns {x} above the {MAX_HOPS} levels Fifty follows" for x in cut]
         if rule == "BIS" and not f.listed and f.verdict is not Verdict.CLEAR:
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
