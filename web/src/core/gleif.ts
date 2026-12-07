@@ -45,9 +45,9 @@ export function toRecord(d: any): LeiRecord {
   };
 }
 
-/** Why GLEIF has no parent for a company, in plain words. */
+/** Why GLEIF has no parent for a company, in plain words. These are what the company itself reported to GLEIF. */
 export const EXCEPTION_REASON: Record<string, string> = {
-  NATURAL_PERSONS: "it is controlled by individuals, not by another company",
+  NATURAL_PERSONS: "the company reported that no other company sits above it, only people or shareholders",
   NON_CONSOLIDATING: "no company consolidates it in its accounts",
   NO_KNOWN_PERSON: "no person or company is known to control it",
   NON_PUBLIC: "its parent isn't disclosed publicly",
@@ -129,7 +129,9 @@ export async function ingestChain(db: Db, lei: string, get: FetchJson = fetchJso
     if (!parent) {
       const ex = await get(`${API}/lei-records/${child}/direct-parent-reporting-exception`);
       const reason = ex?.data?.attributes?.reason ?? "";
-      out.noParent = { lei: child, reason: EXCEPTION_REASON[reason] ?? (reason ? reason.toLowerCase().replaceAll("_", " ") : "GLEIF reports no parent") };
+      out.noParent = { lei: child, reason: reason
+        ? `${EXCEPTION_REASON[reason] ?? reason.toLowerCase().replaceAll("_", " ")} (GLEIF reason: ${reason})`
+        : "GLEIF gives no reason" };
       break;
     }
     if (!LEI.test(parent)) {

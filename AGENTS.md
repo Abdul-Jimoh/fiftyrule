@@ -84,7 +84,7 @@ engine or the data.
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |
 | The browser explorer gives the same answers as the Python engine | `cd web && npm test` | 592 passed: 584 parity checks (512 queries plus name keys and vectors) and 8 GLEIF lookup tests |
-| A company outside the subset is looked up live in GLEIF, and its parent chain stops at the first company already loaded | `web/test/gleif.test.ts`; in the explorer, check "Apple Inc." | Tests pass; Apple Inc. shows "Can't clear" with "GLEIF reports no parent company: it is controlled by individuals" |
+| A company outside the subset is looked up live in GLEIF, and its parent chain stops at the first company already loaded | `web/test/gleif.test.ts`; in the explorer, check "Apple Inc." | Tests pass; Apple Inc. shows "Can't clear" with "GLEIF reports no parent company: the company reported that no other company sits above it, only people or shareholders (GLEIF reason: NATURAL_PERSONS)" |
 | The explorer runs Relate in the browser with no server | `cd web && npm run build && npx vite preview`, then open the page | status line "Ready · 21,217 listed parties and 449 companies loaded into Relate" |
 
 ## Data in the store

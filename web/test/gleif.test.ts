@@ -75,7 +75,7 @@ describe("live GLEIF lookup", () => {
       [`/lei-records/${LONE}/direct-parent-reporting-exception`]: { data: { attributes: { reason: "NATURAL_PERSONS" } } },
     });
     const f = await ingestChain(db, LONE, get);
-    expect(f?.noParent).toEqual({ lei: LONE, reason: "it is controlled by individuals, not by another company" });
+    expect(f?.noParent).toEqual({ lei: LONE, reason: "the company reported that no other company sits above it, only people or shareholders (GLEIF reason: NATURAL_PERSONS)" });
     const r = check(db, LONE);
     expect(r.rules.every((x) => x.verdict === "cant_clear" && x.note.startsWith("Fifty has no ownership records"))).toBe(true);
   });
