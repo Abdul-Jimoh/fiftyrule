@@ -17,6 +17,10 @@ it in total, directly or through other companies, a name screen won't flag it. C
 
 - **restricted:** stop. Don't proceed with the action. Report the `paths`: each path names the listed party, every
   company in between, and each share with its source and record id. Hand it to a compliance person.
+- **name_match:** stop and confirm. The name you sent is a listed name, but nothing ties the company you mean to
+  that listing: "GEA AG" may not be the listed "GEA OOO". Compare the country, address and registration number in
+  `listings` with what you know of the company, or ask the user. Don't treat it as cleared, and don't report it as
+  restricted until it's confirmed.
 - **cant_clear:** pause. Don't proceed yet. Ask for the facts listed in `settle`, such as the exact share an owner
   holds, or whether a name match is really the listed party. Re-run the check with `what_if_owner`, `what_if_lo` and
   `what_if_hi` once you have an answer.
@@ -25,6 +29,8 @@ it in total, directly or through other companies, a name screen won't flag it. C
   It isn't a guarantee: Fifty can't see owners the records don't publish.
 - **no_exact_match:** no verdict was given. The name you sent matches no record exactly. Pick the right company
   from `alternatives` and call again with its exact name or LEI, or ask the user.
+- **ambiguous:** no verdict was given. Several different companies have this name. Call again with the LEI or UK
+  company number of the one you mean, from `alternatives`, or ask the user.
 - **not_found:** the company isn't in Fifty's data. That's not a clearance. Ask for an ownership declaration.
 
 Always check that `target` is the company you meant. If it isn't, look at `alternatives` or ask the user.

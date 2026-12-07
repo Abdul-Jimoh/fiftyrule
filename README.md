@@ -56,6 +56,9 @@ the Military End-User List to companies those parties own 50% or more.
 Type a company name, an LEI or a UK company number. For each rule, Fifty answers:
 
 - **Restricted:** listed parties own 50% or more, even using the lowest number in every band. Don't deal with them.
+- **Name on a list** (`name_match`): the name you typed is a listed name, but nothing ties the company you mean to
+  that listing. "GEA AG" isn't proven to be the sanctioned "GEA OOO", so Fifty shows the list entry's country and
+  record and asks you to confirm, instead of saying Restricted.
 - **Can't clear:** the total could fall on either side of 50%. Fifty names the fact that would decide it, such as
   "the exact share Pearl Holdings holds", so you know what to ask the company.
 - **No listed owner found** (`clear` in the JSON): the total stays below 50% even using the highest number in every
@@ -177,7 +180,8 @@ commit. The store is rebuilt from the committed subset with `uv run python -m fi
 **What Relate does in each check** ([src/fiftyrule/check.py](src/fiftyrule/check.py)):
 1. **Find the company.** An LEI or UK company number is looked up directly. Otherwise a full-text index
    (`entity_names`, `listing_names`) finds names and aliases, and only an exact match (legal forms such as "Ltd" or
-   "PJSC" ignored) can lead to a verdict. If nothing matches exactly, a vector index (`entity_vectors`) over character-trigram name vectors
+   "PJSC" ignored) can lead to a verdict. A listed name that no company record is firmly linked to (by LEI, company
+   number or list record number) gives "Name on a list", never "Restricted". If nothing matches exactly, a vector index (`entity_vectors`) over character-trigram name vectors
    suggests near spellings ("Rosneft Deutchland" → Rosneft Deutschland GmbH). Suggestions never get a verdict.
 2. **Walk the ownership upward.** Cypher follows `OWNS` edges into the target, one level at a time, and crosses
    `SAME_AS` links between sources. It collects every owner, each stake band, and the source record behind it.

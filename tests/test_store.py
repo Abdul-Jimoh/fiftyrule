@@ -27,3 +27,17 @@ def test_listed_owner_is_linked_by_record_number(conn):
     rep = check(conn, "Joint-Stock Company Concern Almaz-Antey")
     assert rep.target.kind == "entity"
     assert all(r.listed and r.verdict == "restricted" for r in rep.rules)
+
+
+@pytest.mark.parametrize("query, listed", [("GEA AG", "GEA OOO"), ("Solid Inc", "SOLID LTD"), ("TCL", "Techno-Commercial")])
+def test_a_listed_name_alone_is_a_match_to_confirm_not_a_verdict(conn, query, listed):
+    rep = check(conn, query)
+    assert rep.verdict == "name_match" and rep.target.name == listed
+    assert all(r.verdict != "restricted" for r in rep.rules)
+    assert any(r.verdict == "name_match" and r.settle and r.listings for r in rep.rules)
+
+
+def test_a_clashing_legal_form_is_reported(conn):
+    ofac = next(r for r in check(conn, "GEA AG").rules if r.rule == "OFAC")
+    assert "the legal form differs (AG typed, OOO listed)" in ofac.note
+

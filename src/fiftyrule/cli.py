@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .check import RULE_NAMES, Report, check, open_store
 
-LABEL = {"restricted": "RESTRICTED", "cant_clear": "CAN'T CLEAR", "clear": "NO LISTED OWNER FOUND", "not_found": "NOT FOUND",
+LABEL = {"restricted": "RESTRICTED", "name_match": "NAME ON A LIST", "cant_clear": "CAN'T CLEAR", "clear": "NO LISTED OWNER FOUND", "not_found": "NOT FOUND",
          "no_exact_match": "NO EXACT MATCH", "ambiguous": "AMBIGUOUS"}
 
 
@@ -58,7 +58,7 @@ def render(rep: Report) -> str:
         lines[1:1] = [rep.what_if]
     for r in rep.rules:
         head = f"{RULE_NAMES[r.rule]}: {LABEL[r.verdict]}"
-        if not r.listed and (r.paths or r.settle or r.hi > 0):  # a share only means something with ownership evidence
+        if not r.listed and r.verdict != "name_match" and (r.paths or r.settle or r.hi > 0):  # a share only means something with ownership evidence
             head += f" (listed parties hold {_pct(r.lo, r.hi)})"
         lines.append(head)
         if r.note:

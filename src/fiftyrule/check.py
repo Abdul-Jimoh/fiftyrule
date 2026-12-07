@@ -7,13 +7,15 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .engine import Graph, Stake, Verdict
-from .normalize import entity_key, name_vector
+from .normalize import entity_key, legal_forms, name_vector
 
 MAX_HOPS = 8
 BIS_SUSPENDED_THROUGH = "2027-01-10"
 RULE_NAMES = {"OFAC": "OFAC 50 Percent Rule", "BIS": "BIS Affiliates Rule (15 CFR 744.8, 744.11, 744.21)"}
 _LEI = re.compile(r"^[A-Z0-9]{18}[0-9]{2}$")
 _UK_NO = re.compile(r"^(?:[A-Z]{2}\d{6}|\d{8})$")
+# The typed name is a listed name, but nothing ties the company meant to that listing: confirm before acting.
+NAME_MATCH = "name_match"
 
 
 @dataclass
@@ -58,7 +60,8 @@ class Report:
     query: str
     target: Candidate | None
     alternatives: list[Candidate]
-    verdict: str  # most severe across rules; "no_exact_match", "ambiguous" or "not_found" give no verdict
+    verdict: str  # most severe across rules (restricted, name_match, cant_clear, clear); "no_exact_match",
+    # "ambiguous" and "not_found" give no verdict
     rules: list[RuleResult]
     entities: dict[str, dict]
     edges: list[Edge]
@@ -220,23 +223,34 @@ def _listing_props(conn, listing_id: str) -> dict:
 
 
 def _listing_report(conn, listings: list[Candidate], query: str, alternatives: list[Candidate]) -> Report:
-    """The query names listed parties and no company record: every listing with that exact name counts."""
+    """The query is a listed name, and no company record is firmly linked to that listing. A name alone doesn't show
+    the company the user means is the listed one ("GEA AG" is not "GEA OOO"), so the answer is a name match to
+    confirm, never "restricted"."""
     props = [_listing_props(conn, c.id) for c in listings]
+    key, forms = entity_key(query), legal_forms(query)
     rules = []
     for rule in ("OFAC", "BIS"):
         hits = [p for p in props if rule in (p.get("rules") or [])]
         if hits:
-            key = entity_key(query)
-            note = "On the list itself: " + "; ".join(
-                f"{p['list']} {p['name']} (record {p['record_id']})"
-                + ("" if entity_key(p["name"]) == key else " (matched through an alias)") for p in hits)
-            rules.append(RuleResult(rule, Verdict.RESTRICTED.value, 100.0, 100.0, note=note, listed=True,
-                                    listings={p["id"]: [p] for p in hits}))
+            parts, settle = [], []
+            for p in hits:
+                matched = next((n for n in [p["name"], *(p.get("aliases") or [])] if entity_key(n) == key), p["name"])
+                theirs = legal_forms(matched)
+                where = ", ".join(p.get("countries") or [])
+                parts.append(f"{p['list']} {p['name']} (record {p['record_id']}{', ' + where if where else ''})"
+                             + ("" if matched == p["name"] else f", through the alias {matched}")
+                             + (f"; the legal form differs ({', '.join(sorted(forms)).upper()} typed, "
+                                f"{', '.join(sorted(theirs)).upper()} listed)" if forms and theirs and not forms & theirs
+                                else ""))
+                settle.append(f"whether {query.strip()} is the listed {p['name']} ({p['list']} record {p['record_id']}): "
+                              "compare its country, address and registration number with the list entry")
+            rules.append(RuleResult(rule, NAME_MATCH, 0.0, 100.0, note="Same name as: " + "; ".join(parts),
+                                    settle=settle, listings={p["id"]: [p] for p in hits}))
         else:  # no ownership data is not a clearance
             rules.append(RuleResult(rule, Verdict.CANT_CLEAR.value, 0.0, 100.0,
                                     note="Fifty has no ownership records for this name.",
                                     settle=[f"who owns {listings[0].name}, and with what shares"]))
-    return Report(query, listings[0], alternatives, Verdict.RESTRICTED.value, rules, {p["id"]: p for p in props}, [])
+    return Report(query, listings[0], alternatives, NAME_MATCH, rules, {p["id"]: p for p in props}, [])
 
 
 def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> Report:
@@ -314,7 +328,7 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
             rr.note = f"Affiliates Rule: suspended through {BIS_SUSPENDED_THROUGH}; shown so you can prepare."
         results.append(rr)
 
-    order = [Verdict.RESTRICTED.value, Verdict.CANT_CLEAR.value, Verdict.CLEAR.value]
+    order = [Verdict.RESTRICTED.value, NAME_MATCH, Verdict.CANT_CLEAR.value, Verdict.CLEAR.value]
     headline = min((r.verdict for r in results), key=order.index)
     names = {eid: e.get("name", eid) for eid, e in entities.items()}
     for r in results:  # paths and facts read better with names than ids

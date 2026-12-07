@@ -7,7 +7,7 @@ command that shows it.
 
 Fifty checks whether a company is restricted because of who owns it, under the OFAC 50 Percent Rule and the BIS
 Affiliates Rule. It walks an ownership graph stored in a Relate single-file store (`data/fifty.rl`) and returns, per
-rule, a verdict (`restricted`, `cant_clear`, `clear`), bounds on the share held by listed parties, the ownership paths,
+rule, a verdict (`restricted`, `name_match`, `cant_clear`, `clear`), bounds on the share held by listed parties, the ownership paths,
 and the facts that would settle an undecided case. It's a research tool, not legal advice.
 
 ## Layout
@@ -80,6 +80,7 @@ engine or the data.
 | A 25-50% band from a name-matched listed owner can't be cleared | `uv run fifty check "Polyus Finance"` | `CAN'T CLEAR`, 0-50%, two settle facts |
 | GLEIF consolidation alone never decides a verdict | `uv run fifty check "Rosneft Deutschland GmbH"` | `CAN'T CLEAR`, 0-100%, GLEIF path |
 | An Entity List ownership chain is a BIS matter, labelled as suspended | `uv run fifty check "Ostra Precision"` (fictional) | BIS `RESTRICTED` 75-100% with the suspension note; OFAC `NO LISTED OWNER FOUND` |
+| A listed name alone never gives "restricted" | `uv run fifty check "GEA AG"`; `uv run pytest tests/test_store.py -q` | `NAME ON A LIST` for the SDN entry GEA OOO, with "the legal form differs (AG typed, OOO listed)" and a settle fact |
 | A partial or misspelt name gets suggestions, never a verdict | `uv run fifty check "Shell"` and `uv run fifty check "Rosneft Deutchland"` (CLI; the explorer also searches GLEIF live, where SHELL PLC is an exact match) | `no_exact_match` with candidates |
 | The MCP tool returns the same report | Start `uv run fifty-mcp` (stdio) and call `check_counterparty` with `{"name_or_lei": "Harbor Light Trading"}` | JSON with `verdict: restricted` |
 | The store rebuilds offline from the committed subset | `uv run python -m fiftyrule.build store` | same counts as `data/subset/*.jsonl` |

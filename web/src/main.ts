@@ -342,7 +342,7 @@ function render(report: Report, ms: number) {
         <div class="whatif-out" id="whatif-out" aria-live="polite">${whatIfOutcome(report, report)}</div>
         <div class="whatif-actions"><button class="pill light" type="button" id="whatif-reset">Back to the records</button></div></div></div>` : ""}
     <div class="block"><header><span class="label">${no()} What would settle it</span><h3 class="headline">Facts that decide it</h3>
-      <p>If the verdict is “Can't clear”, these are the facts that would turn it into a firm answer.</p></header>
+      <p>If the verdict is “Can't clear” or “Name on a list”, these are the facts that would turn it into a firm answer.</p></header>
       <div id="settle">${settleBlock(report)}</div></div>
     <div class="block"><header><span class="label">${no()} Evidence</span><h3 class="headline">Every record behind it</h3>
       <p>${report.disclaimer}</p></header><div id="evidence">${evidenceBlock(report)}</div></div>

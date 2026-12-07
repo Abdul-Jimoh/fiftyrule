@@ -145,10 +145,10 @@
  },
  {
   "case": "Listed name typed",
-  "tests": "The name typed is listed: the answer is about the listed party",
-  "expected": "restricted",
-  "got": "restricted",
-  "range": "100-100%",
+  "tests": "A listed name alone is a match to confirm, never a verdict on its own",
+  "expected": "name_match",
+  "got": "name_match",
+  "range": "0-100%",
   "bis": "cant_clear",
   "pass": true
  },
@@ -173,9 +173,18 @@
  {
   "case": "Name-matched record shares a listed name",
   "tests": "Only a firm (LEI or company number) link lets a record answer for a listing",
-  "expected": "restricted",
-  "got": "restricted",
-  "range": "100-100%",
+  "expected": "name_match",
+  "got": "name_match",
+  "range": "0-100%",
+  "bis": "cant_clear",
+  "pass": true
+ },
+ {
+  "case": "Legal form differs from the listing",
+  "tests": "\"GEA AG\" is not \"GEA OOO\": same words, different company form",
+  "expected": "name_match",
+  "got": "name_match",
+  "range": "0-100%",
   "bis": "cant_clear",
   "pass": true
  },

@@ -946,6 +946,13 @@ input {
 .verdict-word[data-verdict="cant_clear"] {
   color: var(--amber);
 }
+.verdict-word[data-verdict="name_match"] {
+  white-space: normal;
+  font-size: min(10.5cqi, 96px);
+  line-height: 0.92;
+  max-width: 9.5em;
+  color: var(--red);
+}
 .verdict-word[data-verdict="clear"] {
   white-space: normal;
   font-size: min(10.5cqi, 96px);
@@ -2079,6 +2086,9 @@ pre.code {
   letter-spacing: -0.02em;
 }
 .wo-verdict[data-verdict="restricted"] {
+  color: var(--red);
+}
+.wo-verdict[data-verdict="name_match"] {
   color: var(--red);
 }
 .wo-verdict[data-verdict="cant_clear"] {

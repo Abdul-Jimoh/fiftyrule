@@ -6,6 +6,7 @@ import { gsap, reduced } from "./motion";
 
 export const VERDICT_WORD: Record<string, string> = {
   restricted: "Restricted",
+  name_match: "Name on a list",
   cant_clear: "Can't clear",
   clear: "No listed owner found",
 };
@@ -52,6 +53,8 @@ export function initLines(root: ParentNode, animate: boolean, from0 = true) {
 
 export function summary(r: RuleResult, name: string, live?: Report["live"]): string {
   if (r.listed) return `${name} is on the list itself.`;
+  if (r.verdict === "name_match")
+    return "The name you typed is on this rule's lists, but a name alone doesn't show it's the same company. Compare the country, address and registration number with the list entry before you deal with it.";
   if (r.note.startsWith("Fifty has no ownership records"))
     return live?.noParent
       ? `GLEIF reports no parent company: ${live.noParent.reason}. GLEIF doesn't record shareholders, so who owns it is still open, and no records is not a clearance.`
@@ -69,6 +72,7 @@ export function summary(r: RuleResult, name: string, live?: Report["live"]): str
 
 function readout(r: RuleResult) {
   if (r.listed) return "On the list";
+  if (r.verdict === "name_match") return "Same name";
   if (r.note.startsWith("Fifty has no ownership records")) return "No records";
   return pct(r.lo, r.hi);
 }
@@ -93,8 +97,9 @@ export function verdictBlocks(report: Report): Raw {
       <h3 class="verdict-word display" data-verdict="${r.verdict}">${VERDICT_WORD[r.verdict]}</h3>
       <p class="verdict-sum">${summary(r, name, report.live)}</p>
       <div><div class="readout">${readout(r)}</div>
-        <span class="label">${r.listed ? "Listed under its own name" : "Share held by listed parties"}</span></div>
-      ${r.listed ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
+        <span class="label">${r.listed ? "Listed under its own name" : r.verdict === "name_match" ? "Not confirmed as the same company" : "Share held by listed parties"}</span></div>
+      ${r.listed || r.verdict === "name_match" ? listedAs(r, report.target!.id) : fiftyLine(r.lo, r.hi, r.verdict)}
+      ${r.verdict === "name_match" && r.note.includes("legal form differs") ? html`<p class="verdict-note">${r.note.replace(/^Same name as: /, "Listed as ")}.</p>` : ""}
       ${r.rule === "BIS" && r.note.includes("suspended") ? html`<p class="verdict-note">The Affiliates Rule is suspended until 10 January 2027. This result shows how the company would stand once it applies.</p>` : ""}
       ${r.listed && r.note && r.note !== "Listed itself." ? html`<p class="verdict-note">${r.note}</p>` : ""}
     </section>`)}</div>`;

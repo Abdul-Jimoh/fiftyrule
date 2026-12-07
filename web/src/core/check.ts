@@ -1,7 +1,7 @@
 // Port of src/fiftyrule/check.py. The report has the same shape as `fifty check --json` and the MCP tool.
 
 import { Graph, fmt, stake, type Stake, type Verdict } from "./engine";
-import { entityKey, nameVector } from "./normalize";
+import { entityKey, legalForms, nameVector } from "./normalize";
 
 export const MAX_HOPS = 8;
 export const BIS_SUSPENDED_THROUGH = "2027-01-10";
@@ -51,9 +51,12 @@ export interface Listing {
   [k: string]: unknown;
 }
 
+/** The typed name is a listed name, but nothing ties the company meant to that listing: confirm before acting. */
+export type RuleVerdict = Verdict | "name_match";
+
 export interface RuleResult {
   rule: "OFAC" | "BIS";
-  verdict: Verdict;
+  verdict: RuleVerdict;
   lo: number;
   hi: number;
   note: string;
@@ -63,7 +66,7 @@ export interface RuleResult {
   listings: Record<string, Listing[]>;
 }
 
-export type Headline = Verdict | "no_exact_match" | "ambiguous" | "not_found";
+export type Headline = RuleVerdict | "no_exact_match" | "ambiguous" | "not_found";
 
 /** Set only by the browser explorer, when it looked a company up in GLEIF's live register. */
 export interface LiveInfo {
@@ -236,33 +239,46 @@ function paths(graph: Graph, target: string, sources: Set<string>, limit = 20): 
 
 const props = (node: any): Row => ({ ...(node?.properties ?? node) });
 
+/** The query is a listed name, and no company record is firmly linked to that listing. A name alone doesn't show
+ * the company the user means is the listed one ("GEA AG" is not "GEA OOO"), so the answer is a name match to
+ * confirm, never "restricted". */
 function listingReport(db: Db, listings: Candidate[], query: string, alternatives: Candidate[]): Report {
   const ps = listings.map((c) => props(db.query("MATCH (l:Listing {id: $id}) RETURN l", { id: c.id })[0].l));
+  const key = entityKey(query), forms = legalForms(query);
+  const up = (f: Set<string>) => [...f].sort().join(", ").toUpperCase();
   const rules: RuleResult[] = [];
   for (const rule of ["OFAC", "BIS"] as const) {
     const hits = ps.filter((p) => (p.rules ?? []).includes(rule));
     if (hits.length) {
-      const key = entityKey(query);
-      const note = "On the list itself: " + hits.map((p) =>
-        `${p.list} ${p.name} (record ${p.record_id})` + (entityKey(p.name) === key ? "" : " (matched through an alias)"),
-      ).join("; ");
-      rules.push({ rule, verdict: "restricted", lo: 100, hi: 100, note, listed: true, settle: [], paths: [],
-        listings: Object.fromEntries(hits.map((p) => [p.id, [p as Listing]])) });
+      const parts: string[] = [], settle: string[] = [];
+      for (const p of hits) {
+        const matched = [p.name, ...(p.aliases ?? [])].find((n: string) => entityKey(n) === key) ?? p.name;
+        const theirs = legalForms(matched);
+        const where = (p.countries ?? []).join(", ");
+        const clash = forms.size && theirs.size && ![...forms].some((f) => theirs.has(f));
+        parts.push(`${p.list} ${p.name} (record ${p.record_id}${where ? ", " + where : ""})` +
+          (matched === p.name ? "" : `, through the alias ${matched}`) +
+          (clash ? `; the legal form differs (${up(forms)} typed, ${up(theirs)} listed)` : ""));
+        settle.push(`whether ${query.trim()} is the listed ${p.name} (${p.list} record ${p.record_id}): ` +
+          "compare its country, address and registration number with the list entry");
+      }
+      rules.push({ rule, verdict: "name_match", lo: 0, hi: 100, note: "Same name as: " + parts.join("; "), listed: false,
+        settle, paths: [], listings: Object.fromEntries(hits.map((p) => [p.id, [p as Listing]])) });
     } else {
       rules.push({ rule, verdict: "cant_clear", lo: 0, hi: 100, note: "Fifty has no ownership records for this name.",
         listed: false, settle: [`who owns ${listings[0].name}, and with what shares`], paths: [], listings: {} });
     }
   }
-  return { query, target: listings[0], alternatives, verdict: "restricted", rules,
+  return { query, target: listings[0], alternatives, verdict: "name_match", rules,
     entities: Object.fromEntries(ps.map((p) => [p.id, p])), edges: [], what_if: "", disclaimer: DISCLAIMER };
 }
 
-const ORDER: Verdict[] = ["restricted", "cant_clear", "clear"];
+const ORDER: RuleVerdict[] = ["restricted", "name_match", "cant_clear", "clear"];
 
 export function check(db: Db, query: string, whatIf?: WhatIf): Report {
+  const empty = { rules: [], entities: {}, edges: [], what_if: "", disclaimer: DISCLAIMER };
   const cands = resolve(db, query);
   const exact = cands.filter((c) => c.exact);
-  const empty = { rules: [], entities: {}, edges: [], what_if: "", disclaimer: DISCLAIMER };
   if (!exact.length)
     return { query, target: null, alternatives: cands, verdict: cands.length ? "no_exact_match" : "not_found", ...empty };
   const exactEntities = exact.filter((c) => c.kind === "entity");

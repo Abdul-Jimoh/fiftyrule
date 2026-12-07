@@ -33,6 +33,11 @@ export function entityKey(name: string): string {
   return key || f;
 }
 
+/** The legal-form words in a name ("GEA AG" -> {"ag"}), for telling an AG from an OOO with the same name. */
+export function legalForms(name: string): Set<string> {
+  return new Set(fold(name).match(FORM_RE) ?? []);
+}
+
 export const VECTOR_DIMS = 128;
 
 const CRC_TABLE = (() => {

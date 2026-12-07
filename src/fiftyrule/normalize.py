@@ -37,6 +37,11 @@ def entity_key(name: str) -> str:
     return key or fold(name)
 
 
+def legal_forms(name: str) -> set[str]:
+    """The legal-form words in a name ("GEA AG" -> {"ag"}), for telling an AG from an OOO with the same name."""
+    return set(_FORM_RE.findall(fold(name)))
+
+
 def person_key(name: str) -> str:
     """Comparison key for a person: folded tokens without honorifics, sorted so word order doesn't matter."""
     folded = _HONORIFICS.sub("", fold(name))

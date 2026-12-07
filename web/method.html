@@ -75,6 +75,7 @@
             <ul>
               <li><strong>Identifiers first.</strong> An LEI or UK company number goes straight to the record.</li>
               <li><strong>Names must match exactly</strong>, ignoring legal forms such as “Ltd”, “GmbH” or “PJSC”. A partial match gets a list of suggestions with their identifiers, never a verdict.</li>
+              <li><strong>A listed name alone is not proof.</strong> If the name typed is on a list but no company record is tied to that listing by an identifier, the answer is “Name on a list”: Fifty shows the list entry's country and record and asks you to confirm. “GEA AG” is not shown to be the listed “GEA OOO”.</li>
               <li><strong>Spelling slips</strong> (“Rosneft Deutchland”) are caught by a vector index over character trigrams, which suggests the likely company.</li>
               <li><strong>Several companies with one name</strong> give “Which one?” rather than a guess.</li>
               <li><strong>List matches are graded.</strong> A match by LEI or company number is firm. A match by name and country is flagged for review: it can make a result “Can't clear”, but never “Restricted”.</li>

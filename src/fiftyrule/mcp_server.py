@@ -20,11 +20,19 @@ def check_counterparty(name_or_lei: str, what_if_owner: str | None = None,
     Call this before onboarding, paying or shipping to a counterparty, even when a name screen came back clean:
     a company owned 50% or more by listed parties is restricted although its own name is on no list.
 
-    Returns `verdict` ("restricted", "cant_clear", "clear", "no_exact_match" or "not_found") and, per rule, the
-    bounds on the share
-    listed parties hold (`lo`, `hi`), the ownership `paths` from listed parties to the company, the `settle` facts
-    that would turn "cant_clear" into a firm answer, and every evidence edge with its source and record id.
-    "no_exact_match" gives no verdict: pick the right name from `alternatives` and call again.
+    Returns `verdict`, the most severe across the two rules:
+    - "restricted": on a list itself, or listed parties own 50% or more even at the low end of every band.
+    - "name_match": the name typed is a listed name, but nothing ties the company you mean to that listing.
+      Confirm it from the list entry's country, address and registration number before acting; don't treat it
+      as cleared.
+    - "cant_clear": the records allow either side of 50%, or there are no ownership records. `settle` names the
+      facts that would decide it.
+    - "clear" (shown as "No listed owner found"): below 50% even at the high end, for the owners the records
+      publish. Owners the records don't publish aren't seen.
+    - No verdict: "no_exact_match" (pick from `alternatives` and call again), "ambiguous" (several companies have
+      this name: call again with the LEI or company number), "not_found".
+    Per rule it also gives the bounds on the share listed parties hold (`lo`, `hi`), the ownership `paths` from
+    listed parties to the company, and every evidence edge with its source and record id.
     Check `target` too: if it is not the company you meant, look at `alternatives`.
     A BIS result for a company that is itself on the Entity List or MEU List (`listed: true`) is in force now.
     A BIS result that comes only through ownership is under the Affiliates Rule, suspended through 2027-01-10:
