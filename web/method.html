@@ -94,7 +94,7 @@
                 <tr><td class="wide" data-k="Source"><a href="https://download.companieshouse.gov.uk/en_pscdata.html" rel="noopener">Companies House PSC snapshot</a></td><td class="wide" data-k="What Fifty uses">Who holds shares in UK companies, in statutory bands, and company names</td><td class="wide sm" data-k="Licence">No restrictions on use of the public register</td></tr>
                 <tr><td class="wide" data-k="Source">Declarations</td><td class="wide" data-k="What Fifty uses">Ownership a user supplies, such as supplier questionnaires. The demo file is fictional and labelled.</td><td class="wide sm" data-k="Licence">The user's own data</td></tr>
               </tbody></table></div>
-            <p><strong>What GLEIF can't show.</strong> A GLEIF parent link means the parent consolidates the child in its accounts. That reflects control, and control alone doesn't block. So every GLEIF link is a 0–100% share: a company consolidated by a listed party comes out “Can't clear”, and Fifty names the share it needs.</p>
+            <p><strong>What GLEIF can't show.</strong> A GLEIF parent link means the parent consolidates the child in its accounts. That reflects control, and control alone doesn't block. So every GLEIF link is a 0–100% share: a company consolidated by a listed party comes out “Can't clear”, and Fifty asks for the exact share the parent holds.</p>
           </section>
 
           <section id="relate">
@@ -119,6 +119,7 @@
               <li>Fifty holds a subset of the world's ownership data: GLEIF parents of listed companies, UK PSC records around listed owners, and the demo declarations. “Not found” never means no listed owner, and “No listed owner found” covers only the owners these sources publish.</li>
               <li>Name-and-country matches need a human to confirm them.</li>
               <li>Individual owners are not matched, by design.</li>
+              <li>Fifty covers the SDN, Entity and MEU lists. It doesn't cover OFAC's Sectoral Sanctions Identifications list, and it doesn't account for OFAC general licences, which can authorise dealings with a restricted company.</li>
               <li>It's a research tool, not legal advice. Check the official lists before acting.</li>
             </ul>
           </section>

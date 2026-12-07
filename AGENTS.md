@@ -73,7 +73,7 @@ engine or the data.
 | Claim | How to check | Expected |
 |---|---|---|
 | A fictional supplier owned 30% directly and 25% through a holding by listed parties is restricted at 55% | `uv run fifty check "Harbor Light Trading" --json` | `verdict: restricted`; OFAC `lo: 55, hi: 55`; two paths |
-| A what-if on one stake can flip the verdict | `uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45` | `CAN'T CLEAR`, 40-75%, names the exact share needed |
+| A what-if on one stake can flip the verdict | `uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45` | `CAN'T CLEAR`, 40-75%, asks for the exact share Pearl Holdings holds |
 | Stakes aren't multiplied down a chain; unblocked intermediaries don't count | `uv run pytest tests/test_engine.py -q` | the `test_faq401_*` tests pass |
 | Bounds always contain the exact answer | `test_bounds_contain_the_exact_answer` (hypothesis) | passes |
 | A real UK bank owned by two SDN banks (50-75% and 25-50%) is restricted | `uv run fifty check "Persia International Bank"` | `RESTRICTED`, listed itself, two paths with Companies House PSC bands |
@@ -120,6 +120,10 @@ companies: Harbor Light Trading, Pearl Holdings, Lantern Family Office, Quillfie
 - GLEIF links show consolidation, not ownership, so they bound a stake at 0-100%.
 - Name-and-country matches are flagged `review: true`. They can make a verdict "can't clear" but never "restricted".
 - The BIS Affiliates Rule is suspended through 2027-01-10; ownership-based BIS results are shown for preparation.
+- Fifty covers the SDN list, the Entity List and the MEU List. It doesn't cover OFAC's Sectoral Sanctions
+  Identifications (SSI) list, whose 50% rule restricts only certain dealings (relevant for companies such as Gazprom
+  Neft or Rosneft subsidiaries), and it doesn't account for OFAC general licences, which can authorise dealings with
+  a restricted company.
 - The web explorer is not hosted yet; run it locally with the commands above.
 - The explorer downloads about 4 MB compressed (the Relate engine and the subset) and builds the store in the tab,
   which takes about 2 seconds on a laptop.

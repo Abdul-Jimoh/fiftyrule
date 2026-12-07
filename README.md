@@ -134,7 +134,7 @@ reflects *control*, and OFAC FAQ 398 says control alone doesn't block. About 13%
 "the quantity measured", not as an ownership share, and most values are exactly 100. Some, such as 1000, aren't
 percentages at all. Fifty therefore records every GLEIF link as a share between 0% and 100%, and shows any reported
 figure as evidence text only. A company consolidated by a listed party comes out **Can't clear**, never Restricted
-or "No listed owner found", and Fifty says which share it needs.
+or "No listed owner found", and Fifty asks for the exact share the parent holds.
 
 **Where Open Ownership fits.** Open Ownership publishes the same UK PSC records in its Beneficial Ownership Data
 Standard (CC0). Fifty reads the Companies House files directly, because the Open Ownership query service didn't
@@ -258,6 +258,10 @@ Relate in about 1.6 s. A live GLEIF lookup adds about 1–3 s.
 - Private individuals are never matched against the lists from ownership data: a name and a birth month can't safely
   identify a person.
 - The BIS Affiliates Rule is suspended through January 10, 2027. BIS results are shown so exporters can prepare.
+- Fifty covers the SDN list, the Entity List and the MEU List. It doesn't cover OFAC's Sectoral Sanctions
+  Identifications (SSI) list, whose 50% rule restricts only certain dealings (relevant for companies such as Gazprom
+  Neft or Rosneft subsidiaries), and it doesn't account for OFAC general licences, which can authorise dealings with
+  a restricted company.
 
 ## Licence
 
