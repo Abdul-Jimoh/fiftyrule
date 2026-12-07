@@ -1,7 +1,7 @@
 // Port of src/fiftyrule/check.py. The report has the same shape as `fifty check --json` and the MCP tool.
 
 import { Graph, fmt, stake, type Stake, type Verdict } from "./engine";
-import { entityKey, legalForms, nameVector } from "./normalize";
+import { entityKey, legalFormWords, legalForms, nameVector } from "./normalize";
 
 export const MAX_HOPS = 8;
 export const BIS_SUSPENDED_THROUGH = "2027-01-10";
@@ -276,7 +276,7 @@ function listingReport(db: Db, listings: Candidate[], query: string, alternative
         const where = (p.countries ?? []).join(", ");
         parts.push(`${p.list} ${p.name} (record ${p.record_id}${where ? ", " + where : ""})` +
           (matched === p.name ? "" : `, through the alias ${matched}`) +
-          (clash(forms, theirs) ? `; the legal form differs (${up(forms)} typed, ${up(theirs)} listed)` : ""));
+          (clash(forms, theirs) ? `; the legal form differs (${up(legalFormWords(query))} typed, ${up(legalFormWords(matched))} listed)` : ""));
         settle.push(`whether ${query.trim()} is the listed ${p.name} (${p.list} record ${p.record_id}): ` +
           "compare its country, address and registration number with the list entry");
       }

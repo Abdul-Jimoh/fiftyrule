@@ -33,9 +33,24 @@ export function entityKey(name: string): string {
   return key || f;
 }
 
-/** The legal-form words in a name ("GEA AG" -> {"ag"}), for telling an AG from an OOO with the same name. */
-export function legalForms(name: string): Set<string> {
+// Spellings of one legal form, for comparing forms ("Public Limited Company" is "PLC"; OOO is a Russian LLC).
+const FORM_CANON: Record<string, string> = {
+  "public limited company": "plc", "limited liability company": "llc", ooo: "llc", tov: "llc",
+  limited: "ltd", "private limited company": "ltd", incorporated: "inc", corporation: "corp",
+  company: "co", "joint stock company": "jsc", "public joint stock company": "jsc", "open joint stock company": "jsc",
+  "closed joint stock company": "jsc", pjsc: "jsc", ojsc: "jsc", cjsc: "jsc", ao: "jsc", oao: "jsc",
+  zao: "jsc", pao: "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "fzllc",
+  "limited liability partnership": "llp",
+};
+
+/** The legal-form words as written ("GEA OOO" -> {"ooo"}), for showing a clash to people. */
+export function legalFormWords(name: string): Set<string> {
   return new Set(fold(name).match(FORM_RE) ?? []);
+}
+
+/** The legal forms in a name, in one spelling each ("GEA AG" -> {"ag"}), for telling an AG from an OOO. */
+export function legalForms(name: string): Set<string> {
+  return new Set((fold(name).match(FORM_RE) ?? []).map((f) => FORM_CANON[f] ?? f));
 }
 
 export const VECTOR_DIMS = 128;

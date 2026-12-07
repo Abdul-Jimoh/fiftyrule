@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .engine import Graph, Stake, Verdict
-from .normalize import entity_key, legal_forms, name_vector
+from .normalize import entity_key, legal_form_words, legal_forms, name_vector
 
 MAX_HOPS = 8
 BIS_SUSPENDED_THROUGH = "2027-01-10"
@@ -255,8 +255,8 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
                 where = ", ".join(p.get("countries") or [])
                 parts.append(f"{p['list']} {p['name']} (record {p['record_id']}{', ' + where if where else ''})"
                              + ("" if matched == p["name"] else f", through the alias {matched}")
-                             + (f"; the legal form differs ({', '.join(sorted(forms)).upper()} typed, "
-                                f"{', '.join(sorted(theirs)).upper()} listed)" if _clash(forms, theirs)
+                             + (f"; the legal form differs ({', '.join(sorted(legal_form_words(query))).upper()} typed, "
+                                f"{', '.join(sorted(legal_form_words(matched))).upper()} listed)" if _clash(forms, theirs)
                                 else ""))
                 settle.append(f"whether {query.strip()} is the listed {p['name']} ({p['list']} record {p['record_id']}): "
                               "compare its country, address and registration number with the list entry")

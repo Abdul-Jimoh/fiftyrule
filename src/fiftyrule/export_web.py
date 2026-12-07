@@ -28,6 +28,7 @@ EXTRA_QUERIES = [
     "Sberbank", "Huawei Technologies Co., Ltd.", "zzzz nothing here", "  harbor light trading ltd ",
     "Gazprom Neft", "International Cobalt", "Shreeji Gems", "GEA AG", "Solid Inc", "TCL", "",
     "Persia International Bank GmbH", "Concern Almaz-Antey LLC", "Almaz Antey Telecommunications Inc",
+    "Persia International Bank Public Limited Company", "Almaz Antey Telecommunications Limited Liability Company",
 ]
 WHAT_IFS = [("Harbor Light Trading", ("Pearl Holdings", 10.0, 45.0)),
             ("Harbor Light Trading", ("demo:corvane-industrial-group", 0.0, 20.0)),

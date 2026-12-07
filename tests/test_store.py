@@ -73,3 +73,10 @@ def test_a_different_legal_form_never_borrows_a_linked_company_s_verdict(conn, q
 
 def test_a_company_name_with_another_legal_form_is_no_exact_match(conn):
     assert check(conn, "Almaz Antey Telecommunications Inc").verdict == "no_exact_match"
+
+
+@pytest.mark.parametrize("query", ["Persia International Bank Public Limited Company",
+                                   "Almaz Antey Telecommunications Limited Liability Company",
+                                   "Almaz Antey Telecommunications OOO"])
+def test_another_spelling_of_the_same_legal_form_still_matches(conn, query):
+    assert check(conn, query).verdict == "restricted"

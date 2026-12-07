@@ -582,7 +582,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: EL AR Sales Pvt Ltd. (record 6f3fc72f5096d3888fc946720462b2fded41025021e620fd7e4cd93b, IN), through the alias A R Sales Private Ltd; the legal form differs (LIMITED typed, LTD listed)",
+      "note": "Same name as: EL AR Sales Pvt Ltd. (record 6f3fc72f5096d3888fc946720462b2fded41025021e620fd7e4cd93b, IN), through the alias A R Sales Private Ltd",
       "listed": false,
       "settle": [
        "whether A R SALES PRIVATE LIMITED is the listed AR Sales Pvt Ltd. (EL record 6f3fc72f5096d3888fc946720462b2fded41025021e620fd7e4cd93b): compare its country, address and registration number with the list entry"
@@ -2296,7 +2296,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN BANCO VTB AFRICA SA (record 18725, AO); the legal form differs (S A typed, SA listed)",
+      "note": "Same name as: SDN BANCO VTB AFRICA SA (record 18725, AO)",
       "listed": false,
       "settle": [
        "whether Banco VTB Africa S.A. is the listed BANCO VTB AFRICA SA (SDN record 18725): compare its country, address and registration number with the list entry"
@@ -2311,7 +2311,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN BANCO VTB AFRICA SA (record 18725, AO); the legal form differs (S A typed, SA listed)",
+      "note": "Same name as: SDN BANCO VTB AFRICA SA (record 18725, AO)",
       "listed": false,
       "settle": [
        "whether Banco VTB Africa S.A. is the listed BANCO VTB AFRICA SA (SDN record 18725): compare its country, address and registration number with the list entry"
@@ -5729,7 +5729,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: EL Huawei International Pte. Ltd. (record 07c5d60f9df5d169eb636ce3a5b8e5a1395c8315a38c91f9f9ab8400, SG); EL Huawei International Co., Limited (record 18a7ef21cb7a45f12fd7c444a248b6d3c0516577aae2b448698a3af1, HK); the legal form differs (LTD, PTE typed, CO, LIMITED listed)",
+      "note": "Same name as: EL Huawei International Pte. Ltd. (record 07c5d60f9df5d169eb636ce3a5b8e5a1395c8315a38c91f9f9ab8400, SG); EL Huawei International Co., Limited (record 18a7ef21cb7a45f12fd7c444a248b6d3c0516577aae2b448698a3af1, HK)",
       "listed": false,
       "settle": [
        "whether HUAWEI INTERNATIONAL PTE. LTD. is the listed Huawei International Co., Limited (EL record 18a7ef21cb7a45f12fd7c444a248b6d3c0516577aae2b448698a3af1): compare its country, address and registration number with the list entry",
@@ -8821,7 +8821,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: EL Dart Aviation (record 056a1d3ae91f1535bfced76fe8876d0ea5359d5ef733d438ae283659, FR), through the alias MBP Trading Ltd.; the legal form differs (LIMITED typed, LTD listed); EL Dart Aviation (record 53b350547aede6753b1d256b31462402be1f96446ce826afcf7b8d09, FR, IR, SN, GB), through the alias MBP Trading Ltd.; the legal form differs (LIMITED typed, LTD listed); EL Dart Aviation (record e32d4e84f4a9c4cf2156d15b0dc43f4aa301b4ed61d144d205c3be86, IR), through the alias MBP Trading Ltd.; the legal form differs (LIMITED typed, LTD listed)",
+      "note": "Same name as: EL Dart Aviation (record 056a1d3ae91f1535bfced76fe8876d0ea5359d5ef733d438ae283659, FR), through the alias MBP Trading Ltd.; EL Dart Aviation (record 53b350547aede6753b1d256b31462402be1f96446ce826afcf7b8d09, FR, IR, SN, GB), through the alias MBP Trading Ltd.; EL Dart Aviation (record e32d4e84f4a9c4cf2156d15b0dc43f4aa301b4ed61d144d205c3be86, IR), through the alias MBP Trading Ltd.",
       "listed": false,
       "settle": [
        "whether MBP TRADING LIMITED is the listed Dart Aviation (EL record 056a1d3ae91f1535bfced76fe8876d0ea5359d5ef733d438ae283659): compare its country, address and registration number with the list entry",
@@ -9922,7 +9922,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN OJSC KEREMET BANK (record 52743, KG); the legal form differs (OPEN JOINT STOCK COMPANY typed, OJSC listed)",
+      "note": "Same name as: SDN OJSC KEREMET BANK (record 52743, KG)",
       "listed": false,
       "settle": [
        "whether Open Joint-Stock Company \"Keremet Bank\" is the listed OJSC KEREMET BANK (SDN record 52743): compare its country, address and registration number with the list entry"
@@ -9937,7 +9937,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN OJSC KEREMET BANK (record 52743, KG); the legal form differs (OPEN JOINT STOCK COMPANY typed, OJSC listed)",
+      "note": "Same name as: SDN OJSC KEREMET BANK (record 52743, KG)",
       "listed": false,
       "settle": [
        "whether Open Joint-Stock Company \"Keremet Bank\" is the listed OJSC KEREMET BANK (SDN record 52743): compare its country, address and registration number with the list entry"
@@ -11172,7 +11172,7 @@
       "verdict": "name_match",
       "lo": 0.0,
       "hi": 100.0,
-      "note": "Same name as: SDN RAMNIKLAL S GOSALIA AND COMPANY (record 55003, IN); the legal form differs (CO typed, COMPANY listed)",
+      "note": "Same name as: SDN RAMNIKLAL S GOSALIA AND COMPANY (record 55003, IN)",
       "listed": false,
       "settle": [
        "whether RAMNIKLAL S GOSALIA & CO is the listed RAMNIKLAL S GOSALIA AND COMPANY (SDN record 55003): compare its country, address and registration number with the list entry"
@@ -33266,6 +33266,158 @@
     ],
     "edges": 0,
     "rules": []
+   }
+  },
+  {
+   "query": "Persia International Bank Public Limited Company",
+   "report": {
+    "verdict": "restricted",
+    "target": {
+     "kind": "entity",
+     "id": "gb:04218020",
+     "exact": true
+    },
+    "alternatives": [],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 2,
+    "rules": [
+     {
+      "rule": "OFAC",
+      "verdict": "restricted",
+      "lo": 0,
+      "hi": 100.0,
+      "note": "Listed itself.",
+      "listed": true,
+      "settle": [],
+      "paths": [
+       [
+        "psc-org:bank mellat|iran",
+        "gb:04218020"
+       ],
+       [
+        "psc-org:bank tejarat|iran",
+        "gb:04218020"
+       ]
+      ],
+      "listings": [
+       "gb:04218020",
+       "psc-org:bank mellat|iran",
+       "psc-org:bank tejarat|iran"
+      ]
+     },
+     {
+      "rule": "BIS",
+      "verdict": "restricted",
+      "lo": 0,
+      "hi": 100.0,
+      "note": "Listed itself.",
+      "listed": true,
+      "settle": [],
+      "paths": [
+       [
+        "psc-org:bank mellat|iran",
+        "gb:04218020"
+       ],
+       [
+        "psc-org:bank tejarat|iran",
+        "gb:04218020"
+       ]
+      ],
+      "listings": [
+       "gb:04218020",
+       "psc-org:bank mellat|iran",
+       "psc-org:bank tejarat|iran"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "query": "Almaz Antey Telecommunications Limited Liability Company",
+   "report": {
+    "verdict": "restricted",
+    "target": {
+     "kind": "entity",
+     "id": "rec:almaz-antey-telecommunications-llc",
+     "exact": true
+    },
+    "alternatives": [],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 1,
+    "rules": [
+     {
+      "rule": "OFAC",
+      "verdict": "restricted",
+      "lo": 51.0,
+      "hi": 51.0,
+      "note": "",
+      "listed": false,
+      "settle": [],
+      "paths": [
+       [
+        "rec:joint-stock-company-concern-almaz-antey",
+        "rec:almaz-antey-telecommunications-llc"
+       ]
+      ],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
+      ]
+     },
+     {
+      "rule": "BIS",
+      "verdict": "restricted",
+      "lo": 51.0,
+      "hi": 51.0,
+      "note": "Affiliates Rule: suspended through 2027-01-10; shown so you can prepare.",
+      "listed": false,
+      "settle": [],
+      "paths": [
+       [
+        "rec:joint-stock-company-concern-almaz-antey",
+        "rec:almaz-antey-telecommunications-llc"
+       ]
+      ],
+      "listings": [
+       "rec:joint-stock-company-concern-almaz-antey"
+      ]
+     }
+    ]
    }
   },
   {

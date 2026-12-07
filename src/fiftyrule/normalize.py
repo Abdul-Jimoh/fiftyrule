@@ -37,9 +37,25 @@ def entity_key(name: str) -> str:
     return key or fold(name)
 
 
-def legal_forms(name: str) -> set[str]:
-    """The legal-form words in a name ("GEA AG" -> {"ag"}), for telling an AG from an OOO with the same name."""
+# Spellings of one legal form, for comparing forms ("Public Limited Company" is "PLC"; OOO is a Russian LLC).
+_FORM_CANON = {
+    "public limited company": "plc", "limited liability company": "llc", "ooo": "llc", "tov": "llc",
+    "limited": "ltd", "private limited company": "ltd", "incorporated": "inc", "corporation": "corp",
+    "company": "co", "joint stock company": "jsc", "public joint stock company": "jsc", "open joint stock company": "jsc",
+    "closed joint stock company": "jsc", "pjsc": "jsc", "ojsc": "jsc", "cjsc": "jsc", "ao": "jsc", "oao": "jsc",
+    "zao": "jsc", "pao": "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "fzllc",
+    "limited liability partnership": "llp",
+}
+
+
+def legal_form_words(name: str) -> set[str]:
+    """The legal-form words as written ("GEA OOO" -> {"ooo"}), for showing a clash to people."""
     return set(_FORM_RE.findall(fold(name)))
+
+
+def legal_forms(name: str) -> set[str]:
+    """The legal forms in a name, in one spelling each ("GEA AG" -> {"ag"}), for telling an AG from an OOO."""
+    return {_FORM_CANON.get(f, f) for f in _FORM_RE.findall(fold(name))}
 
 
 def person_key(name: str) -> str:
