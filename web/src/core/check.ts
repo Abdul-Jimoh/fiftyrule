@@ -91,7 +91,15 @@ export interface Report {
   what_if: string;
   /** True for a what-if: the verdict rests on a share the caller supplied, not the records. */
   hypothetical: boolean;
+  /** Each source's name, date (as_of) and url: how fresh the data is. */
+  sources: Source[];
   disclaimer: string;
+}
+
+export interface Source {
+  name: string;
+  as_of: string;
+  url: string;
 }
 
 export interface WhatIf {
@@ -272,13 +280,20 @@ function listingReport(db: Db, listings: Candidate[], query: string, alternative
     }
   }
   return { query, target: listings[0], alternatives, verdict: "name_match", rules,
-    entities: Object.fromEntries(ps.map((p) => [p.id, p])), edges: [], what_if: "", hypothetical: false, disclaimer: DISCLAIMER };
+    entities: Object.fromEntries(ps.map((p) => [p.id, p])), edges: [], what_if: "", hypothetical: false, sources: [], disclaimer: DISCLAIMER };
 }
 
 const ORDER: RuleVerdict[] = ["restricted", "name_match", "cant_clear", "clear"];
 
 export function check(db: Db, query: string, whatIf?: WhatIf): Report {
-  const empty = { rules: [], entities: {}, edges: [], what_if: "", hypothetical: false, disclaimer: DISCLAIMER };
+  const rep = checkCore(db, query, whatIf);
+  rep.sources = db.query("MATCH (s:Source) RETURN s.name AS name, s.as_of AS as_of, s.url AS url ORDER BY name")
+    .map((r) => ({ name: r.name, as_of: r.as_of, url: r.url }));
+  return rep;
+}
+
+function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
+  const empty = { rules: [], entities: {}, edges: [], what_if: "", hypothetical: false, sources: [] as Source[], disclaimer: DISCLAIMER };
   if (!query.trim()) return { query, target: null, alternatives: [], verdict: "empty", ...empty };
   const cands = resolve(db, query);
   const exact = cands.filter((c) => c.exact);
@@ -361,5 +376,5 @@ export function check(db: Db, query: string, whatIf?: WhatIf): Report {
   const ids = Object.keys(names).sort((a, b) => b.length - a.length);
   for (const r of results) r.settle = r.settle.map((s) => ids.reduce((t, id) => t.replaceAll(id, names[id]), s));
   return { query, target, alternatives: cands.filter((c) => c !== target), verdict: headline, rules: results, entities,
-    edges: rawEdges, what_if: whatIfText, hypothetical: !!whatIf, disclaimer: DISCLAIMER };
+    edges: rawEdges, what_if: whatIfText, hypothetical: !!whatIf, sources: [], disclaimer: DISCLAIMER };
 }

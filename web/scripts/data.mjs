@@ -7,7 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const out = join(root, "web", "public", "data");
 mkdirSync(out, { recursive: true });
 const bytes = {};
-for (const t of ["entities", "listings", "listed_as", "owns", "same_as"]) {
+for (const t of ["entities", "listings", "listed_as", "owns", "same_as", "sources"]) {
   copyFileSync(join(root, "data", "subset", `${t}.jsonl`), join(out, `${t}.jsonl`));
   bytes[t] = statSync(join(out, `${t}.jsonl`)).size;
 }

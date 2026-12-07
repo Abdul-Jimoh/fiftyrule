@@ -211,6 +211,25 @@ def add_records(s: Subset) -> None:
                            "record_id": row["source_url"], "as_of": row["as_of"]})
 
 
+def write_sources(out: Path) -> None:
+    """The date of each source (download day, or snapshot date for the PSC), so every report can say how fresh it is."""
+    import datetime
+
+    day = lambda p: datetime.date.fromtimestamp(p.stat().st_mtime).isoformat()  # noqa: E731
+    psc = sorted(RAW.glob("psc-*"))[-1].name.removeprefix("psc-")
+    rows = [
+        {"name": "US Consolidated Screening List", "as_of": day(RAW / "consolidated.csv"),
+         "url": "https://www.trade.gov/consolidated-screening-list"},
+        {"name": "GLEIF golden copy", "as_of": day(RAW / "gleif-rr.csv.zip"),
+         "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"},
+        {"name": "Companies House PSC snapshot", "as_of": psc,
+         "url": "https://download.companieshouse.gov.uk/en_pscdata.html"},
+    ]
+    with open(out / "sources.jsonl", "w") as f:
+        for r in rows:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+
+
 def build_subset(max_depth: int = 4) -> None:
     listings = csl.parse(RAW / "consolidated.csv")
     s = Subset()
@@ -221,6 +240,7 @@ def build_subset(max_depth: int = 4) -> None:
     add_records(s)
     add_demo(s)
     s.write(SUBSET)
+    write_sources(SUBSET)
 
 
 def main() -> None:

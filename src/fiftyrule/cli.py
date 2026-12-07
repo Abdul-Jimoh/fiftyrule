@@ -78,6 +78,8 @@ def render(rep: Report) -> str:
         lines.append("")
     elif rep.alternatives:
         lines.append("Other matches: " + "; ".join(c.name for c in rep.alternatives[:4]))
+    if rep.sources:
+        lines.append("Data as of: " + "; ".join(f"{s['name']} {s['as_of']}" for s in rep.sources))
     lines.append(rep.disclaimer)
     return "\n".join(lines)
 

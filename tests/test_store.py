@@ -50,3 +50,9 @@ def test_an_empty_query_gets_no_verdict_and_no_error(conn):
 def test_a_what_if_is_marked_hypothetical(conn):
     assert check(conn, "Harbor Light Trading").hypothetical is False
     assert check(conn, "Harbor Light Trading", what_if=("Pearl Holdings", 10, 45)).hypothetical is True
+
+
+def test_every_report_dates_its_sources(conn):
+    names = {s["name"]: s["as_of"] for s in check(conn, "Polyus Finance").sources}
+    assert set(names) == {"US Consolidated Screening List", "GLEIF golden copy", "Companies House PSC snapshot"}
+    assert all(len(d) == 10 for d in names.values())

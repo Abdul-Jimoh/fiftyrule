@@ -31,6 +31,7 @@ WRITES = {
                                   record_id: r.record_id, as_of: r.as_of}]->(b)""",
     "same_as": """UNWIND $rows AS r MATCH (a:Entity {id: r.a}), (b:Entity {id: r.b})
                   CREATE (a)-[:SAME_AS {method: r.method, score: r.score}]->(b)""",
+    "sources": "UNWIND $rows AS r CREATE (s:Source {name: r.name, as_of: r.as_of, url: r.url})",
 }
 
 
@@ -48,6 +49,8 @@ def build_store(subset: Path, store: Path) -> None:
         conn.execute(q)
     for name, query in WRITES.items():
         batch, n = [], 0
+        if not (subset / f"{name}.jsonl").exists():  # evaluation fixtures carry no sources
+            continue
         for row in _rows(subset / f"{name}.jsonl"):
             if name == "entities":  # companies only: vectors on all 21k listings would double the store
                 row["name_vec"] = name_vector(row["name"])

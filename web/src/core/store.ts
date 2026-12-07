@@ -4,7 +4,7 @@ import type { RelateDb } from "@relate/relate-wasm";
 import type { Db, Row } from "./check";
 import { VECTOR_DIMS, nameVector } from "./normalize";
 
-export const TABLES = ["entities", "listings", "listed_as", "owns", "same_as"] as const;
+export const TABLES = ["entities", "listings", "listed_as", "owns", "same_as", "sources"] as const;
 export type Subset = Record<(typeof TABLES)[number], Row[]>;
 
 const SCHEMA_FIRST = [
@@ -32,6 +32,7 @@ const WRITES: Record<(typeof TABLES)[number], string> = {
                             record_id: r.record_id, as_of: r.as_of}]->(b)`,
   same_as: `UNWIND $rows AS r MATCH (a:Entity {id: r.a}), (b:Entity {id: r.b})
             CREATE (a)-[:SAME_AS {method: r.method, score: r.score}]->(b)`,
+  sources: "UNWIND $rows AS r CREATE (s:Source {name: r.name, as_of: r.as_of, url: r.url})",
 };
 const BATCH = 3000; // keeps each statement well under the 4 MiB cap
 
@@ -52,13 +53,13 @@ export const parseJsonl = (text: string): Row[] =>
 
 /** Writes the subset; `progress` gets (rows written, rows total). */
 export function buildStore(db: Db, subset: Subset, progress?: (done: number, total: number) => void): void {
-  const total = TABLES.reduce((n, t) => n + subset[t].length, 0);
+  const total = TABLES.reduce((n, t) => n + (subset[t]?.length ?? 0), 0);
   let done = 0;
   for (const q of SCHEMA_FIRST) db.query(q);
   for (const t of TABLES) {
     const rows = t === "entities" ? subset[t].map((r) => ({ ...r, name_vec: nameVector(r.name) }))
       : t === "listings" ? subset[t].map((r) => ({ ...r, alias_text: (r.aliases ?? []).map((x: string) => `${x} ; `).join("") }))
-      : subset[t];
+      : subset[t] ?? [];
     for (let i = 0; i < rows.length; i += BATCH) {
       const batch = rows.slice(i, i + BATCH);
       db.query(WRITES[t], { rows: batch });

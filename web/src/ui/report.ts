@@ -166,17 +166,17 @@ export function evidenceBlock(report: Report): Raw {
   const name = (id: string) => report.entities[id]?.name ?? id;
   const listings = listingsFor(report);
   const rows = Object.entries(listings).flatMap(([eid, ls]) => ls.map((l) => ({ eid, l })));
-  const method = (m?: string) => (m === "lei" ? "LEI" : m === "uk-company-number" ? "UK company number" : m === "name+country" ? "Name and country" : m === "demo" ? "Demo data" : (m ?? ""));
+  const method = (m?: string) => (m === "lei" ? "LEI" : m === "uk-company-number" ? "UK company number" : m === "name+country" ? "Name and country" : m === "demo" ? "Demo data" : m === "record-id" ? "List record number" : (m ?? ""));
   return html`
     ${report.edges.length ? html`<h4 class="label">Ownership links (${report.edges.length})</h4>
-    <p class="ev-note">Who owns what, and the public record each link comes from. Open a record to check it yourself.</p>
+    <p class="ev-note">Who owns what, and the public record each link comes from. Open a record to check it yourself. “Dated” is the record's own date: for GLEIF, when the parent link began.</p>
     <div class="scroll-x"><table class="table stack">
-      <thead><tr><th>Owner</th><th>Owns</th><th>Share</th><th>Source</th><th>Kind of link</th><th>Record</th><th>As of</th></tr></thead>
+      <thead><tr><th>Owner</th><th>Owns</th><th>Share</th><th>Source</th><th>Kind of link</th><th>Record</th><th>Dated</th></tr></thead>
       <tbody>${report.edges.map((e) => html`<tr>
         <td class="wide" data-k="Owner">${name(e.owner)}</td><td class="wide" data-k="Owns">${name(e.owned)}</td>
         <td class="num" data-k="Share">${pct(e.min_pct, e.max_pct)}</td><td data-k="Source">${sourceName(e.source)}</td>
         <td class="wide sm" data-k="Kind of link">${e.basis}</td><td class="wide sm" data-k="Record">${recordLink(e)}</td>
-        <td class="num sm" data-k="As of">${e.as_of || "–"}</td></tr>`)}</tbody></table></div>` : ""}
+        <td class="num sm" data-k="Dated">${e.as_of || "–"}</td></tr>`)}</tbody></table></div>` : ""}
     ${rows.length ? html`<h4 class="label">List matches (${rows.length})</h4>
     <p class="ev-note">Which owners are on a list, and how Fifty knows it is the same company.${rows.some((r) => r.l.review) ? " Review means the match rests on name and country alone: confirm it before relying on it." : ""}</p>
     <div class="scroll-x"><table class="table stack">
@@ -185,11 +185,19 @@ export function evidenceBlock(report: Report): Raw {
         <td class="wide" data-k="Company">${name(eid)}</td><td class="num" data-k="List">${l.list}</td>
         <td class="wide" data-k="Listed as">${l.name}</td><td class="sm" data-k="Programmes">${l.programs || "–"}</td>
         <td data-k="How it was matched">${method(l.method)}${l.review ? html`<span class="tag review" style="margin-left:6px">Review</span>` : ""}</td>
-        <td class="wide sm" data-k="Official source">${l.fictional ? "None: fictional demo listing" : (l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id && !l.fictional ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}`;
+        <td class="wide sm" data-k="Official source">${l.fictional ? "None: fictional demo listing" : (l.url ?? l.source_url) ? html`<a href="${l.url ?? l.source_url}" rel="noopener">List page</a>` : "–"} ${l.record_id && !l.fictional ? `· record ${l.record_id}` : ""}</td></tr>`)}</tbody></table></div>` : ""}
+    ${report.sources.length ? html`<p class="ev-note">Data as of: ${report.sources.map((s, i) => html`${i ? " · " : ""}<a href="${s.url}" rel="noopener">${s.name}</a> ${day(s.as_of)}`)}. Lists change; check the official list before acting.</p>` : ""}`;
+}
+
+/** "2026-12-05" -> "5 Dec 2026" */
+export function day(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`;
 }
 
 export function targetHead(report: Report, ms: number): Raw {
   const t = report.target!;
+  const lists = report.sources.find((s) => s.name === "US Consolidated Screening List");
   const e = report.entities[t.id] ?? {};
   const where = t.jurisdiction && t.jurisdiction !== "XX" ? t.jurisdiction : t.countries.join(", ");
   return html`<div class="result-head">
@@ -200,6 +208,7 @@ export function targetHead(report: Report, ms: number): Raw {
         ${where ? html`<span class="tag">${where}</span>` : ""}
         ${t.fictional ? html`<span class="tag fictional">Fictional demo data</span>` : ""}
         ${report.live?.fetched ? html`<span class="tag">From GLEIF's live register</span>` : ""}
+        ${lists ? html`<span class="tag">Lists of ${day(lists.as_of)}</span>` : ""}
         <span class="tag">Checked in ${ms} ms</span>
       </div></div>
   </div>`;

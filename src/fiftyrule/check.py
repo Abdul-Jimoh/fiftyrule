@@ -67,6 +67,7 @@ class Report:
     edges: list[Edge]
     what_if: str = ""
     hypothetical: bool = False  # true for a what-if: the verdict rests on a share the caller supplied, not the records
+    sources: list[dict] = field(default_factory=list)  # each source's name, date (as_of) and url: how fresh the data is
     disclaimer: str = "Research tool, not legal advice. Check the official lists before acting."
 
     def to_dict(self) -> dict:
@@ -256,6 +257,13 @@ def _listing_report(conn, listings: list[Candidate], query: str, alternatives: l
 
 def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> Report:
     """`what_if` = (owner name or id, lo, hi): replace the share that owner holds directly in the target."""
+    rep = _check(conn, query, what_if)
+    rep.sources = [{"name": r["name"], "as_of": r["as_of"], "url": r["url"]} for r in conn.execute(
+        "MATCH (s:Source) RETURN s.name AS name, s.as_of AS as_of, s.url AS url ORDER BY name").fetchall()]
+    return rep
+
+
+def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report:
     if not query.strip():
         return Report(query, None, [], "empty", [], {}, [])
     cands = resolve(conn, query)
