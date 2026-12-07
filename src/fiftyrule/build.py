@@ -68,7 +68,10 @@ class Subset:
         out.mkdir(parents=True, exist_ok=True)
         for name, rows in [("entities", sorted(self.entities.values(), key=lambda r: r["id"])),
                            ("listings", sorted(self.listings.values(), key=lambda r: r["id"])),
-                           ("listed_as", self.listed_as), ("owns", self.owns), ("same_as", self.same_as)]:
+                           # sorted so a rebuild from the same sources writes the same bytes
+                           ("listed_as", sorted(self.listed_as, key=lambda r: (r["entity"], r["listing"]))),
+                           ("owns", sorted(self.owns, key=lambda r: (r["owned"], r["owner"], r["record_id"]))),
+                           ("same_as", sorted(self.same_as, key=lambda r: (r["a"], r["b"])))]:
             with open(out / f"{name}.jsonl", "w") as f:
                 for r in rows:
                     f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
