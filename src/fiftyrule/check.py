@@ -277,20 +277,23 @@ def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report
     exact_listings.sort(key=lambda c: entity_key(c.name) != entity_key(query))  # primary-name matches before aliases
     if exact_listings:
         # The name typed is a listed name. A company record answers for it only when it is firmly linked to that
-        # listing (by LEI or company number). Any other record with the same name may be a different company:
+        # listing (by LEI, company number or list record number). Any other record with the same name may be a different company:
         # it is offered with its identifier, never given the listed party's verdict.
-        firm = {r["e"] for r in conn.execute(
+        pairs = [(r["e"], r["l"]) for r in conn.execute(
             "MATCH (e:Entity)-[r:LISTED_AS]->(l:Listing) WHERE e.id IN $e AND l.id IN $l AND r.review = false "
-            "RETURN DISTINCT e.id AS e", {"e": [c.id for c in exact_entities], "l": [c.id for c in exact_listings]})}
-        linked = [c for c in exact_entities if c.id in firm]
+            "RETURN DISTINCT e.id AS e, l.id AS l", {"e": [c.id for c in exact_entities],
+                                                     "l": [c.id for c in exact_listings]})]
+        linked = [c for c in exact_entities if any(e == c.id for e, _ in pairs)]
         if not linked:
             return _listing_report(conn, exact_listings, query, others(exact_listings))
         target = linked[0]
+        own_listings = {l for e, l in pairs if e == target.id}  # the target's own listing isn't another match
     else:
         if len(_clusters(conn, [c.id for c in exact_entities])) > 1:
             # Several different companies have this name: ask for an identifier rather than guess.
             return Report(query, None, exact_entities + others(exact_entities), "ambiguous", [], {}, [])
         target = exact_entities[0]
+        own_listings = set()
 
     entities, raw_edges, same = _upstream(conn, target.id)
     listed_by = _listings(conn, sorted(entities))
@@ -344,7 +347,7 @@ def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report
     names = {eid: e.get("name", eid) for eid, e in entities.items()}
     for r in results:  # paths and facts read better with names than ids
         r.settle = [_named(s, names) for s in r.settle]
-    return Report(query, target, [c for c in cands if c is not target], headline, results, entities, raw_edges,
+    return Report(query, target, [c for c in cands if c is not target and c.id not in own_listings], headline, results, entities, raw_edges,
                   what_if_text, hypothetical=bool(what_if))
 
 

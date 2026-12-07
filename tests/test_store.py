@@ -56,3 +56,9 @@ def test_every_report_dates_its_sources(conn):
     names = {s["name"]: s["as_of"] for s in check(conn, "Polyus Finance").sources}
     assert set(names) == {"US Consolidated Screening List", "GLEIF golden copy", "Companies House PSC snapshot"}
     assert all(len(d) == 10 for d in names.values())
+
+
+def test_a_company_s_own_listing_is_not_offered_as_another_match(conn):
+    rep = check(conn, "Persia International Bank")
+    assert rep.target.kind == "entity"
+    assert not any(c.kind == "listing" and c.name.upper().startswith("PERSIA INTERNATIONAL BANK") for c in rep.alternatives)

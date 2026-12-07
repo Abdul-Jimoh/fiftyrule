@@ -800,9 +800,7 @@
      "id": "lei:984500Z6XE0C8OBC6018",
      "exact": true
     },
-    "alternatives": [
-     "sdn:40245"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -1034,9 +1032,7 @@
      "id": "lei:894500OIQ3CMTKB1PU89",
      "exact": true
     },
-    "alternatives": [
-     "sdn:53882"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -1078,9 +1074,7 @@
      "id": "lei:335800E8E3FMCOY7SJ51",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55876"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -1326,8 +1320,7 @@
     "alternatives": [
      "lei:2138008KTNTDICZU8L25",
      "lei:2763RIUHRUXVYE8VBI52",
-     "lei:549300KBNGV4NYY3GE68",
-     "sdn:4642"
+     "lei:549300KBNGV4NYY3GE68"
     ],
     "what_if": "",
     "edges": 2,
@@ -1490,9 +1483,7 @@
      "id": "gb:01223433",
      "exact": true
     },
-    "alternatives": [
-     "sdn:11632"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -1534,9 +1525,7 @@
      "id": "lei:213800CACNBGHWMQHO54",
      "exact": true
     },
-    "alternatives": [
-     "sdn:38055"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -1578,9 +1567,7 @@
      "id": "lei:894500IRS5HCYE71QL11",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55549"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2053,9 +2040,7 @@
      "id": "lei:213800XGY151JV5B1E88",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58205"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2097,9 +2082,7 @@
      "id": "lei:8945007UJCY0G41L6C70",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55899"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2141,9 +2124,7 @@
      "id": "lei:549300EKQFUDEPZTLV86",
      "exact": true
     },
-    "alternatives": [
-     "sdn:36019"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2185,9 +2166,7 @@
      "id": "lei:875500573TJOLWAOJL18",
      "exact": true
     },
-    "alternatives": [
-     "sdn:47234"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2275,9 +2254,7 @@
      "id": "lei:984500E975B997FA5E48",
      "exact": true
     },
-    "alternatives": [
-     "sdn:40776"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2319,9 +2296,7 @@
      "id": "lei:836800NDNIU7XUU8IS41",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54200"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2409,9 +2384,7 @@
      "id": "lei:529900JWVN1VFAI10U61",
      "exact": true
     },
-    "alternatives": [
-     "sdn:40826"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2502,9 +2475,7 @@
      "id": "demo:corvane-industrial-group",
      "exact": true
     },
-    "alternatives": [
-     "sdn:DEMO-SDN-1"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -2756,9 +2727,7 @@
      "id": "lei:549300S54HVJT5564C37",
      "exact": true
     },
-    "alternatives": [
-     "sdn:46005"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3148,9 +3117,7 @@
      "id": "lei:254900MYMMKCN8E4GB42",
      "exact": true
     },
-    "alternatives": [
-     "sdn:57833"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3193,7 +3160,6 @@
      "exact": true
     },
     "alternatives": [
-     "sdn:57839",
      "sdn:57841",
      "sdn:57843"
     ],
@@ -3416,9 +3382,7 @@
      "id": "lei:789000LV7F75LALJ3F52",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58544"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3516,9 +3480,7 @@
      "id": "lei:254900ITGX90ZPLVYA65",
      "exact": true
     },
-    "alternatives": [
-     "sdn:51941"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3560,9 +3522,7 @@
      "id": "lei:2138004OMEVX71IU7E09",
      "exact": true
     },
-    "alternatives": [
-     "sdn:20314"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3606,7 +3566,6 @@
     },
     "alternatives": [
      "lei:254900ITGX90ZPLVYA65",
-     "sdn:20315",
      "sdn:51941"
     ],
     "what_if": "",
@@ -3794,9 +3753,7 @@
      "id": "lei:335800637C8Q95WWO552",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55910"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -3838,9 +3795,7 @@
      "id": "gb:01074897",
      "exact": true
     },
-    "alternatives": [
-     "sdn:906"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -4549,9 +4504,7 @@
      "id": "lei:391200PWMHBZMLPKTA05",
      "exact": true
     },
-    "alternatives": [
-     "sdn:42998"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -4875,9 +4828,7 @@
      "id": "lei:2549001T72VRU0W37E62",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58571"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -5016,7 +4967,6 @@
     "alternatives": [
      "el:6d6808216ebc1a9907c694cdb59b0d67f2b01f79975bc2e8690b044f",
      "el:73e4596314c2357c6af1e90ba10a58ed2769edaf5d2ba8c0d585919d",
-     "sdn:16865",
      "sdn:17258"
     ],
     "what_if": "",
@@ -5063,7 +5013,6 @@
     "alternatives": [
      "gb:01573317",
      "sdn:10122",
-     "sdn:11636",
      "sdn:12032"
     ],
     "what_if": "",
@@ -5121,9 +5070,7 @@
      "id": "gb:01573317",
      "exact": true
     },
-    "alternatives": [
-     "sdn:11637"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 2,
     "rules": [
@@ -5181,9 +5128,7 @@
      "id": "lei:9845004FD751Q7711C43",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54998"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -5363,9 +5308,7 @@
      "id": "lei:213800J6SWA4WAIR6X45",
      "exact": true
     },
-    "alternatives": [
-     "sdn:52027"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -5407,9 +5350,7 @@
      "id": "lei:549300BYIOZP5U0LN442",
      "exact": true
     },
-    "alternatives": [
-     "sdn:48638"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -5495,9 +5436,7 @@
      "id": "lei:213800RRNJYQJMWRX112",
      "exact": true
     },
-    "alternatives": [
-     "sdn:57846"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -6404,9 +6343,7 @@
      "id": "lei:549300GPZ1K88ECYWZ31",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54826"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -6642,9 +6579,7 @@
      "id": "lei:98450011Y7MFRE84A381",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55880"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -6778,9 +6713,7 @@
      "id": "demo:meridian-tide-shipping",
      "exact": true
     },
-    "alternatives": [
-     "sdn:DEMO-SDN-2"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -6822,9 +6755,7 @@
      "id": "lei:25490097TSPULKFOF602",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55968"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -6866,9 +6797,7 @@
      "id": "gb:02772297",
      "exact": true
     },
-    "alternatives": [
-     "sdn:11639"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 1,
     "rules": [
@@ -7358,9 +7287,7 @@
      "id": "lei:335800LEZVRNP8EZA910",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55890"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -7448,9 +7375,7 @@
      "id": "gb:04218020",
      "exact": true
     },
-    "alternatives": [
-     "sdn:25679"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 2,
     "rules": [
@@ -7514,9 +7439,7 @@
      "id": "gb:02647333",
      "exact": true
     },
-    "alternatives": [
-     "sdn:11626"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -7772,9 +7695,7 @@
      "id": "lei:984500S390CDEA81G354",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58393"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -7816,9 +7737,7 @@
      "id": "lei:984500FA1DE840788E24",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58392"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -7906,9 +7825,7 @@
      "id": "lei:8945002C2A9YOX2Y6M46",
      "exact": true
     },
-    "alternatives": [
-     "sdn:53875"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -8276,9 +8193,7 @@
      "id": "lei:894500411FLFDQDDV988",
      "exact": true
     },
-    "alternatives": [
-     "sdn:44213"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -8320,9 +8235,7 @@
      "id": "lei:335800PDBJX6MG68EG15",
      "exact": true
     },
-    "alternatives": [
-     "sdn:57771"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -8364,9 +8277,7 @@
      "id": "gb:02873779",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54415"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 1,
     "rules": [
@@ -8469,7 +8380,6 @@
      "exact": true
     },
     "alternatives": [
-     "sdn:47730",
      "sdn:47734"
     ],
     "what_if": "",
@@ -8668,9 +8578,7 @@
      "id": "lei:984500A7FAC8J779FC21",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58394"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -8712,9 +8620,7 @@
      "id": "lei:3358008I6IEH1VUCXE19",
      "exact": true
     },
-    "alternatives": [
-     "sdn:57923"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9166,9 +9072,7 @@
      "id": "lei:25490030TSITQ6QUJK75",
      "exact": true
     },
-    "alternatives": [
-     "sdn:55887"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9444,9 +9348,7 @@
      "id": "lei:5299007NTWCC3U23WM81",
      "exact": true
     },
-    "alternatives": [
-     "sdn:33151"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9536,9 +9438,7 @@
      "id": "demo:sablestone-microsystems",
      "exact": true
     },
-    "alternatives": [
-     "el:DEMO-EL-1"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9626,9 +9526,7 @@
      "id": "lei:5493009YJ817TFZ7IY48",
      "exact": true
     },
-    "alternatives": [
-     "sdn:38536"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9670,9 +9568,7 @@
      "id": "lei:254900SUTB0LEZ3DP246",
      "exact": true
     },
-    "alternatives": [
-     "sdn:49905"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9763,9 +9659,7 @@
      "id": "gb:02824078",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54414"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -9853,9 +9747,7 @@
      "id": "lei:984500A5CB6A11D49852",
      "exact": true
     },
-    "alternatives": [
-     "sdn:56405"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -10093,9 +9985,7 @@
      "id": "lei:9845004BE9Q5CDCL5846",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54824"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -10335,9 +10225,7 @@
      "id": "lei:2549003RJUBRHOOLBD62",
      "exact": true
     },
-    "alternatives": [
-     "sdn:49166"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -10561,9 +10449,7 @@
      "id": "lei:549300SBTBBLS3IWG738",
      "exact": true
     },
-    "alternatives": [
-     "sdn:58431"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -10605,9 +10491,7 @@
      "id": "lei:21380068XRFK54K3Z159",
      "exact": true
     },
-    "alternatives": [
-     "sdn:41502"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [
@@ -10706,8 +10590,7 @@
      "exact": true
     },
     "alternatives": [
-     "sdn:58432",
-     "sdn:58433"
+     "sdn:58432"
     ],
     "what_if": "",
     "edges": 0,
@@ -10750,9 +10633,7 @@
      "id": "lei:254900CSJGVBZ6CA9D24",
      "exact": true
     },
-    "alternatives": [
-     "sdn:54060"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 1,
     "rules": [
@@ -22475,9 +22356,7 @@
      "id": "lei:549300EKQFUDEPZTLV86",
      "exact": true
     },
-    "alternatives": [
-     "sdn:36019"
-    ],
+    "alternatives": [],
     "what_if": "",
     "edges": 0,
     "rules": [

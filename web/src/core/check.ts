@@ -305,14 +305,16 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
   const qk = entityKey(query);
   exactListings.sort((a, b) => Number(entityKey(a.name) !== qk) - Number(entityKey(b.name) !== qk));
   let target: Candidate;
+  let ownListings = new Set<string>(); // the target's own listings aren't other matches
   if (exactListings.length) {
-    const firm = new Set(db.query(
+    const pairs = db.query(
       "MATCH (e:Entity)-[r:LISTED_AS]->(l:Listing) WHERE e.id IN $e AND l.id IN $l AND r.review = false " +
-        "RETURN DISTINCT e.id AS e", { e: exactEntities.map((c) => c.id), l: exactListings.map((c) => c.id) },
-    ).map((r) => r.e));
-    const linked = exactEntities.filter((c) => firm.has(c.id));
+        "RETURN DISTINCT e.id AS e, l.id AS l", { e: exactEntities.map((c) => c.id), l: exactListings.map((c) => c.id) },
+    );
+    const linked = exactEntities.filter((c) => pairs.some((p) => p.e === c.id));
     if (!linked.length) return listingReport(db, exactListings, query, others(exactListings));
     target = linked[0];
+    ownListings = new Set(pairs.filter((p) => p.e === target.id).map((p) => p.l));
   } else {
     if (clusters(db, exactEntities.map((c) => c.id)).length > 1)
       return { query, target: null, alternatives: [...exactEntities, ...others(exactEntities)], verdict: "ambiguous",
@@ -375,6 +377,6 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
   const names = Object.fromEntries(Object.entries(entities).map(([id, e]) => [id, e.name ?? id]));
   const ids = Object.keys(names).sort((a, b) => b.length - a.length);
   for (const r of results) r.settle = r.settle.map((s) => ids.reduce((t, id) => t.replaceAll(id, names[id]), s));
-  return { query, target, alternatives: cands.filter((c) => c !== target), verdict: headline, rules: results, entities,
+  return { query, target, alternatives: cands.filter((c) => c !== target && !ownListings.has(c.id)), verdict: headline, rules: results, entities,
     edges: rawEdges, what_if: whatIfText, hypothetical: !!whatIf, sources: [], disclaimer: DISCLAIMER };
 }
