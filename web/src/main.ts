@@ -93,7 +93,7 @@ $("#try").innerHTML = html`<span class="label">Try</span>${EXAMPLES.map((e) =>
 
 $("#cards").innerHTML = EXAMPLES.map((e, i) => html`
   <a class="card" href="${`./?q=${encodeURIComponent(e.q)}`}" data-q="${e.q}" data-reveal="${i * 0.06}">
-    <div class="card-foot"><span class="index">(${i + 1}–${EXAMPLES.length})</span><span class="tag${e.real ? "" : " fictional"}">${e.real ? "Real company" : "Fictional"}</span></div>
+    <div class="card-foot"><span class="index">${i + 1}/${EXAMPLES.length}</span><span class="tag${e.real ? "" : " fictional"}">${e.real ? "Real company" : "Fictional"}</span></div>
     <h3>${e.q}</h3>
     <p>${e.shows}</p>
     <div class="spacer"></div>
