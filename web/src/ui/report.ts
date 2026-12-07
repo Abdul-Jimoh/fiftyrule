@@ -257,7 +257,7 @@ export function liveBlock(report: Report): Raw {
         ? `Fifty stopped at ${name(`lei:${live.cutOff.lei}`)} because ${live.cutOff.reason}, so owners above it aren't counted.`
         : "";
   return html`<div class="block live-block"><header><span class="label">(01) Where this came from</span><h3 class="headline">Looked up live</h3>
-      <p>The company wasn't in the loaded data, so Fifty asked GLEIF's register and added what it found to Relate for this check.</p></header>
+      <p>The company wasn't in the loaded data, so Fifty sent the name you typed to GLEIF's public API (api.gleif.org) and added what it found to Relate for this check. Nothing else leaves this tab.</p></header>
     <div><p class="notice">GLEIF returned ${live.fetched === 1 ? "1 company" : `${live.fetched} companies`} and ${live.links ? parents : "no parent links"}. ${end}</p>
       <p class="notice muted">GLEIF records which company consolidates another in its accounts, not every shareholder. So a parent link counts as somewhere between 0% and 100%, never as an exact share.</p></div></div>`;
 }
