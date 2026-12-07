@@ -77,7 +77,7 @@ engine or the data.
 | A what-if on one stake can flip the verdict | `uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45` | `CAN'T CLEAR`, 40-75%, asks for the exact share Pearl Holdings holds |
 | Stakes aren't multiplied down a chain; unblocked intermediaries don't count | `uv run pytest tests/test_engine.py -q` | the `test_faq401_*` tests pass |
 | Bounds always contain the exact answer | `test_bounds_contain_the_exact_answer` (hypothesis) | passes |
-| A real company on no list is restricted through its listed owner | `uv run fifty check "Almaz Antey Telecommunications"` | `RESTRICTED`, 51%, path from Joint-Stock Company Concern Almaz-Antey [SDN], source OFAC enforcement notice (Cobham Holdings) |
+| A real company on no list is restricted through its listed owner | `uv run fifty check "Almaz Antey Telecommunications"` | `RESTRICTED`, 51%, path from Joint-Stock Company Concern Almaz-Antey [SDN], source OFAC enforcement notice of 27 Nov 2018 (Cobham Holdings) |
 | A real UK bank owned by two SDN banks (50-75% and 25-50%) is restricted | `uv run fifty check "Persia International Bank"` | `RESTRICTED`, listed itself, two paths with Companies House PSC bands |
 | A 25-50% band from a name-matched listed owner can't be cleared | `uv run fifty check "Polyus Finance"` | `CAN'T CLEAR`, 0-50%, two settle facts |
 | GLEIF consolidation alone never decides a verdict | `uv run fifty check "Rosneft Deutschland GmbH"` | `CAN'T CLEAR`, 0-100%, GLEIF path |
