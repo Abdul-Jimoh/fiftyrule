@@ -89,6 +89,8 @@ export interface Report {
   entities: Record<string, Row>;
   edges: Edge[];
   what_if: string;
+  /** True for a what-if: the verdict rests on a share the caller supplied, not the records. */
+  hypothetical: boolean;
   disclaimer: string;
 }
 
@@ -270,13 +272,13 @@ function listingReport(db: Db, listings: Candidate[], query: string, alternative
     }
   }
   return { query, target: listings[0], alternatives, verdict: "name_match", rules,
-    entities: Object.fromEntries(ps.map((p) => [p.id, p])), edges: [], what_if: "", disclaimer: DISCLAIMER };
+    entities: Object.fromEntries(ps.map((p) => [p.id, p])), edges: [], what_if: "", hypothetical: false, disclaimer: DISCLAIMER };
 }
 
 const ORDER: RuleVerdict[] = ["restricted", "name_match", "cant_clear", "clear"];
 
 export function check(db: Db, query: string, whatIf?: WhatIf): Report {
-  const empty = { rules: [], entities: {}, edges: [], what_if: "", disclaimer: DISCLAIMER };
+  const empty = { rules: [], entities: {}, edges: [], what_if: "", hypothetical: false, disclaimer: DISCLAIMER };
   if (!query.trim()) return { query, target: null, alternatives: [], verdict: "empty", ...empty };
   const cands = resolve(db, query);
   const exact = cands.filter((c) => c.exact);
@@ -359,5 +361,5 @@ export function check(db: Db, query: string, whatIf?: WhatIf): Report {
   const ids = Object.keys(names).sort((a, b) => b.length - a.length);
   for (const r of results) r.settle = r.settle.map((s) => ids.reduce((t, id) => t.replaceAll(id, names[id]), s));
   return { query, target, alternatives: cands.filter((c) => c !== target), verdict: headline, rules: results, entities,
-    edges: rawEdges, what_if: whatIfText, disclaimer: DISCLAIMER };
+    edges: rawEdges, what_if: whatIfText, hypothetical: !!whatIf, disclaimer: DISCLAIMER };
 }

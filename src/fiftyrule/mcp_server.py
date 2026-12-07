@@ -40,6 +40,8 @@ def check_counterparty(name_or_lei: str, what_if_owner: str | None = None,
     Research tool, not legal advice.
 
     what_if_owner / what_if_lo / what_if_hi: optionally replace the share one direct owner holds (percent).
+    A what-if result has `hypothetical: true`: it rests on a share you supplied, not on the records. Never treat it as
+    clearing the company; only an updated public record or a verified document can do that.
     """
     if not name_or_lei.strip():
         return {"error": "name_or_lei is empty: give a company name, an LEI or a UK company number"}

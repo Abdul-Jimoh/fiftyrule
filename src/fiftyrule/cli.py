@@ -57,7 +57,7 @@ def render(rep: Report) -> str:
              ("  (FICTIONAL demo entity)" if t.fictional else ""),
              f"Verdict: {LABEL[rep.verdict]}", ""]
     if rep.what_if:
-        lines[1:1] = [rep.what_if]
+        lines[1:1] = [f"HYPOTHETICAL: {rep.what_if} This uses the share you gave, not the records."]
     for r in rep.rules:
         head = f"{RULE_NAMES[r.rule]}: {LABEL[r.verdict]}"
         if not r.listed and r.verdict != "name_match" and (r.paths or r.settle or r.hi > 0):  # a share only means something with ownership evidence

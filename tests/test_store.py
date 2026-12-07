@@ -45,3 +45,8 @@ def test_a_clashing_legal_form_is_reported(conn):
 
 def test_an_empty_query_gets_no_verdict_and_no_error(conn):
     assert check(conn, "  ").verdict == "empty"
+
+
+def test_a_what_if_is_marked_hypothetical(conn):
+    assert check(conn, "Harbor Light Trading").hypothetical is False
+    assert check(conn, "Harbor Light Trading", what_if=("Pearl Holdings", 10, 45)).hypothetical is True

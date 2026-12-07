@@ -22,8 +22,10 @@ it in total, directly or through other companies, a name screen won't flag it. C
   `listings` with what you know of the company, or ask the user. Don't treat it as cleared, and don't report it as
   restricted until it's confirmed.
 - **cant_clear:** pause. Don't proceed yet. Ask for the facts listed in `settle`, such as the exact share an owner
-  holds, or whether a name match is really the listed party. Re-run the check with `what_if_owner`, `what_if_lo` and
-  `what_if_hi` once you have an answer.
+  holds, or whether a name match is really the listed party. You may re-run the check with `what_if_owner`,
+  `what_if_lo` and `what_if_hi` to see what an answer would change, but that result has `hypothetical: true`: it rests
+  on the figure you supplied, so it never clears the company. Report it as "if this figure is right", and leave the
+  decision to a person who has checked the figure against a public record or a verified document.
 - **clear** (shown to people as "No listed owner found"): no recorded owner leads to a listed party. You may proceed
   on ownership grounds, but say what the check covered: the sources in the evidence edges and the upper bound `hi`.
   It isn't a guarantee: Fifty can't see owners the records don't publish.

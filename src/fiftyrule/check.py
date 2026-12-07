@@ -66,6 +66,7 @@ class Report:
     entities: dict[str, dict]
     edges: list[Edge]
     what_if: str = ""
+    hypothetical: bool = False  # true for a what-if: the verdict rests on a share the caller supplied, not the records
     disclaimer: str = "Research tool, not legal advice. Check the official lists before acting."
 
     def to_dict(self) -> dict:
@@ -336,7 +337,7 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
     for r in results:  # paths and facts read better with names than ids
         r.settle = [_named(s, names) for s in r.settle]
     return Report(query, target, [c for c in cands if c is not target], headline, results, entities, raw_edges,
-                  what_if_text)
+                  what_if_text, hypothetical=bool(what_if))
 
 
 def _named(text: str, names: dict[str, str]) -> str:
