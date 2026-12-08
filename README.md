@@ -11,6 +11,8 @@ for the browser explorer.
 
 ## Try it
 
+**Watch the 2-minute demo:** [youtu.be/w054tqciGhk](https://youtu.be/w054tqciGhk)
+
 **In your browser, nothing to install:** [fiftyrule.vercel.app](https://fiftyrule.vercel.app). Click an example under
 the search box, or type a real company such as `Almaz Antey Telecommunications`, `Polyus Finance` or `Apple Inc.`. Checks run in the tab on Relate WASM;
 only a name that isn't in the loaded data is sent to GLEIF's public API to look it up.
