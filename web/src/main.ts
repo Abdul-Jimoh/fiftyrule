@@ -373,9 +373,14 @@ function wireWhatIf(base: Report) {
   if (!box) return;
   const stakes = [...box.querySelectorAll<HTMLElement>(".stake")];
   const q = $("#whatif-q", box);
-  let pending = 0;
-  // A drag fires many input events. Run one check at a time and keep only the
-  // latest position, so the answer follows the slider instead of a backlog.
+  // The report these sliders belong to. A new search replaces `current`, and a what-if
+  // answer that comes back after that must not land on the new company's page.
+  const view = current;
+  // Bumped by "Back to the records", so an answer already on its way is dropped.
+  let gen = 0;
+  const live = (g: number) => current === view && g === gen;
+  // A drag fires many input events. Run one check at a time and keep only the latest
+  // position. Answers come back in order, so each one is newer than the one on screen.
   let running = false;
   let queued: (() => Promise<void>) | null = null;
   const run = async (job: () => Promise<void>) => {
@@ -403,7 +408,7 @@ function wireWhatIf(base: Report) {
     return [lo, hi] as const;
   };
   const reset = () => {
-    pending++;
+    gen++;
     queued = null;
     stakes.forEach((s) => {
       const [a, b] = s.querySelectorAll<HTMLInputElement>("input");
@@ -439,16 +444,16 @@ function wireWhatIf(base: Report) {
         paint(o);
       });
       const [lo, hi] = paint(s);
-      const my = ++pending;
+      const g = gen;
       void run(async () => {
-        if (my !== pending) return;
+        if (!live(g)) return;
         try {
-          const { report } = await fifty().check(current!.query, { owner: s.dataset.owner!, lo, hi });
-          if (my !== pending) return;
+          const { report } = await fifty().check(view!.query, { owner: s.dataset.owner!, lo, hi });
+          if (!live(g)) return;
           q.textContent = `What if ${base.entities[s.dataset.owner!]?.name ?? s.dataset.owner} held ${pct(lo, hi)} of ${base.target!.name}?`;
           apply(report);
         } catch (err) {
-          if (my === pending) q.textContent = (err as Error).message;
+          if (live(g)) q.textContent = (err as Error).message;
         }
       });
     }));
