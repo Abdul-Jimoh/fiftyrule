@@ -45,4 +45,6 @@ def test_legal_forms_compare_in_one_spelling():
     assert legal_forms("Huawei Technologies Co., Ltd.") == legal_forms("Huawei Technologies Company Limited")
     assert legal_forms("X L.L.C.") == legal_forms("X Limited Liability Company") == legal_forms("X OOO") == {"llc"}
     assert legal_forms("Y Sp. z o.o.") == {"spzoo"}
+    # a free-zone LLC is still an LLC
+    assert legal_forms("X FZ-LLC") == legal_forms("X FZLLC") == legal_forms("X LLC") == {"llc"}
     assert legal_forms("GEA AG").isdisjoint(legal_forms("GEA OOO"))

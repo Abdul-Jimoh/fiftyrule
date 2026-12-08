@@ -43,7 +43,7 @@ _FORM_CANON = {
     "limited": "ltd", "private limited company": "ltd", "incorporated": "inc", "corporation": "corp",
     "company": "co", "joint stock company": "jsc", "public joint stock company": "jsc", "open joint stock company": "jsc",
     "closed joint stock company": "jsc", "pjsc": "jsc", "ojsc": "jsc", "cjsc": "jsc", "ao": "jsc", "oao": "jsc",
-    "zao": "jsc", "pao": "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "fzllc",
+    "zao": "jsc", "pao": "jsc", "s a": "sa", "s l": "sl", "a s": "as", "s a s": "sas", "fz llc": "llc", "fzllc": "llc",
     "limited liability partnership": "llp", "l l c": "llc",
     "sp z o o": "spzoo", "ltd sti": "ltdsti", "limited sirketi": "ltdsti", "anonim sirketi": "as",
 }
