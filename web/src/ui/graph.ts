@@ -116,8 +116,12 @@ export function renderGraph(host: HTMLElement, report: Report, opts: { animate: 
     svg.querySelectorAll("path.e").forEach((p) => p.remove());
     labels.forEach((l) => l.remove());
     labels.length = 0;
-    const box = graph.getBoundingClientRect();
-    const rect = (id: string) => graph.querySelector(`.node[data-id="${CSS.escape(id)}"]`)!.getBoundingClientRect();
+    // Measure in CSS pixels: under CSS zoom getBoundingClientRect is scaled, the SVG isn't.
+    const raw = graph.getBoundingClientRect();
+    const k = raw.width / graph.offsetWidth || 1;
+    const css = (r: DOMRect) => ({ left: r.left / k, top: r.top / k, bottom: r.bottom / k, width: r.width / k, height: r.height / k });
+    const box = css(raw);
+    const rect = (id: string) => css(graph.querySelector(`.node[data-id="${CSS.escape(id)}"]`)!.getBoundingClientRect());
     // Spread the ends of several edges along a node's edge so they don't meet in one point.
     const outs = new Map<string, typeof edges>(), ins = new Map<string, typeof edges>();
     for (const e of edges) {
