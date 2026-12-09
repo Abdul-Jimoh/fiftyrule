@@ -58,7 +58,7 @@ export function mountShell(page: Page) {
             <li><a href="${REPO}/blob/main/LICENSE" rel="noopener">Apache-2.0 licence</a></li>
             <li><a href="https://relatedb.ai" rel="noopener">Built on Relate</a></li></ul></div>
           <div><span class="label">In this tab</span>
-            <p>${stats.listings.toLocaleString("en")} listed parties, ${stats.entities.toLocaleString("en")} companies and ${stats.owns} ownership links, loaded into Relate WASM in your browser. Nothing you type leaves this page.</p></div>
+            <p>${stats.listings.toLocaleString("en")} listed parties, ${stats.entities.toLocaleString("en")} companies and ${stats.owns} ownership links, loaded into Relate WASM in your browser. Checks run here; only a name that isn't in the loaded data is sent to api.gleif.org.</p></div>
         </div>
         <div class="footer-base label"><span>Fifty · ${new Date().getFullYear()}</span><span>OFAC 50 Percent Rule · BIS Affiliates Rule</span></div>
       </div>
