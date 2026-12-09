@@ -140,7 +140,7 @@ Fifty's *Can't clear* verdict is the point where that red flag applies.
 | [US Consolidated Screening List](https://www.trade.gov/consolidated-screening-list) (trade.gov) | The restricted parties: the OFAC SDN list, the BIS Entity List and the BIS Military End-User List | trade.gov states no licence. As a work of the US government it isn't protected by copyright in the US ([17 U.S.C. §105](https://www.law.cornell.edu/uscode/text/17/105)). Its notice: "the user must check the official publication of restricted parties in the Federal Register". |
 | [GLEIF LEI data](https://www.gleif.org/en/lei-data/gleif-golden-copy), Level 1 and Level 2 golden copy | Legal entities, their names in every script, and their direct *accounting-consolidation* parents | CC0 ([LEI data terms of use](https://www.gleif.org/en/meta/lei-data-terms-of-use)) |
 | [Companies House PSC snapshot](https://download.companieshouse.gov.uk/en_pscdata.html) and [basic company data](https://download.companieshouse.gov.uk/en_output.html) | Who holds shares in UK companies, in statutory bands: more than 25% up to 50%, more than 50% but less than 75%, and 75% or more. Also company names. | Companies House: "We impose no rules or requirements on how the information on the public register is used" ([data products](https://www.gov.uk/guidance/companies-house-data-products)) |
-| Declarations CSV | Ownership that a user supplies, such as supplier questionnaires, with exact percentages | The user's own data. The demo file is **fictional** and labelled as such. |
+| Declarations CSV | Ownership that a user supplies, such as supplier questionnaires, with exact percentages. Next to a register's band, a declaration can raise the lower bound but never lower the upper one, since it may cover only part of a holding | The user's own data. The demo file is **fictional** and labelled as such. |
 
 **What GLEIF can and can't show.** A GLEIF parent link means the parent consolidates the child in its accounts. That
 reflects *control*, and OFAC FAQ 398 says control alone doesn't block. About 13% of links also report a percentage
@@ -210,7 +210,7 @@ and how to act on each verdict. Relate's own MCP server (`relate serve --mcp std
 **Browser.** The web explorer ([web/](web/)) runs Relate WASM (`@relate/relate-wasm`) in a Web Worker. The browser
 build can't open a `.rl` file, so the worker loads the committed subset into an in-memory Relate store, with the same
 indexes and Cypher as the Python package. The check itself is a TypeScript port, and a test runs it against the
-Python engine on 524 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
+Python engine on 527 queries ([web/test/parity.test.ts](web/test/parity.test.ts)). When a company isn't in the subset, the explorer
 looks it up in [GLEIF's public API](https://api.gleif.org/api/v1) and follows its parent chain until it reaches a
 company the subset already holds (and so its list matches) or GLEIF reports no parent. The fetched companies and links
 are written into the same Relate store, recorded as 0–100% consolidation links like every GLEIF link
@@ -223,7 +223,7 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/):
 ```sh
 uv sync
 uv run fifty check "Harbor Light Trading"            # fictional: Restricted at 55% under OFAC
-uv run fifty check "Persia International Bank"       # real: on the SDN list, owned by two SDN banks
+uv run fifty check "Persia International Bank"       # real: on the SDN list; its UK owners match SDN banks by name
 uv run fifty check "Polyus Finance"                  # real: a 25-50% band, so Can't clear
 uv run fifty check "Harbor Light Trading" --json     # the full report as JSON
 uv run fifty check "Harbor Light Trading" --what-if "Pearl Holdings" 10 45
@@ -239,8 +239,9 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in web/dist
 ```
 
-Tests: `uv run pytest -q` (64 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
-`cd web && npm test` (610 tests, including 599 that compare the browser engine with the Python one).
+Tests: `uv run pytest -q` (68 tests), `uv run python -m fiftyrule.evaluate` (the evaluation table below) and
+`cd web && npm test` (615 tests, including 602 that compare the browser engine with the Python one: 527 queries
+and 75 name keys).
 [AGENTS.md](AGENTS.md) maps every claim in this README to the command or test that shows it.
 
 ## Where the data lives
@@ -262,7 +263,9 @@ legal forms, same-name companies, chains longer than Fifty walks and the BIS lis
 Each one runs end to end through its own temporary Relate store.
 
 **Speed:** a check takes about 200–300 ms in the browser. The explorer loads 21,217 listings and 451 companies into
-Relate in about 1.6 s. A live GLEIF lookup adds about 1–3 s.
+Relate in about 1.6 s once its files are downloaded (measured from a local server). The status line's timer also
+counts the download of about 4 MB, so a first visit on a slow connection takes longer. A live GLEIF lookup adds
+about 1–6 s, depending on GLEIF's API.
 
 **Misses and limits, stated plainly:**
 - Only one real company in the data is restricted purely through ownership: the Cobham customer, loaded from OFAC's
