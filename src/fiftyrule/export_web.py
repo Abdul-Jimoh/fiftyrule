@@ -26,7 +26,7 @@ WEB = ROOT / "web"
 EXTRA_QUERIES = [
     "Shell", "Rosneft Deutchland", "Persia Intl Bank", "Rosneft", "Bank Melli Iran", "Melli Bank PLC",
     "Sberbank", "Huawei Technologies Co., Ltd.", "zzzz nothing here", "  harbor light trading ltd ",
-    "Gazprom Neft", "International Cobalt", "Shreeji Gems", "GEA AG", "Solid Inc", "TCL", "",
+    "Gazprom Neft", "International Cobalt", "Shreeji Gems", "GEA AG", "Solid Inc", "TCL", "", "*", "(", "\\",
     "Persia International Bank GmbH", "Concern Almaz-Antey LLC", "Almaz Antey Telecommunications Inc", "Huawei Technologies Company Limited",
     "Persia International Bank Public Limited Company", "Almaz Antey Telecommunications Limited Liability Company",
 ]

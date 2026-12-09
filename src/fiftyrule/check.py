@@ -78,7 +78,7 @@ class Report:
 def _lucene(text: str) -> str:
     """All significant words must appear. Legal forms are left out, so "X Ltd" also finds "X LLC"."""
     words = re.findall(r"\w+", entity_key(text)) or re.findall(r"\w+", text)
-    return " AND ".join(words) if words else '""'
+    return " AND ".join(words)
 
 
 def _clash(a: set[str], b: set[str]) -> bool:
@@ -101,6 +101,8 @@ def resolve(conn, query: str, limit: int = 5) -> list[Candidate]:
         # name alone, but then it only ever gives "name_match", with the clash stated.
         return any(entity_key(n) == key and (kind == "listing" or not _clash(forms, legal_forms(n))) for n in names)
 
+    if not _lucene(q):
+        return []
     out: list[Candidate] = []
     for index, kind in (("entity_names", "entity"), ("listing_names", "listing")):
         rows = conn.execute(
@@ -280,7 +282,7 @@ def check(conn, query: str, what_if: tuple[str, float, float] | None = None) -> 
 
 
 def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report:
-    if not query.strip():
+    if not re.search(r"\w", query):  # nothing to search for: empty, or only punctuation such as "*" or "("
         return Report(query, None, [], "empty", [], {}, [])
     cands = resolve(conn, query)
     exact = [c for c in cands if c.exact]

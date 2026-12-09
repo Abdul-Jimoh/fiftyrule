@@ -33100,6 +33100,93 @@
    }
   },
   {
+   "query": "*",
+   "report": {
+    "verdict": "empty",
+    "target": null,
+    "alternatives": [],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 0,
+    "rules": []
+   }
+  },
+  {
+   "query": "(",
+   "report": {
+    "verdict": "empty",
+    "target": null,
+    "alternatives": [],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 0,
+    "rules": []
+   }
+  },
+  {
+   "query": "\\",
+   "report": {
+    "verdict": "empty",
+    "target": null,
+    "alternatives": [],
+    "what_if": "",
+    "hypothetical": false,
+    "sources": [
+     {
+      "name": "Companies House PSC snapshot",
+      "as_of": "2026-12-04",
+      "url": "https://download.companieshouse.gov.uk/en_pscdata.html"
+     },
+     {
+      "name": "GLEIF golden copy",
+      "as_of": "2026-12-05",
+      "url": "https://www.gleif.org/en/lei-data/gleif-golden-copy"
+     },
+     {
+      "name": "US Consolidated Screening List",
+      "as_of": "2026-12-05",
+      "url": "https://www.trade.gov/consolidated-screening-list"
+     }
+    ],
+    "edges": 0,
+    "rules": []
+   }
+  },
+  {
    "query": "Persia International Bank GmbH",
    "report": {
     "verdict": "name_match",

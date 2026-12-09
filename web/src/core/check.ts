@@ -114,7 +114,7 @@ const DISCLAIMER = "Research tool, not legal advice. Check the official lists be
 
 function lucene(text: string): string {
   const words = entityKey(text).match(/[\p{L}\p{N}_]+/gu) ?? text.match(/[\p{L}\p{N}_]+/gu) ?? [];
-  return words.length ? words.join(" AND ") : '""';
+  return words.join(" AND ");
 }
 
 const cand = (kind: Candidate["kind"], r: Row, score: number, exact: boolean): Candidate => ({
@@ -138,6 +138,7 @@ export function resolve(db: Db, query: string, limit = 5): Candidate[] {
   // alone, but then it only ever gives "name_match", with the clash stated.
   const isExact = (kind: Candidate["kind"], r: Row) => [r.name, ...(r.aliases ?? [])].some((n: string) =>
     entityKey(n) === key && (kind === "listing" || !clash(forms, legalForms(n))));
+  if (!lucene(q)) return [];
   const out: Candidate[] = [];
   for (const [index, kind] of [["entity_names", "entity"], ["listing_names", "listing"]] as const) {
     const rows = db.query(
@@ -304,7 +305,8 @@ export function check(db: Db, query: string, whatIf?: WhatIf): Report {
 
 function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
   const empty = { rules: [], entities: {}, edges: [], what_if: "", hypothetical: false, sources: [] as Source[], disclaimer: DISCLAIMER };
-  if (!query.trim()) return { query, target: null, alternatives: [], verdict: "empty", ...empty };
+  // nothing to search for: empty, or only punctuation such as "*" or "("
+  if (!/[\p{L}\p{N}_]/u.test(query)) return { query, target: null, alternatives: [], verdict: "empty", ...empty };
   const cands = resolve(db, query);
   const exact = cands.filter((c) => c.exact);
   if (!exact.length)

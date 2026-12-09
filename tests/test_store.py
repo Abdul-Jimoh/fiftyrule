@@ -47,6 +47,11 @@ def test_an_empty_query_gets_no_verdict_and_no_error(conn):
     assert check(conn, "  ").verdict == "empty"
 
 
+def test_a_query_of_only_punctuation_is_empty_not_an_error(conn):
+    for q in ("*", "?", '"', "(", "\\", "- / ."):
+        assert check(conn, q).verdict == "empty"
+
+
 def test_a_what_if_is_marked_hypothetical(conn):
     assert check(conn, "Harbor Light Trading").hypothetical is False
     assert check(conn, "Harbor Light Trading", what_if=("Pearl Holdings", 10, 45)).hypothetical is True
@@ -86,3 +91,4 @@ def test_the_cobham_record_is_marked_historical(conn):
     rep = check(conn, "Almaz Antey Telecommunications")
     assert [e.period for e in rep.edges] == ["2014-2015"]
     assert all(e.period == "" for e in check(conn, "Polyus Finance").edges)
+
