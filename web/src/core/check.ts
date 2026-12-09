@@ -347,11 +347,16 @@ function checkCore(db: Db, query: string, whatIf?: WhatIf): Report {
     const { owner: who, lo, hi } = whatIf;
     if (!(0 <= lo && lo <= hi && hi <= 100))
       throw new Error(`what-if share must satisfy 0 <= lo <= hi <= 100, got ${fmt(lo)}-${fmt(hi)}`);
-    const owners = new Set(Object.entries(entities)
-      .filter(([eid, e]) => eid === who || (e.name ?? "").toLowerCase() === who.trim().toLowerCase())
+    // An id names one owner. A name can be shared by several owners; then the caller must say which one.
+    const owners = new Set(Object.hasOwn(entities, who) ? [uf.find(who)] : Object.entries(entities)
+      .filter(([, e]) => (e.name ?? "").toLowerCase() === who.trim().toLowerCase())
       .map(([eid]) => uf.find(eid)));
     const hit = stakes.filter((s) => owners.has(s.owner) && s.owned === root);
     if (!hit.length) throw new Error(`'${who}' holds no direct stake in ${target.name}`);
+    const holders = [...new Set(hit.map((s) => s.owner))].sort();
+    if (holders.length > 1)
+      throw new Error(`${holders.length} different owners of ${target.name} are named '${who}': ` +
+        `give the owner's id instead (${holders.join(", ")})`);
     stakes = [...stakes.filter((s) => !hit.includes(s)), stake(hit[0].owner, root, lo, hi, "what-if", "")];
     rawEdges = rawEdges.filter((e) => !(uf.find(e.owner) === hit[0].owner && uf.find(e.owned) === root));
     rawEdges.push({ owner: hit[0].owner, owned: target.id, min_pct: lo, max_pct: hi, source: "what-if",

@@ -54,3 +54,21 @@ describe("a listed name with no firm link", () => {
     expect(check(db(), "   ").verdict).toBe("empty");
   });
 });
+
+describe("a what-if by a name two owners share", () => {
+  const own = (a: string, b: string, p: number) =>
+    ({ owner: a, owned: b, min_pct: p, max_pct: p, source: "Test", basis: "fixture", record_id: `${a}>${b}`, as_of: "" });
+  const db = () => store({
+    entities: [entity("t", "Target Co"), entity("a1", "Alpha Trading"), entity("a2", "Alpha Trading"), entity("x", "Xyzzy Org")],
+    listings: [listing("l:x", "Xyzzy Org", ["XX"])],
+    listed_as: [{ entity: "x", listing: "l:x", method: "fixture", review: false }],
+    owns: [own("x", "a1", 100), own("a1", "t", 60), own("a2", "t", 10)],
+  });
+
+  it("is refused instead of replacing both stakes, and works by id", () => {
+    expect(check(db(), "Target Co").rules[0].verdict).toBe("restricted");
+    expect(() => check(db(), "Target Co", { owner: "Alpha Trading", lo: 10, hi: 10 })).toThrow("give the owner's id");
+    const byId = check(db(), "Target Co", { owner: "a2", lo: 10, hi: 10 }).rules[0];
+    expect([byId.verdict, byId.lo]).toEqual(["restricted", 60]);
+  });
+});

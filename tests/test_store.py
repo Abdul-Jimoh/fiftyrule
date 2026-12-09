@@ -92,3 +92,39 @@ def test_the_cobham_record_is_marked_historical(conn):
     assert [e.period for e in rep.edges] == ["2014-2015"]
     assert all(e.period == "" for e in check(conn, "Polyus Finance").edges)
 
+
+def _small_store(tmp_path, entities, listings, listed_as, owns):
+    import contextlib
+    import io
+    import json
+
+    from fiftyrule.store import build_store, connect
+
+    for name, rows in (("entities", entities), ("listings", listings), ("listed_as", listed_as), ("owns", owns)):
+        (tmp_path / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with contextlib.redirect_stderr(io.StringIO()):
+        build_store(tmp_path, tmp_path / "s.rl")
+    return connect(tmp_path / "s.rl")
+
+
+def test_a_what_if_by_a_shared_name_is_refused_not_applied_to_both(tmp_path):
+    # Two different owners named "Alpha Trading": one holds 60% and is owned by a listed party, the other 10%.
+    ent = lambda i, n: {"id": i, "name": n, "jurisdiction": "XX", "source": "Test", "record_id": i}
+    own = lambda a, b, p: {"owner": a, "owned": b, "min_pct": p, "max_pct": p, "source": "Test", "basis": "",
+                           "record_id": f"{a}>{b}", "as_of": ""}
+    c = _small_store(
+        tmp_path,
+        [ent("t", "Target Co"), ent("a1", "Alpha Trading"), ent("a2", "Alpha Trading"), ent("x", "Xyzzy Org")],
+        [{"id": "sdn:1", "name": "Xyzzy Org", "list": "SDN", "rules": ["OFAC"], "aliases": [], "programs": "X",
+          "countries": [], "record_id": "1", "source_url": ""}],
+        [{"entity": "x", "listing": "sdn:1", "method": "lei", "review": False}],
+        [own("x", "a1", 100), own("a1", "t", 60), own("a2", "t", 10)],
+    )
+    try:
+        assert check(c, "Target Co").rules[0].verdict == "restricted"
+        with pytest.raises(ValueError, match="give the owner's id"):
+            check(c, "Target Co", ("Alpha Trading", 10, 10))
+        by_id = check(c, "Target Co", ("a2", 10, 10))  # the 10% holder, named by id: still restricted at 60%
+        assert by_id.rules[0].verdict == "restricted" and by_id.rules[0].lo == 60
+    finally:
+        c.close()

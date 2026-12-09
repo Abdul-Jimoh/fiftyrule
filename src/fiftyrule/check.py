@@ -325,11 +325,15 @@ def _check(conn, query: str, what_if: tuple[str, float, float] | None) -> Report
         who, lo, hi = what_if
         if not (0 <= lo <= hi <= 100):
             raise ValueError(f"what-if share must satisfy 0 <= lo <= hi <= 100, got {lo:g}-{hi:g}")
-        owners = {uf.find(eid) for eid, e in entities.items()
-                  if eid == who or (e.get("name") or "").lower() == who.strip().lower()}
+        # An id names one owner. A name can be shared by several owners; then the caller must say which one.
+        owners = ({uf.find(who)} if who in entities else
+                  {uf.find(eid) for eid, e in entities.items() if (e.get("name") or "").lower() == who.strip().lower()})
         hit = [s for s in stakes if s.owner in owners and s.owned == root]
         if not hit:
             raise ValueError(f"{who!r} holds no direct stake in {target.name}")
+        if len({s.owner for s in hit}) > 1:
+            raise ValueError(f"{len({s.owner for s in hit})} different owners of {target.name} are named {who!r}: "
+                             f"give the owner's id instead ({', '.join(sorted({s.owner for s in hit}))})")
         stakes = [s for s in stakes if s not in hit] + [Stake(hit[0].owner, root, lo, hi, "what-if", "")]
         raw_edges = [e for e in raw_edges if not (uf.find(e.owner) == hit[0].owner and uf.find(e.owned) == root)]
         raw_edges.append(Edge(hit[0].owner, target.id, lo, hi, "what-if", "hypothetical", "", ""))
