@@ -80,6 +80,9 @@ def _fixpoint(listed: set[str], into: Mapping[str, list[Stake]], use_hi: bool) -
     return restricted
 
 
+DECLARATION = "Declaration"  # the family of user-supplied declarations, such as supplier questionnaires
+
+
 def source_family(source: str) -> str:
     """Declarations from different suppliers may each describe only part of a holding, so they form one family
     (combined as possibly separate holdings). Registers such as GLEIF or Companies House each state the total."""
@@ -96,8 +99,9 @@ def _within_source(ss: list[Stake]) -> tuple[float, float]:
 def merge(stakes: Iterable[Stake]) -> tuple[list[Stake], dict[tuple[str, str], list[Stake]]]:
     """One stake per (owner, owned) pair.
 
-    Within a source, see _within_source. Across sources, each source describes the same total holding, so the
-    bands are intersected: a GLEIF 0-100% link and a PSC 50-75% band give 50-75%. If they don't overlap the sources
+    Within a source, see _within_source. Across sources, each register describes the same total holding, so the
+    bands are intersected: a GLEIF 0-100% link and a PSC 50-75% band give 50-75%. A declaration next to a register
+    counts as at least its figure (it may be part of the holding): PSC 25-50% and a declared 30% give 30-50%. If they don't overlap the sources
     disagree, and the union is kept so the verdict can't be firmer than the evidence."""
     by_pair: dict[tuple[str, str], list[Stake]] = defaultdict(list)
     for s in stakes:
@@ -108,7 +112,14 @@ def merge(stakes: Iterable[Stake]) -> tuple[list[Stake], dict[tuple[str, str], l
         by_source: dict[str, list[Stake]] = defaultdict(list)
         for s in ss:
             by_source[source_family(s.source)].append(s)
-        bands = [_within_source(group) for group in by_source.values()]
+        bands = []
+        for family, group in by_source.items():
+            b_lo, b_hi = _within_source(group)
+            # A declaration may describe only part of a holding, so next to a register's total it can raise the
+            # lower bound but never lower the upper one: a supplier's own figure can't clear what a register leaves open.
+            if family == DECLARATION and len(by_source) > 1:
+                b_hi = 100.0
+            bands.append((b_lo, b_hi))
         lo, hi = max(b[0] for b in bands), min(b[1] for b in bands)
         if lo > hi:
             lo, hi = min(b[0] for b in bands), max(b[1] for b in bands)

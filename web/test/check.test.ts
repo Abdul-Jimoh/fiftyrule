@@ -72,3 +72,19 @@ describe("a what-if by a name two owners share", () => {
     expect([byId.verdict, byId.lo]).toEqual(["restricted", 60]);
   });
 });
+
+describe("a declaration next to a register band", () => {
+  it("raises the lower bound but can't clear what the register leaves open", () => {
+    const stake = (source: string, lo: number, hi: number, id: string) =>
+      ({ owner: "x", owned: "t", min_pct: lo, max_pct: hi, source, basis: "fixture", record_id: id, as_of: "" });
+    const db = store({
+      entities: [entity("t", "Target Co"), entity("x", "Xyzzy Org")],
+      listings: [listing("l:x", "Xyzzy Org", ["XX"])],
+      listed_as: [{ entity: "x", listing: "l:x", method: "fixture", review: false }],
+      owns: [stake("Companies House PSC", 25, 50, "p1"), stake("Declaration: Q", 30, 30, "d1")],
+    });
+    const ofac = check(db, "Target Co").rules[0];
+    expect([ofac.verdict, ofac.lo, ofac.hi]).toEqual(["cant_clear", 30, 50]);
+  });
+});
+

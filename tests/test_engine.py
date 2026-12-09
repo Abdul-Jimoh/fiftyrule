@@ -82,6 +82,18 @@ def test_two_rows_same_source_may_be_separate_holdings():
     assert any("separate holdings" in s for s in f.settle)
 
 
+def test_a_declaration_cannot_lower_a_register_band():
+    # PSC says 25-50%; a supplier declares 30%. The declaration may be part of the holding: 30-50%, not cleared.
+    f = Graph([Stake("X", "T", 25, 50, "Companies House PSC", "p1"), Stake("X", "T", 30, 30, "Declaration: Q", "d1")],
+              {"X"}).check("T")
+    assert f.verdict is Verdict.CANT_CLEAR and (f.lo, f.hi) == (30, 50)
+
+
+def test_a_declaration_alone_is_taken_as_given():
+    f = Graph([Stake("X", "T", 30, 30, "Declaration: Q", "d1")], {"X"}).check("T")
+    assert f.verdict is Verdict.CLEAR and (f.lo, f.hi) == (30, 30)
+
+
 def test_declarations_from_different_suppliers_may_add_up():
     f = Graph([Stake("X", "T", 20, 20, "Declaration: A", "a1"), Stake("X", "T", 35, 35, "Declaration: B", "b1")],
               {"X"}).check("T")

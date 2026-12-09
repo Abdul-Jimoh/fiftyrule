@@ -55,6 +55,8 @@ function fixpoint(listed: Set<string>, into: Map<string, Stake[]>, useHi: boolea
   return restricted;
 }
 
+/** The family of user-supplied declarations, such as supplier questionnaires. */
+export const DECLARATION = "Declaration";
 export const sourceFamily = (source: string) => source.split(":", 1)[0].trim();
 
 function withinSource(ss: Stake[]): [number, number] {
@@ -80,7 +82,12 @@ export function merge(stakes: Iterable<Stake>): { merged: Stake[]; evidence: Map
       if (!bySource.has(f)) bySource.set(f, []);
       bySource.get(f)!.push(s);
     }
-    const bands = [...bySource.values()].map(withinSource);
+    // A declaration may describe only part of a holding, so next to a register's total it can raise the lower
+    // bound but never lower the upper one: a supplier's own figure can't clear what a register leaves open.
+    const bands = [...bySource.entries()].map(([family, group]): [number, number] => {
+      const [bLo, bHi] = withinSource(group);
+      return family === DECLARATION && bySource.size > 1 ? [bLo, 100] : [bLo, bHi];
+    });
     let lo = Math.max(...bands.map((b) => b[0]));
     let hi = Math.min(...bands.map((b) => b[1]));
     if (lo > hi) {
